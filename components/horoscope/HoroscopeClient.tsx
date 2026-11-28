@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { YogiLoading } from "@/components/Yogi";
 import BirthForm, { loadSavedBirth } from "@/components/BirthForm";
 import { SriLankanChart, SouthIndianChart, type ChartItem } from "@/components/Charts";
 import { DASHA_TEXT, PLANET_IN_HOUSE, currentDasha, detectYogas, ord, personalitySummary, transitReport } from "@/lib/astro/readings";
@@ -9,6 +10,10 @@ import { chartFromPositions, computeChart, formatDeg, lordOfHouse, type BirthInp
 import type { PlanetId } from "@/lib/astro/constants";
 import { searchSL } from "@/lib/places/srilanka";
 import { sriLankanTime } from "@/lib/astro/sltime";
+import { DIG_SI, HOUSES_SI } from "@/lib/si/base";
+import { dashaExtraSi, houseLineSi, karmaReasonsSi, personalitySi, transitSi, yogaSi } from "@/lib/si/templates";
+import { DASHA_SI } from "@/lib/si/readings";
+import { siLookup } from "@/lib/si/map";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
 import Tx from "@/components/Tx";
@@ -16,6 +21,8 @@ import Remedies from "@/components/Remedies";
 import PdfButton from "@/components/PdfButton";
 import TenYearForecast from "@/components/TenYearForecast";
 import ForeignSettlement from "@/components/ForeignSettlement";
+import NakshatraPanel from "@/components/NakshatraPanel";
+import PlanetStrength from "@/components/PlanetStrength";
 import { chartKarmaPlanets, saturnTransitNote } from "@/lib/astro/remedies";
 
 const fmtDate = (d: Date) => d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
@@ -29,6 +36,26 @@ export function Section({ id, title, children, icon }: { id: string; title: stri
       </h2>
       {children}
     </section>
+  );
+}
+
+function NavamsaNote({ chart }: { chart: Chart }) {
+  const { lang } = useLang();
+  const span = 30 / 9;
+  const into = chart.lagna.longitude % span;
+  const minutes = Math.min(into, span - into) * 4; // ascendant moves ~1° per 4 minutes
+  if (minutes > 6) return null;
+  const si = lang === "si";
+  const nav = chart.lagna.navamsaSign;
+  const earlier = into < span / 2;
+  const other = (nav + (earlier ? 11 : 1)) % 12;
+  const m = Math.max(1, Math.round(minutes));
+  return (
+    <p className="mt-3 rounded-xl border border-amber-300/30 bg-amber-300/5 p-3 text-xs">
+      {si
+        ? `ℹ️ ඔබ දුන් වේලාව අනුව නවාංශක ලග්නය ${SIGNS[nav].sinhala} වේ. (උපන් වේලාව මිනිත්තු ${m}ක් ${earlier ? "කලින්" : "පසුව"} නම් එය ${SIGNS[other].sinhala} වේ — ඔබේ හඳහනේ ලියා ඇති නවාංශකය සමඟ සසඳන්න.)`
+        : `ℹ️ With the time you gave, the Navamsa lagna is ${SIGNS[nav].name} (${SIGNS[nav].sanskrit}). (If the birth was about ${m} minute(s) ${earlier ? "earlier" : "later"}, it would be ${SIGNS[other].sanskrit} — compare with the Navamsa written in your horoscope.)`}
+    </p>
   );
 }
 
@@ -52,6 +79,7 @@ export function ChartPair({ chart }: { chart: Chart }) {
         <div className="glass p-4"><C lagnaSign={chart.lagna.sign} items={rasi} title={t("chart.rasi")} /></div>
         <div className="glass p-4"><C lagnaSign={chart.lagna.navamsaSign} items={nav} title={t("chart.navamsa")} /></div>
       </div>
+      <NavamsaNote chart={chart} />
       <p className="mt-3 text-xs text-muted">Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · ᴿ retrograde. Sri Lankan style: Lagna is the top house, houses run anti-clockwise; numbers are sign numbers (1 = Mesha).</p>
     </div>
   );
@@ -85,19 +113,24 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 }
 
 export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () => void }) {
-  const { t, sign, planet, nak } = useLang();
+  const { t, sign, planet, nak, lang } = useLang();
+  const si = lang === "si";
+  const L = (en: string, s: string) => (si ? s : en);
   const p = chart.planets;
   const moonNk = NAKSHATRAS[p.Moon.nakshatra];
   const pers = personalitySummary(chart);
-  const yogas = useMemo(() => detectYogas(chart), [chart]);
-  const tr = useMemo(() => transitReport(chart), [chart]);
+  const ps = personalitySi(chart);
+  const yogas = useMemo(() => detectYogas(chart).map((y) => (si ? { ...y, ...yogaSi(y, chart) } : y)), [chart, si]);
+  const trEn = useMemo(() => transitReport(chart), [chart]);
+  const trSi = useMemo(() => transitSi(chart), [chart]);
+  const tr = si ? trSi : trEn;
   const { md, ad } = currentDasha(chart);
   const [openMd, setOpenMd] = useState<number | null>(null);
   const wd = WEEKDAYS[chart.panchanga.weekday];
 
   const nav = [
     ["chart", t("chart.rasi")], ["facts", t("tab.overview")], ["planets", t("tab.planets")], ["reading", t("tab.reading")],
-    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["foreign", "✈️ PR / Abroad"], ["forecast", "🔭 10 Years"], ["remedies", "🪔 Remedies"],
+    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["nakshatra", "⭐ නැකත"], ["foreign", "✈️ PR / Abroad"], ["forecast", "🔭 10 Years"], ["remedies", "🪔 Remedies"],
   ];
 
   return (
@@ -139,15 +172,15 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
           <Stat label={t("lagna")} value={sign(chart.lagna.sign)} sub={`${formatDeg(chart.lagna.degInSign)} · ${nak(chart.lagna.nakshatra)}`} />
           <Stat label={t("moonSign")} value={sign(p.Moon.sign)} sub={`${formatDeg(p.Moon.degInSign)}`} />
           <Stat label={t("nakshatra")} value={`${nak(moonNk.index)} · pada ${p.Moon.pada}`} sub={`Lord ${moonNk.lord} · Deity ${moonNk.deity}`} />
-          <Stat label="Sun sign" value={sign(p.Sun.sign)} sub={formatDeg(p.Sun.degInSign)} />
-          <Stat label="Weekday (Vara)" value={`${wd.name}`} sub={`${wd.sinhala} · lord ${wd.lord}`} />
-          <Stat label="Tithi" value={chart.panchanga.tithi} />
-          <Stat label="Yoga · Karana" value={chart.panchanga.yoga} sub={`Karana: ${chart.panchanga.karana}`} />
-          <Stat label="Gana · Nadi · Yoni" value={moonNk.gana} sub={`${moonNk.nadi} · ${moonNk.yoni}`} />
-          <Stat label="Current Mahadasha" value={md ? planet(md.lord) : "—"} sub={md ? `${fmtDate(md.start)} → ${fmtDate(md.end)}` : ""} />
-          <Stat label="Current Antardasha" value={ad ? planet(ad.lord) : "—"} sub={ad ? `${fmtDate(ad.start)} → ${fmtDate(ad.end)}` : ""} />
-          <Stat label="Sade Sati" value={tr.sadeSati.startsWith("Running") ? "Running" : "Not running"} />
-          <Stat label="Lagna lord" value={planet(SIGNS[chart.lagna.sign].lord)} sub={`in ${ord(p[SIGNS[chart.lagna.sign].lord].house)} house`} />
+          <Stat label={L("Sun sign", "සූර්ය රාශිය")} value={sign(p.Sun.sign)} sub={formatDeg(p.Sun.degInSign)} />
+          <Stat label={L("Weekday (Vara)", "උපන් දිනය (වාරය)")} value={si ? wd.sinhala : wd.name} sub={si ? `අධිපති ${planet(wd.lord)}` : `${wd.sinhala} · lord ${wd.lord}`} />
+          <Stat label={L("Tithi", "තිථිය")} value={chart.panchanga.tithi} />
+          <Stat label={L("Yoga · Karana", "යෝගය · කරණය")} value={chart.panchanga.yoga} sub={`${L("Karana", "කරණය")}: ${chart.panchanga.karana}`} />
+          <Stat label={L("Gana · Nadi · Yoni", "ගණය · නාඩිය · යෝනිය")} value={si ? { Deva: "දේව ගණ", Manushya: "මනුෂ්‍ය ගණ", Rakshasa: "රාක්ෂ ගණ" }[moonNk.gana] : moonNk.gana} sub={`${moonNk.nadi} · ${moonNk.yoni}`} />
+          <Stat label={L("Current Mahadasha", "වර්තමාන මහා දශාව")} value={md ? planet(md.lord) : "—"} sub={md ? `${fmtDate(md.start)} → ${fmtDate(md.end)}` : ""} />
+          <Stat label={L("Current Antardasha", "වර්තමාන අන්තර් දශාව")} value={ad ? planet(ad.lord) : "—"} sub={ad ? `${fmtDate(ad.start)} → ${fmtDate(ad.end)}` : ""} />
+          <Stat label={L("Sade Sati", "සාඩේ සති (සත්වසර අපල)")} value={trSi.running ? L("Running", "ක්‍රියාත්මකයි") : L("Not running", "ක්‍රියාත්මක නැත")} />
+          <Stat label={L("Lagna lord", "ලග්නාධිපති")} value={planet(SIGNS[chart.lagna.sign].lord)} sub={si ? `${p[SIGNS[chart.lagna.sign].lord].house} වන භාවයේ` : `in ${ord(p[SIGNS[chart.lagna.sign].lord].house)} house`} />
         </div>
       </Section>
 
@@ -156,7 +189,7 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
           <table className="w-full min-w-[720px] text-sm">
             <thead className="text-left text-xs uppercase tracking-wider text-muted">
               <tr className="border-b border-white/10">
-                {["Planet", "Sign", "Degree", "Nakshatra", "Pada", "House", "Navamsa", "Dignity", "Status"].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}
+                {(si ? ["ග්‍රහයා", "රාශිය", "අංශක", "නැකත", "පාදය", "භාවය", "නවාංශකය", "බලය", "තත්ත්වය"] : ["Planet", "Sign", "Degree", "Nakshatra", "Pada", "House", "Navamsa", "Dignity", "Status"]).map((h) => <th key={h} className="px-4 py-3">{h}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -189,6 +222,7 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
             </tbody>
           </table>
         </div>
+        <PlanetStrength chart={chart} />
       </Section>
 
       <Section id="reading" title={t("tab.reading")} icon="📖">
@@ -196,9 +230,9 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
           {[
             [`${t("lagna")} — ${sign(chart.lagna.sign)}`, pers.lagna],
             [`${t("moonSign")} — ${sign(p.Moon.sign)}`, pers.moon],
-            [`${t("nakshatra")} — ${nak(moonNk.index)}`, `${pers.nakshatra} Symbol: ${moonNk.symbol}. Deity: ${moonNk.deity}. Ruled by ${moonNk.lord}.`],
-            ["Sun — the soul", pers.sun],
-            ["Lagna lord — life direction", pers.lagnaLord],
+            [`${t("nakshatra")} — ${nak(moonNk.index)}`, si ? `${siLookup(pers.nakshatra) ?? pers.nakshatra} ${ps.nakExtra(moonNk.index)}` : `${pers.nakshatra} Symbol: ${moonNk.symbol}. Deity: ${moonNk.deity}. Ruled by ${moonNk.lord}.`],
+            [L("Sun — the soul", "ඉරු — ආත්මය"), si ? `${ps.sun} ${siLookup(PLANET_IN_HOUSE.Sun[p.Sun.house - 1]) ?? ""}` : pers.sun],
+            [L("Lagna lord — life direction", "ලග්නාධිපති — ජීවන දිශාව"), si ? ps.lagnaLord : pers.lagnaLord],
           ].map(([h, body]) => (
             <div key={h} className="glass p-6">
               <h3 className="font-display text-lg text-amber-100">{h}</h3>
@@ -206,25 +240,25 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
             </div>
           ))}
         </div>
-        <h3 className="mt-10 mb-4 font-display text-xl text-amber-100">Planets in your houses</h3>
+        <h3 className="mt-10 mb-4 font-display text-xl text-amber-100">{L("Planets in your houses", "ඔබේ භාවවල ග්‍රහයින්")}</h3>
         <div className="grid gap-4 md:grid-cols-3">
           {PLANET_IDS.map((id) => {
             const x = p[id];
             return (
               <div key={id} className="glass p-5">
                 <p className="text-sm" style={{ color: PLANETS[id].color }}>{PLANETS[id].glyph} {planet(id)} <span className="text-muted">· {PLANETS[id].sinhala}</span></p>
-                <p className="mt-1 text-xs text-muted">{ord(x.house)} house · {sign(x.sign)} · {x.dignity}{x.retrograde && id !== "Rahu" && id !== "Ketu" ? " · retrograde" : ""}{x.combust ? " · combust" : ""}</p>
+                <p className="mt-1 text-xs text-muted">{si ? `${x.house} වන භාවය` : `${ord(x.house)} house`} · {sign(x.sign)} · {si ? DIG_SI[x.dignity] : x.dignity}{x.retrograde && id !== "Rahu" && id !== "Ketu" ? L(" · retrograde", " · වක්‍ර") : ""}{x.combust ? L(" · combust", " · අස්තංගත") : ""}</p>
                 <p className="mt-3 text-sm leading-relaxed"><Tx>{PLANET_IN_HOUSE[id][x.house - 1]}</Tx></p>
-                {x.dignity === "Exalted" && <p className="mt-2 text-xs text-emerald-300">Exalted — {id} gives its very best results: {PLANETS[id].signifies}.</p>}
-                {x.dignity === "Debilitated" && <p className="mt-2 text-xs text-rose-300">Debilitated — matters of {PLANETS[id].signifies.split(",").slice(0, 3).join(",")} need conscious effort. See remedies in the Nadi reading.</p>}
-                {x.retrograde && id !== "Rahu" && id !== "Ketu" && id !== "Sun" && id !== "Moon" && <p className="mt-2 text-xs text-sky-300">Retrograde — results are internalised and often come after a delay or repetition.</p>}
+                {x.dignity === "Exalted" && <p className="mt-2 text-xs text-emerald-300">{L(`Exalted — ${id} gives its very best results: ${PLANETS[id].signifies}.`, `උච්ච — ${planet(id)} උපරිම යහපත් ප්‍රතිඵල ලබා දෙයි.`)}</p>}
+                {x.dignity === "Debilitated" && <p className="mt-2 text-xs text-rose-300">{L(`Debilitated — matters of ${PLANETS[id].signifies.split(",").slice(0, 3).join(",")} need conscious effort. See the remedies below.`, `නීච — ${planet(id)} සම්බන්ධ කාරණාවලට සවිඥානික උත්සාහය අවශ්‍යයි. පහත පිළියම් බලන්න.`)}</p>}
+                {x.retrograde && id !== "Rahu" && id !== "Ketu" && id !== "Sun" && id !== "Moon" && <p className="mt-2 text-xs text-sky-300">{L("Retrograde — results are internalised and often come after a delay or repetition.", "වක්‍ර — ප්‍රතිඵල ඇතුළතට හැරී, බොහෝවිට ප්‍රමාදයකින් හෝ නැවත නැවත පැමිණේ.")}</p>}
               </div>
             );
           })}
         </div>
       </Section>
 
-      <Section id="houses" title="The 12 Houses (Bhava)" icon="🏛">
+      <Section id="houses" title={L("The 12 Houses (Bhava)", "භාව 12")} icon="🏛">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {HOUSES.map((h) => {
             const s = (chart.lagna.sign + h.n - 1) % 12;
@@ -235,15 +269,15 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
             return (
               <div key={h.n} className="glass p-5">
                 <div className="flex items-baseline justify-between">
-                  <p className="font-display text-amber-100">{ord(h.n)} · {h.name}</p>
+                  <p className="font-display text-amber-100">{si ? `${h.n} වන · ${HOUSES_SI[h.n - 1].name}` : `${ord(h.n)} · ${h.name}`}</p>
                   <p className="text-xs text-muted">{sign(s)}</p>
                 </div>
-                <p className="mt-1 text-xs text-muted">{h.theme}</p>
+                <p className="mt-1 text-xs text-muted">{si ? HOUSES_SI[h.n - 1].theme : h.theme}</p>
                 <p className="mt-3 text-sm">
                   <b style={{ color: PLANETS[lord].color }}>{planet(lord)}</b> →{" "}
-                  <Tx>{`The lord ${lord} is in the ${ord(lp.house)} house (${lp.dignity.toLowerCase()}). ${strong ? `This supports ${h.short} — results flow well, especially in ${lord}'s dasha.` : `Matters of ${h.short} need patience and effort; they improve with maturity and remedies.`}`}</Tx>
+                  {si ? houseLineSi(h.n, lord, lp.house, lp.dignity, strong) : <Tx>{`The lord ${lord} is in the ${ord(lp.house)} house (${lp.dignity.toLowerCase()}). ${strong ? `This supports ${h.short} — results flow well, especially in ${lord}'s dasha.` : `Matters of ${h.short} need patience and effort; they improve with maturity and remedies.`}`}</Tx>}
                 </p>
-                <p className="mt-2 text-sm text-muted">{occ.length ? `Occupants: ${occ.map((o) => planet(o)).join(", ")}.` : "No planets — judged by its lord."}</p>
+                <p className="mt-2 text-sm text-muted">{occ.length ? `${L("Occupants", "සිටින ග්‍රහයින්")}: ${occ.map((o) => planet(o)).join(", ")}.` : L("No planets — judged by its lord.", "ග්‍රහයින් නැත — අධිපතියා අනුව විනිශ්චය කෙරේ.")}</p>
               </div>
             );
           })}
@@ -260,7 +294,7 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
           ))}
         </div>
         <details className="glass mt-4 p-5">
-          <summary className="cursor-pointer text-sm text-muted">Yogas checked but not present in this chart ({yogas.filter((y) => !y.present).length})</summary>
+          <summary className="cursor-pointer text-sm text-muted">{L("Yogas checked but not present in this chart", "පරීක්ෂා කළ නමුත් මෙම කේන්දරයේ නොමැති යෝග")} ({yogas.filter((y) => !y.present).length})</summary>
           <ul className="mt-3 grid gap-2 text-sm text-muted md:grid-cols-2">
             {yogas.filter((y) => !y.present).map((y) => <li key={y.name}>○ {y.name}</li>)}
           </ul>
@@ -281,7 +315,7 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
                   <span className="text-sm text-muted">{fmtDate(d.start)} → {fmtDate(d.end)} {openMd === i ? "▲" : "▼"}</span>
                 </button>
                 <p className="mt-2 text-sm leading-relaxed">
-                  <Tx>{`${DASHA_TEXT[d.lord]} In your chart ${d.lord} sits in the ${ord(x.house)} house (${HOUSES[x.house - 1].short}), ${x.dignity.toLowerCase()}, so this period especially activates ${HOUSES[x.house - 1].theme}.`}</Tx>
+                  {si ? `${DASHA_SI[d.lord]} ${dashaExtraSi(d.lord, x.house, x.dignity)}` : <Tx>{`${DASHA_TEXT[d.lord]} In your chart ${d.lord} sits in the ${ord(x.house)} house (${HOUSES[x.house - 1].short}), ${x.dignity.toLowerCase()}, so this period especially activates ${HOUSES[x.house - 1].theme}.`}</Tx>}
                 </p>
                 {openMd === i && (
                   <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
@@ -305,10 +339,10 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
       <Section id="transit" title={t("tab.transit")} icon="🛰">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="glass p-5">
-            <p className="font-semibold text-amber-100">♄ Saturn — Sade Sati check</p>
+            <p className="font-semibold text-amber-100">♄ {L("Saturn — Sade Sati check", "සෙනසුරු — සාඩේ සති පරීක්ෂාව")}</p>
             <p className="mt-2 text-sm"><Tx>{tr.sadeSati}</Tx></p>
             {tr.ashtama && <p className="mt-2 text-sm text-rose-300"><Tx>{tr.ashtama}</Tx></p>}
-            <p className="mt-2 text-xs text-muted">Transit Saturn is in the {ord(tr.satFromMoon)} from your Moon sign.</p>
+            <p className="mt-2 text-xs text-muted">{si ? `ගෝචර සෙනසුරු ඔබේ චන්ද්‍ර රාශියෙන් ${tr.satFromMoon} වන ස්ථානයේ.` : `Transit Saturn is in the ${ord(tr.satFromMoon)} from your Moon sign.`}</p>
           </div>
           <div className="glass p-5">
             <p className="font-semibold text-amber-100">♃ Jupiter transit</p>
@@ -326,11 +360,16 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
         </div>
       </Section>
 
+      <NakshatraPanel chart={chart} />
+
       <ForeignSettlement chart={chart} />
 
       <TenYearForecast chart={chart} />
 
-      <Remedies planets={chartKarmaPlanets(chart)} note={saturnTransitNote(chart, tr.transits.Saturn.sign)} />
+      <Remedies
+        planets={chartKarmaPlanets(chart).map((k) => (si ? { id: k.id, reasons: karmaReasonsSi(chart, k.id) } : k))}
+        note={si ? (trSi.running ? "සාඩේ සති ක්‍රියාත්මකයි — සෙනසුරු පිළියම් දැන් විශේෂයෙන් වැදගත්." : null) : saturnTransitNote(chart, tr.transits.Saturn.sign)}
+      />
     </div>
   );
 }
@@ -408,6 +447,9 @@ export default function HoroscopeClient() {
   const [editing, setEditing] = useState(true);
   const [ready, setReady] = useState(false);
   const [uploaded, setUploaded] = useState<{ chart: Chart & { approximate: boolean }; info: string } | null>(null);
+  const [yogi, setYogi] = useState(false);
+  const { lang } = useLang();
+  const stopYogi = useCallback(() => setYogi(false), []);
   useEffect(() => {
     const saved = loadSavedBirth();
     if (saved) {
@@ -431,6 +473,7 @@ export default function HoroscopeClient() {
               setInput(b);
               setUploaded(null);
               setEditing(false);
+              setYogi(true);
               trackEvent("horoscope");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
@@ -444,13 +487,14 @@ export default function HoroscopeClient() {
           />
         </>
       )}
+      {yogi && <YogiLoading si={lang === "si"} onDone={stopYogi} />}
       {uploaded && !editing && (
         <>
           <p className="mb-6 rounded-xl border border-amber-300/40 bg-amber-300/10 p-4 text-sm">📤 <Tx>{uploaded.info}</Tx></p>
           <HoroscopeReport chart={uploaded.chart} onEdit={() => setEditing(true)} />
         </>
       )}
-      {!uploaded && chart && !editing && <HoroscopeReport chart={chart} onEdit={() => setEditing(true)} />}
+      {!yogi && !uploaded && chart && !editing && <HoroscopeReport chart={chart} onEdit={() => setEditing(true)} />}
     </div>
   );
 }

@@ -23,6 +23,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
     ],
   },
   {
+    href: "/yogi", icon: "🧘", key: "nav.yogi", color: "from-amber-300/30 to-violet-800/10",
+    text: [
+      "How meditating yogis see the future — meditate for one minute and the yogi reads your moment: the answer, when, and what to do.",
+      "භාවනා කරන යෝගීන් අනාගතය දකින ආකාරය — විනාඩියක් භාවනා කරන්න, යෝගී තුමා ඔබේ මොහොත කියවා පිළිතුර, කාලය සහ කළ යුතු දේ කියයි.",
+      "தியானிக்கும் யோகிகள் எதிர்காலத்தை எப்படி காண்கிறார்கள் — ஒரு நிமிடம் தியானியுங்கள், யோகி உங்கள் தருணத்தைப் படிப்பார்.",
+    ],
+  },
+  {
     href: "/future", icon: "❓", key: "nav.future", color: "from-fuchsia-400/30 to-violet-800/10",
     text: [
       "No horoscope or birth time? Prashna answers your question from the moment you ask, and numerology gives a 10-year forecast from your date of birth.",

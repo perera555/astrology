@@ -1,6 +1,7 @@
 import { HOUSES, PLANETS, type PlanetId } from "./constants";
 import { currentTransits, houseFrom, lordOfHouse, type Chart } from "./engine";
 import { ord } from "./readings";
+import { HOUSES_SI, PL_SI } from "../si/base";
 
 export interface YearForecast {
   year: number;
@@ -9,14 +10,17 @@ export interface YearForecast {
   stars: number;
   themes: string[];
   text: string;
+  steps: { label: string; text: string }[];
   sadeSati: boolean;
 }
 
+const STEP_EN = ["① Dasha period", "② Jupiter (Guru) transit", "③ Saturn (Shani) transit", "④ Rahu transit", "⑤ Overall result & advice"];
+const STEP_SI = ["① දශා කාලය", "② ගුරු ගෝචරය", "③ සෙනසුරු ගෝචරය", "④ රාහු ගෝචරය", "⑤ සමස්ත ප්‍රතිඵලය සහ උපදෙස්"];
 const JUP_GOOD = [2, 5, 7, 9, 11];
 const SAT_GOOD = [3, 6, 11];
 
 /** Year-wise forecast combining Vimshottari dasha with Jupiter / Saturn / Rahu transits from the natal Moon. */
-export function tenYearForecast(chart: Chart, years = 10, from = new Date().getFullYear()): YearForecast[] {
+export function tenYearForecast(chart: Chart, years = 10, from = new Date().getFullYear(), si = false): YearForecast[] {
   const L = chart.lagna.sign;
   const moon = chart.planets.Moon.sign;
   const lords = {
@@ -70,9 +74,33 @@ export function tenYearForecast(chart: Chart, years = 10, from = new Date().getF
         : SAT_GOOD.includes(sh)
           ? `Saturn in the ${ord(sh)} from your Moon rewards effort — steady gains and victory over obstacles.`
           : `Saturn in the ${ord(sh)} from your Moon brings responsibilities in ${HOUSES[sh - 1].short}.`,
+      [3, 6, 11].includes(rh)
+        ? `Rahu in the ${ord(rh)} from your Moon brings sudden gains, new contacts and success through bold, modern or foreign opportunities.`
+        : [1, 8].includes(rh)
+          ? `Rahu in the ${ord(rh)} from your Moon can bring confusion or sudden changes — avoid shortcuts and keep your mind calm.`
+          : `Rahu in the ${ord(rh)} from your Moon stirs ambition around ${HOUSES[rh - 1].short}; stay honest and grounded.`,
       stars >= 4 ? `Overall a favourable year — act on opportunities.` : stars <= 2 ? `A testing year — avoid big risks, focus on health and remedies for ${ad.lord} (${PLANETS[ad.lord].sanskrit}).` : `A balanced year — steady progress through consistent effort.`,
     ];
-    out.push({ year, md: md.lord, ad: ad.lord, stars, themes, text: parts.join(" "), sadeSati });
+    const H = HOUSES_SI;
+    const partsSi = [
+      `${PL_SI[md.lord]}–${PL_SI[ad.lord]} කාලය: අවධානය ${H[adp.house - 1].theme} වෙත යොමු වේ (${PL_SI[ad.lord]} ඔබේ ${adp.house} වන භාවයේ සිට මෙම අන්තර් දශාව පාලනය කරයි).`,
+      JUP_GOOD.includes(jh)
+        ? `ගුරු ඔබේ චන්ද්‍රයාගෙන් ${jh} වන ස්ථානයට ආශීර්වාද කරයි — ${H[jh - 1].short} සඳහා වර්ධනය සහ සහාය.`
+        : `ගුරු ඔබේ චන්ද්‍රයාගෙන් ${jh} වන ස්ථානයේ සිටීම ${H[jh - 1].short} සම්බන්ධයෙන් ඉවසීම ඉල්ලයි.`,
+      sadeSati
+        ? `සාඩේ සති ක්‍රියාත්මකයි (සෙනසුරු චන්ද්‍රයාගෙන් ${sh} වන ස්ථානයේ) — වෙහෙස මහන්සි වී වැඩ කර, මුදල් ඉතිරි කර, සෙනසුරු පිළියම් අනුගමනය කරන්න.`
+        : SAT_GOOD.includes(sh)
+          ? `සෙනසුරු ඔබේ චන්ද්‍රයාගෙන් ${sh} වන ස්ථානයේ සිටීම උත්සාහයට ප්‍රතිලාභ දෙයි — ස්ථාවර ලාභ සහ බාධා ජය ගැනීම.`
+          : `සෙනසුරු ඔබේ චන්ද්‍රයාගෙන් ${sh} වන ස්ථානයේ සිටීම ${H[sh - 1].short} සම්බන්ධ වගකීම් ගෙන එයි.`,
+      [3, 6, 11].includes(rh)
+        ? `රාහු ඔබේ චන්ද්‍රයාගෙන් ${rh} වන ස්ථානයේ — හදිසි ලාභ, නව සබඳතා සහ නිර්භීත, නවීන හෝ විදේශ අවස්ථා හරහා සාර්ථකත්වය.`
+        : [1, 8].includes(rh)
+          ? `රාහු ඔබේ චන්ද්‍රයාගෙන් ${rh} වන ස්ථානයේ — ව්‍යාකූලත්වය හෝ හදිසි වෙනස්වීම් ඇති විය හැක; කෙටි මාර්ග වළක්වා මනස සන්සුන්ව තබා ගන්න.`
+          : `රාහු ඔබේ චන්ද්‍රයාගෙන් ${rh} වන ස්ථානයේ — ${H[rh - 1].short} සම්බන්ධ අභිලාෂ අවදි කරයි; අවංකව සහ සන්සුන්ව සිටින්න.`,
+      stars >= 4 ? "සමස්තයක් ලෙස වාසනාවන්ත වසරකි — අවස්ථා ප්‍රයෝජනයට ගන්න." : stars <= 2 ? `පරීක්ෂණකාරී වසරකි — විශාල අවදානම් වළක්වා සෞඛ්‍යය සහ ${PL_SI[ad.lord]} පිළියම් කෙරෙහි අවධානය යොමු කරන්න.` : "සමබර වසරකි — නොකඩවා උත්සාහයෙන් ස්ථාවර ප්‍රගතියක්.",
+    ];
+    const THEME_SI: Record<string, string> = { "💼 Career": "💼 වෘත්තිය", "💍 Marriage & love": "💍 විවාහය සහ ආදරය", "💰 Money": "💰 මුදල්", "✈️ Foreign travel": "✈️ විදේශ ගමන්", "👶 Children": "👶 දරුවන්", "🏠 Home & property": "🏠 නිවස සහ දේපළ", "🩺 Health care": "🩺 සෞඛ්‍ය රැකවරණය", "🌱 Personal growth": "🌱 පෞද්ගලික වර්ධනය" };
+    out.push({ year, md: md.lord, ad: ad.lord, stars, themes: si ? themes.map((t) => THEME_SI[t] ?? t) : themes, text: (si ? partsSi : parts).join(" "), steps: (si ? partsSi : parts).map((t, i) => ({ label: (si ? STEP_SI : STEP_EN)[i], text: t })), sadeSati });
   }
   return out;
 }

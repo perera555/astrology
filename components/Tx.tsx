@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useLang, type Lang } from "@/lib/i18n";
+import { siLookup } from "@/lib/si/map";
+import { isSinhala } from "@/lib/si/base";
 
 // Batched, cached client-side translator for long reading texts.
 const mem = new Map<string, string>();
@@ -77,11 +79,17 @@ export async function waitForTranslations(timeoutMs = 20000) {
   await new Promise((r) => setTimeout(r, 300));
 }
 
+function builtIn(lang: Lang, text: string) {
+  if (lang !== "si") return undefined;
+  return siLookup(text) ?? (isSinhala(text) ? text : undefined);
+}
+
 export function useTx(text: string): string {
   const { lang } = useLang();
   const [, force] = useState(0);
+  const local = builtIn(lang, text);
   useEffect(() => {
-    if (lang === "en" || !text) return;
+    if (lang === "en" || !text || local) return;
     const key = k(lang, text);
     const fn = () => force((x) => x + 1);
     if (!listeners.has(key)) listeners.set(key, new Set());
@@ -91,8 +99,9 @@ export function useTx(text: string): string {
     return () => {
       listeners.get(key)?.delete(fn);
     };
-  }, [lang, text]);
+  }, [lang, text, local]);
   if (lang === "en") return text;
+  if (local) return local;
   return mem.get(k(lang, text)) ?? text;
 }
 

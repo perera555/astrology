@@ -23,6 +23,7 @@ const D = {
   "nav.mayan": ["Mayan", "මායා", "மாயன்"],
   "nav.future": ["Prashna", "ප්‍රශ්න", "பிரசன்னம்"],
   "nav.face": ["Face Reading", "ලක්ෂණ", "முக லட்சணம்"],
+  "nav.yogi": ["Yogi Reading", "යෝගී අනාවැකි", "யோகி பலன்"],
   "hero.tag": ["Sri Lankan · Vedic · Nadi · Tarot", "ශ්‍රී ලාංකේය · වෛදික · නාඩි · ටැරෝ", "இலங்கை · வேத · நாடி · டாரட்"],
   "hero.title1": ["Your Destiny,", "ඔබේ ඉරණම,", "உங்கள் விதி,"],
   "hero.title2": ["Written in the Stars", "තරු අතර ලියැවී ඇත", "நட்சத்திரங்களில் எழுதப்பட்டது"],

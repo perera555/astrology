@@ -14,6 +14,7 @@ import PdfButton from "@/components/PdfButton";
 import TenYearForecast from "@/components/TenYearForecast";
 import { SLTimePanel } from "@/components/horoscope/HoroscopeClient";
 import ForeignSettlement from "@/components/ForeignSettlement";
+import NakshatraPanel from "@/components/NakshatraPanel";
 import { chartKarmaPlanets } from "@/lib/astro/remedies";
 
 const fmt = (d: Date) => d.toLocaleDateString(undefined, { year: "numeric", month: "short" });
@@ -158,6 +159,7 @@ export default function NadiClient() {
               </article>
             ))}
           </div>
+          <NakshatraPanel chart={chart} />
           <ForeignSettlement chart={chart} />
           <TenYearForecast chart={chart} />
           <Remedies planets={chartKarmaPlanets(chart)} intro="Nadi texts say the Shanti Kandam reveals past-life karma and its remedies. These are the planets carrying karma in your leaf, with the traditional pariharam and the life changes that ease them." />
