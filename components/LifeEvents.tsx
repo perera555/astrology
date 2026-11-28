@@ -5,6 +5,9 @@ import { lordOfHouse, localToUtc, nakshatraOf, siderealLongitude, type Chart } f
 import { favourablePeriods } from "@/lib/astro/nadi";
 import { detectYogas } from "@/lib/astro/readings";
 import { useLang } from "@/lib/i18n";
+import { foreignReading } from "@/lib/astro/foreign";
+import { explainPeriod } from "@/lib/si/nadi";
+import { planetStrength } from "@/components/PlanetStrength";
 
 const NUM: Record<PlanetId, number> = { Sun: 1, Moon: 2, Jupiter: 3, Rahu: 4, Mercury: 5, Venus: 6, Ketu: 7, Saturn: 8, Mars: 9 };
 const reduce = (n: number) => { while (n > 9) n = String(n).split("").reduce((a, b) => a + Number(b), 0); return n; };
@@ -29,6 +32,8 @@ export default function LifeEvents({ chart }: { chart: Chart }) {
       { icon: "✈️", en: "Going abroad", si: "විදේශගත වීම", planets: ["Rahu", H(12), H(9)] },
       { icon: "💰", en: "Wealth increase", si: "ධනය වැඩි වීම", planets: ["Jupiter", H(2), H(11)] },
       { icon: "🎓", en: "Education success", si: "අධ්‍යාපන සාර්ථකත්වය", planets: ["Mercury", H(4), H(5)] },
+      { icon: "🛂", en: "PR / permanent residence abroad", si: "PR / විදේශයක ස්ථිර පදිංචිය", planets: ["Rahu", H(12), H(4), "Saturn"] },
+      { icon: "📈", en: "Investment & business growth", si: "ආයෝජන සහ ව්‍යාපාර වර්ධනය", planets: ["Jupiter", "Mercury", H(2), H(11), H(5)] },
       { icon: "🎰", en: "Lottery / sudden luck", si: "ලොතරැයි / හදිසි වාසනාව", planets: ["Rahu", H(5), H(8), H(11)] },
     ];
     const now = new Date();
@@ -40,6 +45,21 @@ export default function LifeEvents({ chart }: { chart: Chart }) {
       return { ...e, picks };
     });
   }, [chart, L, fem]);
+
+  const foreign = useMemo(() => foreignReading(chart, si), [chart, si]);
+  const invest = useMemo(() => {
+    const st = Object.fromEntries(planetStrength(chart).map((r) => [r.id, r.score])) as Record<PlanetId, number>;
+    const h4 = st[lordOfHouse(L, 4)] ?? 50;
+    const opts: [number, string, string][] = [
+      [(h4 + st.Mars) / 2 + (p.Saturn.house === 4 ? 10 : 0), "Property & land (houses, land, apartments)", "දේපළ සහ ඉඩම් (නිවාස, ඉඩම්, මහල් නිවාස)"],
+      [st.Mercury + ([2, 5, 11].includes(p.Mercury.house) ? 10 : 0), "Shares, trading & your own business (stock market, CSE)", "කොටස්, වෙළඳාම සහ ස්වයං ව්‍යාපාර (කොටස් වෙළඳපොළ)"],
+      [st.Jupiter + ([2, 9, 11].includes(p.Jupiter.house) ? 10 : 0), "Gold, fixed deposits, bonds & education", "රන්, ස්ථාවර තැන්පතු, බැඳුම්කර සහ අධ්‍යාපනය"],
+      [st.Venus + ([2, 11, 4].includes(p.Venus.house) ? 10 : 0), "Vehicles, fashion, beauty, hotels & tourism", "වාහන, විලාසිතා, රූපලාවන්‍ය, හෝටල් සහ සංචාරක"],
+      [st.Saturn + ([3, 6, 11].includes(p.Saturn.house) ? 10 : 0), "Long-term: agriculture, industry, construction, pensions", "දිගු කාලීන: කෘෂිකර්මය, කර්මාන්ත, ඉදිකිරීම්, විශ්‍රාම අරමුදල්"],
+      [st.Rahu + ([3, 6, 10, 11].includes(p.Rahu.house) ? 10 : 0) - 10, "Foreign markets, technology & digital assets (high risk)", "විදේශ වෙළඳපොළ, තාක්ෂණය සහ ඩිජිටල් වත්කම් (ඉහළ අවදානම)"],
+    ];
+    return opts.sort((a, b) => b[0] - a[0]).slice(0, 4).map((o) => (si ? o[2] : o[1]));
+  }, [chart, L, p, si]);
 
   // Lottery / sudden-wealth potential
   const luck = useMemo(() => {
@@ -75,6 +95,13 @@ export default function LifeEvents({ chart }: { chart: Chart }) {
         {events.map((e) => (
           <div key={e.en} className={`glass p-5 ${e.icon === "🎰" ? "ring-1 ring-amber-300/60" : ""}`}>
             <p className="font-semibold text-amber-100">{e.icon} {si ? e.si : e.en}</p>
+            {e.icon === "🛂" && <p className="mt-1 text-sm">🏆 {si ? "සුදුසුම රට" : "Best country"}: <b className="text-amber-200">{foreign.best}</b> <span className="text-xs text-muted">({foreign.others.slice(0, 3).join(", ")})</span></p>}
+            {e.icon === "📈" && (
+              <div className="mt-1 text-sm">
+                <p className="text-xs text-muted">{si ? "ඔබට ගැළපෙන ආයෝජන (පිළිවෙළින්)" : "Investments that suit you (in order)"}</p>
+                <ol className="mt-1 list-decimal pl-5 text-xs">{invest.map((x) => <li key={x}>{x}</li>)}</ol>
+              </div>
+            )}
             {e.picks.length ? (
               <ul className="mt-2 space-y-1.5 text-sm">
                 {e.picks.map((x) => (
@@ -84,6 +111,7 @@ export default function LifeEvents({ chart }: { chart: Chart }) {
                     <span className="block text-xs text-muted">
                       <span style={{ color: PLANETS[x.md].color }}>{planet(x.md)}</span>–<span style={{ color: PLANETS[x.ad].color }}>{planet(x.ad)}</span> {T("period", "කාලය")} · {T("age", "වයස")} {Math.floor(x.age)}
                     </span>
+                    <span className="mt-1 block text-[0.7rem] leading-relaxed text-ink/80">💡 {explainPeriod(chart, x.md, x.ad, si)}</span>
                   </li>
                 ))}
               </ul>

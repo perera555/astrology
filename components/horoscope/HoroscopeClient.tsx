@@ -13,6 +13,7 @@ import { sriLankanTime } from "@/lib/astro/sltime";
 import { DIG_SI, HOUSES_SI } from "@/lib/si/base";
 import { dashaExtraSi, houseLineSi, karmaReasonsSi, personalitySi, transitSi, yogaSi } from "@/lib/si/templates";
 import { DASHA_SI } from "@/lib/si/readings";
+import { SADE_SATI_STEPS, doshaSteps } from "@/lib/si/nadi";
 import { siLookup } from "@/lib/si/map";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
@@ -121,7 +122,7 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
   const moonNk = NAKSHATRAS[p.Moon.nakshatra];
   const pers = personalitySummary(chart);
   const ps = personalitySi(chart);
-  const yogas = useMemo(() => detectYogas(chart).map((y) => (si ? { ...y, ...yogaSi(y, chart) } : y)), [chart, si]);
+  const yogas = useMemo(() => detectYogas(chart).map((y) => (si ? { ...y, key: y.name, ...yogaSi(y, chart) } : { ...y, key: y.name })), [chart, si]);
   const trEn = useMemo(() => transitReport(chart), [chart]);
   const trSi = useMemo(() => transitSi(chart), [chart]);
   const tr = si ? trSi : trEn;
@@ -291,6 +292,14 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
             <div key={y.name} className={`glass border-l-4 p-5 ${y.type === "good" ? "border-l-emerald-400" : "border-l-rose-400"}`}>
               <p className="font-semibold text-amber-100">{y.type === "good" ? "✅" : "⚠️"} {y.name}</p>
               <p className="mt-2 text-sm leading-relaxed text-ink/90"><Tx>{y.description}</Tx></p>
+              {y.type === "challenging" && doshaSteps(y.key, chart, si).length > 0 && (
+                <div className="mt-3 rounded-xl bg-amber-300/10 p-3">
+                  <p className="text-xs font-semibold text-amber-200">🪔 {si ? "පිළියම් — පියවරෙන් පියවර" : "Remedies — step by step"}</p>
+                  <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-relaxed">
+                    {doshaSteps(y.key, chart, si).map((st) => <li key={st}>{st}</li>)}
+                  </ol>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -343,6 +352,12 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
             <p className="font-semibold text-amber-100">♄ {L("Saturn — Sade Sati check", "සෙනසුරු — සාඩේ සති පරීක්ෂාව")}</p>
             <p className="mt-2 text-sm"><Tx>{tr.sadeSati}</Tx></p>
             {tr.ashtama && <p className="mt-2 text-sm text-rose-300"><Tx>{tr.ashtama}</Tx></p>}
+            {(trSi.running || tr.ashtama) && (
+              <div className="mt-3 rounded-xl bg-amber-300/10 p-3">
+                <p className="text-xs font-semibold text-amber-200">🪔 {si ? "සෙනසුරු පිළියම් — පියවරෙන් පියවර" : "Saturn remedies — step by step"}</p>
+                <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs">{SADE_SATI_STEPS[si ? "si" : "en"].map((st) => <li key={st}>{st}</li>)}</ol>
+              </div>
+            )}
             <p className="mt-2 text-xs text-muted">{si ? `ගෝචර සෙනසුරු ඔබේ චන්ද්‍ර රාශියෙන් ${tr.satFromMoon} වන ස්ථානයේ.` : `Transit Saturn is in the ${ord(tr.satFromMoon)} from your Moon sign.`}</p>
           </div>
           <div className="glass p-5">
