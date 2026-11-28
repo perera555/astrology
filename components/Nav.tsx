@@ -15,6 +15,7 @@ const LINKS: { href: string; key: DictKey; icon: string }[] = [
   { href: "/face", key: "nav.face", icon: "👤" },
   { href: "/tarot", key: "nav.tarot", icon: "🃏" },
   { href: "/western", key: "nav.western", icon: "🏛" },
+  { href: "/american", key: "nav.american", icon: "🇺🇸" },
   { href: "/eastern", key: "nav.eastern", icon: "🐉" },
   { href: "/pakistan", key: "nav.pakistan", icon: "☪️" },
   { href: "/mayan", key: "nav.mayan", icon: "🗿" },

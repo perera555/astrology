@@ -72,6 +72,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
     ],
   },
   {
+    href: "/american", icon: "🇺🇸", key: "nav.american", color: "from-blue-500/30 to-red-700/10",
+    text: [
+      "American astrology — Sun-sign forecast, natal chart, transits with exact dates, progressions, and synastry & composite charts for couples.",
+      "ඇමරිකානු ක්‍රමය — සූර්ය රාශි අනාවැකි, උපන් කේන්දරය, නිශ්චිත දින සහිත ගෝචර, ප්‍රගමන සහ යුවළ ගැළපීම (සිනැස්ට්‍රි සහ සංයුක්ත කේන්දර).",
+      "அமெரிக்க ஜோதிடம் — சூரிய ராசி பலன், பிறப்பு ஜாதகம், கோசாரம், முன்னேற்றம், தம்பதி பொருத்தம்.",
+    ],
+  },
+  {
     href: "/western", icon: "🏛", key: "nav.western", color: "from-sky-400/30 to-blue-800/10",
     text: [
       "Greek / Hellenistic astrology — Sun, Moon and Rising signs, ten planets, houses, aspects and an element balance.",

@@ -17,9 +17,9 @@ interface GeoResult {
 
 export const STORAGE_KEY = "astro.birth";
 
-export function loadSavedBirth(): BirthInput | null {
+export function loadSavedBirth(key: string = STORAGE_KEY): BirthInput | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as BirthInput) : null;
   } catch {
     return null;
@@ -29,7 +29,7 @@ export function loadSavedBirth(): BirthInput | null {
 const flag = (cc?: string) =>
   cc ? String.fromCodePoint(...cc.toUpperCase().split("").map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : "🌐";
 
-export default function BirthForm({ onSubmit, submitLabel, onLive }: { onSubmit: (b: BirthInput) => void; submitLabel?: string; onLive?: (b: BirthInput) => void }) {
+export default function BirthForm({ onSubmit, submitLabel, onLive, storageKey = STORAGE_KEY }: { onSubmit: (b: BirthInput) => void; submitLabel?: string; onLive?: (b: BirthInput) => void; storageKey?: string }) {
   const { t, lang } = useLang();
   const [district, setDistrict] = useState("");
   const [name, setName] = useState("");
@@ -56,7 +56,7 @@ export default function BirthForm({ onSubmit, submitLabel, onLive }: { onSubmit:
   }, []);
 
   useEffect(() => {
-    const saved = loadSavedBirth();
+    const saved = loadSavedBirth(storageKey);
     if (saved) {
       setName(saved.name);
       setGender(saved.gender);
@@ -110,7 +110,7 @@ export default function BirthForm({ onSubmit, submitLabel, onLive }: { onSubmit:
     if (!loc) return;
     const input: BirthInput = { name: name.trim() || "Native", gender, date, time, ...loc };
     const id = setTimeout(() => {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(input)); } catch {}
+      try { localStorage.setItem(storageKey, JSON.stringify(input)); } catch {}
       onLive(input);
     }, 500);
     return () => clearTimeout(id);
@@ -129,7 +129,7 @@ export default function BirthForm({ onSubmit, submitLabel, onLive }: { onSubmit:
     }
     if (!loc) return setError("Please choose your birthplace from the list (or enter coordinates manually).");
     const input: BirthInput = { name: name.trim() || "Native", gender, date, time, ...loc };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(input));
+    localStorage.setItem(storageKey, JSON.stringify(input));
     onSubmit(input);
   }
 
