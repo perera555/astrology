@@ -1,8 +1,8 @@
 // Jyotisha service worker v2 — installable app that works fully offline after the first visit.
-const CACHE = "jyotisha-v4";
+const CACHE = "jyotisha-v5";
 const PAGES = [
   "/", "/horoscope", "/nadi", "/future", "/yogi", "/palm", "/face", "/tarot", "/western", "/american",
-  "/eastern", "/pakistan", "/mayan", "/combined", "/nimiththa", "/updates", "/manifest.webmanifest", "/pwa-icon/192", "/pwa-icon/512",
+  "/eastern", "/pakistan", "/mayan", "/combined", "/nimiththa", "/karma", "/updates", "/manifest.webmanifest", "/pwa-icon/192", "/pwa-icon/512",
 ];
 
 // Find every /_next/static asset referenced by a page or stylesheet so the whole app is stored.

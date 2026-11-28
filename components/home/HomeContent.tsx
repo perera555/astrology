@@ -32,6 +32,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
     ],
   },
   {
+    href: "/karma", icon: "☸️", key: "nav.karma", color: "from-rose-400/30 to-amber-800/10",
+    text: [
+      "Past-life karma: what you brought from past lives (Ketu), this life’s lesson (Rahu), soul planet, past merit, karmic debts, when they ripen and how to resolve them.",
+      "පෙර සසර කර්ම: පෙර ආත්මවලින් ගෙනා දේ (කේතු), මෙම ජීවිතයේ පාඩම (රාහු), ආත්ම කාරකයා, පෙර පින, කර්ම ඍණ, පල දෙන කාලය සහ විසඳුම්.",
+      "முன்ஜென்ம கர்மா: கேது, ராகு, ஆத்மகாரகன், பூர்வ புண்ணியம், கர்ம கடன்கள் மற்றும் பரிகாரங்கள்.",
+    ],
+  },
+  {
     href: "/nimiththa", icon: "🔮", key: "nav.nimitta", color: "from-purple-400/30 to-indigo-800/10",
     text: [
       "Nimitta — the Sri Lankan way of reading a question from the omen of the moment: Prashna lagna, star, tithi, weekday and your chosen number.",

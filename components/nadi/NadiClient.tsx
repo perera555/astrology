@@ -20,6 +20,7 @@ import NakshatraPanel from "@/components/NakshatraPanel";
 import LifeEvents from "@/components/LifeEvents";
 import { chartKarmaPlanets } from "@/lib/astro/remedies";
 import { nadiVakyas } from "@/lib/astro/nadiVakya";
+import NadiFamily from "./NadiFamily";
 
 const fmt = (d: Date) => d.toLocaleDateString(undefined, { year: "numeric", month: "short" });
 
@@ -98,6 +99,8 @@ export default function NadiClient() {
           </div>
 
           <SLTimePanel chart={chart} />
+
+          <NadiFamily chart={chart} si={si} />
 
           {/* Thumb impression (optional) */}
           <details className="glass p-6 no-print">
