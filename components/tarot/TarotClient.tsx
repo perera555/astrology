@@ -36,9 +36,6 @@ export function CardFace({ card, reversed, si = false }: Drawn & { si?: boolean 
         draggable={false}
         className="h-full w-full object-cover"
       />
-      <span className={`absolute right-1 top-1 rounded px-1 py-0.5 text-[0.55rem] font-bold leading-none ${reversed ? "bg-rose-600/90 text-white" : "bg-emerald-600/90 text-white"}`}>
-        {reversed ? (si ? "⤓ ප්‍රතිලෝම" : "⤓ Reversed") : (si ? "⤒ උඩු අතට" : "⤒ Upright")}
-      </span>
       {si && (
         <span className="absolute inset-x-0 bottom-0 bg-black/70 px-1 py-0.5 text-center text-[0.6rem] font-semibold leading-tight text-amber-100">{cardSi(card).name}</span>
       )}
@@ -94,7 +91,7 @@ export default function TarotClient() {
   const si = lang === "si";
   const [spreadId, setSpreadId] = useState("future");
   const [question, setQuestion] = useState("");
-  const [reversals, setReversals] = useState(true);
+  const reversals = false; // all cards are read upright
   const [deck, setDeck] = useState<TarotCard[]>(() => DECK);
   const [drawn, setDrawn] = useState<Drawn[]>([]);
   const [flipped, setFlipped] = useState<boolean[]>([]);
@@ -220,9 +217,6 @@ export default function TarotClient() {
           <label className="label">{t("t.question")}</label>
           <SinglishInput value={question} onChange={setQuestion} placeholder={si ? "උදා: මට මේ වසරේ විවාහ වෙන්න පුළුවන්ද? / නව රැකියාව ලැබේද?" : "e.g. Will I get married this year? / Will I get the new job?"} />
         </div>
-        <label className="flex items-center gap-2 text-sm text-muted">
-          <input type="checkbox" checked={reversals} onChange={(e) => setReversals(e.target.checked)} className="accent-amber-300" /> {si ? UI_SI.reversedCards : "Reversed cards"}
-        </label>
         <button className="btn-gold" onClick={drawRandom} disabled={shuffling || focusing}>🔀 {t("t.random")} ({need})</button>
       </div>
       <p className="mt-2 text-center text-xs text-muted">{si ? SPREAD_SI[spreadId]?.description ?? spread.description : <Tx>{spread.description}</Tx>}</p>

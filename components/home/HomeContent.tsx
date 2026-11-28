@@ -32,6 +32,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
     ],
   },
   {
+    href: "/ptolemy", icon: "📖", key: "nav.ptolemy", color: "from-stone-300/30 to-amber-900/10",
+    text: [
+      "Ptolemy (Tetrabiblos): classical Greek method — dignities, temperament, mind, profession, marriage, wealth, Seven Ages of Man and 10-year profections.",
+      "ටොලමි ක්‍රමය (ටෙට්‍රාබිබ්ලෝස්): සම්භාව්‍ය ග්‍රීක ක්‍රමය — ග්‍රහ බලය, ස්වභාවය, මනස, රැකියාව, විවාහය, ධනය, වයස් හත සහ වසර 10 ප්‍රොෆෙක්ෂන්.",
+      "தாலமி (டெட்ராபிப்லோஸ்): பாரம்பரிய கிரேக்க முறை.",
+    ],
+  },
+  {
     href: "/numerology", icon: "🔢", key: "nav.numerology", color: "from-cyan-400/30 to-blue-800/10",
     text: [
       "Numerology: Moolanka, Bhagyanka, name number, Lo Shu grid, past karma in numbers, life pinnacles, 10-year and monthly future, and merit by number.",
