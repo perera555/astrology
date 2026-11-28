@@ -481,6 +481,7 @@ export default function HoroscopeClient() {
   const [yogi, setYogi] = useState(false);
   const { lang } = useLang();
   const stopYogi = useCallback(() => setYogi(false), []);
+  const onLive = useCallback((b: BirthInput) => { setInput(b); setUploaded(null); }, []);
   useEffect(() => {
     const saved = loadSavedBirth();
     if (saved) {
@@ -500,6 +501,7 @@ export default function HoroscopeClient() {
             <p className="mt-3 text-muted">{t("h.sub")}</p>
           </div>
           <BirthForm
+            onLive={onLive}
             onSubmit={(b) => {
               setInput(b);
               setUploaded(null);
@@ -516,6 +518,14 @@ export default function HoroscopeClient() {
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           />
+          {chart && !uploaded && (
+            <div className="mt-10">
+              <p className="mb-4 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-3 text-center text-sm text-emerald-200">
+                {lang === "si" ? "⚡ ඔබ විස්තර වෙනස් කරන විට පහත හඳහන ස්වයංක්‍රීයව යාවත්කාලීන වේ." : "⚡ The horoscope below updates automatically as you change the details."}
+              </p>
+              <HoroscopeReport chart={chart} onEdit={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
+            </div>
+          )}
         </>
       )}
       {yogi && <YogiLoading si={lang === "si"} onDone={stopYogi} />}

@@ -36,6 +36,16 @@ export default function ForeignSettlement({ chart }: { chart: Chart }) {
         <div className="glass p-6">
           <p className="text-sm text-muted">{si ? "PR / විදේශ පදිංචිය" : "PR / settlement abroad"}</p>
           <p className="mt-1 font-display text-xl text-amber-100"><Tx>{f.verdict}</Tx></p>
+          {(fine[0] || f.next) && (
+            <div className="mt-3 rounded-xl border border-amber-300/50 bg-amber-300/10 p-3 text-sm">
+              {fine[0] && (
+                <p>📍 <b>{si ? "ළඟම කාලය" : "Nearest window"}:</b> <b className="font-display text-lg text-amber-200">{fine[0].start.getFullYear()}</b> — {fmtD(fine[0].start)} → {fmtD(fine[0].end)} <span className="text-xs text-muted">({planet(fine[0].md)}–{planet(fine[0].ad)}–{planet(fine[0].pd)}){fine[0].start.getTime() < Date.now() ? (si ? " · දැන් ක්‍රියාත්මකයි" : " · running now") : ""}</span></p>
+              )}
+              {f.next && (
+                <p className="mt-1">📅 <b>{si ? "ප්‍රධාන කාලය" : "Main period"}:</b> <b className="font-display text-lg text-amber-200">{f.next.start.getFullYear()}</b> — {fmtD(f.next.start)} → {fmtD(f.next.end)} <span className="text-xs text-muted">({planet(f.next.md)}–{planet(f.next.ad)}, {si ? "වයස" : "age"} {Math.floor(f.next.age)})</span></p>
+              )}
+            </div>
+          )}
           <ul className="mt-4 space-y-2 text-sm">
             {f.factors.map((x) => <li key={x.text}>{x.good ? "✅" : "○"} <Tx>{x.text}</Tx></li>)}
           </ul>

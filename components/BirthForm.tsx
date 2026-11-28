@@ -29,7 +29,7 @@ export function loadSavedBirth(): BirthInput | null {
 const flag = (cc?: string) =>
   cc ? String.fromCodePoint(...cc.toUpperCase().split("").map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : "🌐";
 
-export default function BirthForm({ onSubmit, submitLabel }: { onSubmit: (b: BirthInput) => void; submitLabel?: string }) {
+export default function BirthForm({ onSubmit, submitLabel, onLive }: { onSubmit: (b: BirthInput) => void; submitLabel?: string; onLive?: (b: BirthInput) => void }) {
   const { t, lang } = useLang();
   const [district, setDistrict] = useState("");
   const [name, setName] = useState("");
@@ -97,6 +97,24 @@ export default function BirthForm({ onSubmit, submitLabel }: { onSubmit: (b: Bir
       }
     }, 350);
   }
+
+  // Live mode: recalculate automatically whenever the details are complete and valid
+  useEffect(() => {
+    if (!onLive || !date || !time) return;
+    let loc = place;
+    if (manual) {
+      const lat = Number(mLat), lon = Number(mLon);
+      if (mLat === "" || mLon === "" || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return;
+      loc = { place: query || `${lat.toFixed(2)}, ${lon.toFixed(2)}`, lat, lon, timezone: mTz };
+    }
+    if (!loc) return;
+    const input: BirthInput = { name: name.trim() || "Native", gender, date, time, ...loc };
+    const id = setTimeout(() => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(input)); } catch {}
+      onLive(input);
+    }, 500);
+    return () => clearTimeout(id);
+  }, [onLive, name, gender, date, time, place, manual, mLat, mLon, mTz, query]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
