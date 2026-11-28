@@ -77,7 +77,7 @@ export default function FutureClient() {
             </select>
             <select className="input" onChange={(e) => { const x = SL_TOWNS.find((t) => t.district === district && t.name === e.target.value); if (x) setPlace({ place: `${x.name}, Sri Lanka`, lat: x.lat, lon: x.lon, timezone: "Asia/Colombo" }); }} value="">
               <option value="">Where are you now? (town)</option>
-              {SL_TOWNS.filter((x) => x.district === district).map((x) => <option key={x.name}>{x.name}</option>)}
+              {SL_TOWNS.filter((x) => x.district === district).sort((a, b) => a.name.localeCompare(b.name)).map((x) => <option key={x.name}>{x.name}</option>)}
             </select>
             <button className="btn-ghost text-sm" onClick={useMyLocation}>📍 Use my location (any country)</button>
           </div>

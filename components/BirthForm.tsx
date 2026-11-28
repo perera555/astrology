@@ -183,7 +183,7 @@ export default function BirthForm({ onSubmit, submitLabel, onLive }: { onSubmit:
               aria-label="Town"
             >
               <option value="">{district ? "Choose town…" : "← choose district first"}</option>
-              {SL_TOWNS.filter((x) => x.district === district).map((x) => (
+              {SL_TOWNS.filter((x) => x.district === district).sort((a, b) => a.name.localeCompare(b.name)).map((x) => (
                 <option key={x.name} value={x.name}>{x.name}</option>
               ))}
             </select>
