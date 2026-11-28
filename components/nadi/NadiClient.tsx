@@ -45,8 +45,9 @@ export default function NadiClient() {
 
   const chart = useMemo(() => (input ? computeChart(input) : null), [input]);
   const kandams = useMemo(() => (chart ? (si ? buildNadiReadingSi(chart) : buildNadiReading(chart)) : []), [chart, si]);
-  const tp = NADI_TOPICS.find((x) => x.id === topic)!;
-  const periods = useMemo(() => (chart && tp.periodPlanets(chart).length ? favourablePeriods(chart, [...new Set(tp.periodPlanets(chart))], 0, 110).filter((x) => x.end.getTime() > Date.now() - 2 * 365 * 86400000).slice(0, 12) : []), [chart, tp]);
+  const vakyaMode = topic === "vakya";
+  const tp = NADI_TOPICS.find((x) => x.id === topic) ?? NADI_TOPICS[0];
+  const periods = useMemo(() => (chart && !vakyaMode && tp.periodPlanets(chart).length ? favourablePeriods(chart, [...new Set(tp.periodPlanets(chart))], 0, 110).filter((x) => x.end.getTime() > Date.now() - 2 * 365 * 86400000).slice(0, 12) : []), [chart, tp, vakyaMode]);
   const isLady = input?.gender === "female";
   const pattern = THUMB_PATTERNS.find((p) => p.id === thumb);
 
@@ -87,6 +88,7 @@ export default function NadiClient() {
               </div>
               <div className="no-print mt-5 flex flex-wrap gap-2">
                 <PdfButton targetId="nadi-report" filename={`${chart.input.name} nadi reading`} />
+                <button className="btn-gold text-sm" onClick={() => { setTopic("vakya"); setTimeout(() => document.getElementById("nadi-vakya")?.scrollIntoView({ behavior: "smooth" }), 50); }}>📜 {T("Nadi Vakya", "නාඩි වාක්‍ය")}</button>
                 <button className="btn-ghost text-sm" onClick={() => setEditing(true)}>✎ {t("edit")}</button>
                 <button className="btn-ghost text-sm" onClick={() => window.print()}>🖨 {t("print")}</button>
                 <Link className="btn-ghost text-sm" href="/horoscope">🪐 {t("nav.horoscope")}</Link>
@@ -131,6 +133,10 @@ export default function NadiClient() {
                   <span className="mt-2 block text-sm font-semibold"><Tx>{x.name}</Tx></span>
                 </button>
               ))}
+              <button onClick={() => setTopic("vakya")} className={`glass p-4 text-center transition hover:-translate-y-1 ${vakyaMode ? "ring-2 ring-amber-300" : ""}`}>
+                <span className="text-3xl">📜</span>
+                <span className="mt-2 block text-sm font-semibold">{T("Nadi Vakya (leaf sentences)", "නාඩි වාක්‍ය")}</span>
+              </button>
             </div>
           </div>
 
@@ -151,10 +157,10 @@ export default function NadiClient() {
           )}
 
           {(() => {
+            if (!vakyaMode) return null;
             const vs = nadiVakyas(chart, si);
-            if (!vs.length) return null;
             return (
-              <div className="glass fade-up p-6">
+              <div id="nadi-vakya" className="glass fade-up p-6">
                 <h3 className="font-display text-xl text-amber-100">📜 {T("Nadi Vakya — palm-leaf sentences", "නාඩි වාක්‍ය — තල් කොළ වාක්‍ය")}</h3>
                 <p className="mt-1 text-sm text-muted">{T("Classical Bhrigu Nandi Nadi sentences, one for each pair of planets that is connected in your chart (same sign, 2nd, 12th, 5th, 9th or 7th).", "ඔබේ කේන්දරයේ සම්බන්ධ වී ඇති (එකම රාශිය, 2, 12, 5, 9 හෝ 7) සෑම ග්‍රහ යුගලයක් සඳහාම සම්භාව්‍ය භෘගු නන්දි නාඩි වාක්‍යය.")}</p>
                 <ol className="mt-4 space-y-3">
@@ -165,12 +171,13 @@ export default function NadiClient() {
                     </li>
                   ))}
                 </ol>
+                {!vs.length && <p className="mt-4 text-muted">{T("No classical planet pairs are connected in this chart.", "මෙම කේන්දරයේ සම්බන්ධ වූ සම්භාව්‍ය ග්‍රහ යුගල නැත.")}</p>}
               </div>
             );
           })()}
 
           <div className="space-y-5">
-            {kandams.filter((k) => tp.kandams.includes(k.n)).sort((a, b) => tp.kandams.indexOf(a.n) - tp.kandams.indexOf(b.n)).map((k) => (
+            {!vakyaMode && kandams.filter((k) => tp.kandams.includes(k.n)).sort((a, b) => tp.kandams.indexOf(a.n) - tp.kandams.indexOf(b.n)).map((k) => (
               <article key={k.n} className="glass fade-up overflow-hidden">
                 <div className="flex items-center gap-4 border-b border-white/10 bg-gradient-to-r from-amber-300/15 to-transparent px-6 py-4">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-amber-300/50 font-display text-lg text-amber-200">{k.n}</span>
