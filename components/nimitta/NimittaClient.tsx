@@ -10,6 +10,7 @@ import { readNimitta } from "@/lib/astro/nimitta";
 import { useLang } from "@/lib/i18n";
 import { SL_DISTRICTS, SL_TOWNS } from "@/lib/places/srilanka";
 import { UI_SI_MAP } from "@/lib/si/misc";
+import { QUESTIONS } from "@/lib/astro/questions";
 import { trackEvent } from "@/lib/track";
 
 type Place = { place: string; lat: number; lon: number; timezone: string };
@@ -56,7 +57,7 @@ export default function NimittaClient() {
           <p className="label">① {T("What is your question about?", "ඔබේ ප්‍රශ්නය කුමක් ගැනද?")}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {PRASHNA_TOPICS.map((x) => (
-              <button key={x.id} onClick={() => setTopic(x.id)} className={`rounded-xl border px-3 py-3 text-sm ${topic === x.id ? "border-amber-300 bg-amber-300/15" : "border-white/10 hover:border-white/30"}`}>
+              <button key={x.id} onClick={() => { setTopic(x.id); setQuestion(""); }} className={`rounded-xl border px-3 py-3 text-sm ${topic === x.id ? "border-amber-300 bg-amber-300/15" : "border-white/10 hover:border-white/30"}`}>
                 <span className="text-xl">{x.icon}</span><br />{si ? UI_SI_MAP[x.name] ?? x.name : x.name}
               </button>
             ))}
@@ -64,7 +65,17 @@ export default function NimittaClient() {
         </div>
         <div>
           <label className="label">② {T("Say your question in your mind (or write it)", "ඔබේ ප්‍රශ්නය සිතින් කියන්න (හෝ ලියන්න)")}</label>
-          <input className="input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={T("e.g. Will I get the job?", "උදා: මට රැකියාව ලැබේද?")} />
+          <div className="mb-2 flex flex-wrap gap-2">
+            {(QUESTIONS[topic] ?? []).map(([s2, en]) => {
+              const q = si ? s2 : en;
+              return (
+                <button key={en} type="button" onClick={() => setQuestion(q)} className={`rounded-full border px-3 py-1.5 text-xs transition ${question === q ? "border-amber-300 bg-amber-300/15 text-amber-100" : "border-white/15 text-muted hover:border-white/40 hover:text-ink"}`}>
+                  {q}
+                </button>
+              );
+            })}
+          </div>
+          <input className="input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={T("Choose a question above, or type your own", "ඉහතින් ප්‍රශ්නයක් තෝරන්න, නැතහොත් ඔබේම ප්‍රශ්නය ලියන්න")} />
         </div>
         <div>
           <label className="label">③ {T("Think of your question and say a number from 1 to 108 (optional)", "ප්‍රශ්නය සිතා 1 සිට 108 දක්වා අංකයක් කියන්න (අත්‍යවශ්‍ය නැත)")}</label>
