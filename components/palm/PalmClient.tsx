@@ -35,7 +35,7 @@ function PalmDiagram({ active, flip }: { active: string | null; flip: boolean })
           <stop offset="1" stopColor="#1b1446" />
         </linearGradient>
       </defs>
-      {/* hand outline (right hand, palm facing viewer) */}
+      {/* hand outline: LEFT palm facing the viewer (thumb on the left) */}
       <path d="M95 390 C70 330 60 280 62 240 C40 215 18 180 22 160 C28 145 48 150 60 170 L80 200 L78 90 C78 72 100 70 102 90 L108 175 L112 60 C112 40 138 40 138 60 L140 170 L148 70 C150 50 176 52 174 72 L170 180 L186 100 C190 82 214 86 210 106 L196 220 C200 270 200 320 205 390 Z" fill="url(#skin)" stroke="#e9c46a" strokeWidth="2" />
       {/* mounts */}
       <g opacity={active === "mount" ? 0.9 : 0.25} fill="#14b8a6">
@@ -121,7 +121,17 @@ export default function PalmClient() {
             <p className="mt-3 text-xs text-muted"><Tx>{HAND_GUIDE[gender]}</Tx></p>
           </div>
           <div className="glass grid place-items-center p-5">
-            {img ? <img src={img} alt="Your palm" className="max-h-96 rounded-xl object-contain" /> : <PalmDiagram active={active} flip={gender === "female"} />}
+            {img ? (
+              <img src={img} alt="Your palm" className="max-h-96 rounded-xl object-contain" />
+            ) : (
+              <>
+                {/* The base drawing is a LEFT palm (thumb on the viewer's left); mirror it for gents' right hand */}
+                <PalmDiagram active={active} flip={gender === "male"} />
+                <p className="mt-2 rounded-full bg-amber-300/15 px-3 py-1 text-sm font-semibold text-amber-200">
+                  {gender === "male" ? "👨 Gents — RIGHT hand (දකුණු අත)" : "👩 Ladies — LEFT hand (වම් අත)"}
+                </p>
+              </>
+            )}
             <label className="btn-ghost mt-4 cursor-pointer text-sm">
               📷 {img ? "Change photo" : `Upload ${gender === "female" ? "LEFT" : "RIGHT"} palm photo`}
               <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onPhoto(f); }} />
