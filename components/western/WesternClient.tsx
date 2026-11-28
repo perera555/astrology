@@ -8,7 +8,7 @@ import { ASC_SI, ASPECT_SI, ELEMENT_SI, PLANET_FUNCTION_SI, SIGN_STYLE_SI, SUN_S
 import type { PlanetId } from "@/lib/astro/constants";
 import { computeChart, formatDeg, type BirthInput } from "@/lib/astro/engine";
 import ForeignSettlement from "@/components/ForeignSettlement";
-import TenYearForecast from "@/components/TenYearForecast";
+import WesternYears from "./WesternYears";
 import { ord } from "@/lib/astro/readings";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
@@ -178,6 +178,7 @@ export default function WesternClient() {
               </ul>
             </div>
           </section>
+          <WesternYears input={input} si={si} />
           <Remedies planets={karma} intro="Hard aspects (squares and oppositions) show where karma creates tension in a Western chart. These traditional remedies and life changes help turn that tension into growth." />
         </div>
       )}
