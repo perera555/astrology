@@ -1,0 +1,349 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import BirthForm, { loadSavedBirth } from "@/components/BirthForm";
+import { SriLankanChart, SouthIndianChart, type ChartItem } from "@/components/Charts";
+import { DASHA_TEXT, PLANET_IN_HOUSE, currentDasha, detectYogas, ord, personalitySummary, transitReport } from "@/lib/astro/readings";
+import { HOUSES, NAKSHATRAS, PLANETS, PLANET_IDS, SIGNS, WEEKDAYS } from "@/lib/astro/constants";
+import { computeChart, formatDeg, lordOfHouse, type BirthInput, type Chart } from "@/lib/astro/engine";
+import { useLang } from "@/lib/i18n";
+import { trackEvent } from "@/lib/track";
+import Tx from "@/components/Tx";
+import Remedies from "@/components/Remedies";
+import PdfButton from "@/components/PdfButton";
+import TenYearForecast from "@/components/TenYearForecast";
+import { chartKarmaPlanets, saturnTransitNote } from "@/lib/astro/remedies";
+
+const fmtDate = (d: Date) => d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+
+export function Section({ id, title, children, icon }: { id: string; title: string; icon?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-28 fade-up">
+      <h2 className="mb-4 flex items-center gap-3 font-display text-2xl text-amber-100 md:text-3xl">
+        {icon && <span>{icon}</span>}
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+export function ChartPair({ chart }: { chart: Chart }) {
+  const { t } = useLang();
+  const [style, setStyle] = useState<"sl" | "si">("sl");
+  const rasi: ChartItem[] = PLANET_IDS.map((id) => ({ id, sign: chart.planets[id].sign, retro: chart.planets[id].retrograde }));
+  const nav: ChartItem[] = PLANET_IDS.map((id) => ({ id, sign: chart.planets[id].navamsaSign }));
+  const C = style === "sl" ? SriLankanChart : SouthIndianChart;
+  return (
+    <div>
+      <div className="no-print mb-4 flex items-center gap-2 text-sm">
+        <span className="text-muted">{t("chart.style")}:</span>
+        {(["sl", "si"] as const).map((s) => (
+          <button key={s} onClick={() => setStyle(s)} className={`rounded-full px-3 py-1 ${style === s ? "bg-amber-300 text-[#1b1236]" : "border border-white/15 text-muted"}`}>
+            {t(s === "sl" ? "chart.sl" : "chart.si")}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="glass p-4"><C lagnaSign={chart.lagna.sign} items={rasi} title={t("chart.rasi")} /></div>
+        <div className="glass p-4"><C lagnaSign={chart.lagna.navamsaSign} items={nav} title={t("chart.navamsa")} /></div>
+      </div>
+      <p className="mt-3 text-xs text-muted">Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · ᴿ retrograde. Sri Lankan style: Lagna is the top house, houses run anti-clockwise; numbers are sign numbers (1 = Mesha).</p>
+    </div>
+  );
+}
+
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="glass p-4">
+      <p className="text-xs uppercase tracking-wider text-muted">{label}</p>
+      <p className="mt-1 text-lg font-semibold text-amber-100">{value}</p>
+      {sub && <p className="text-xs text-muted">{sub}</p>}
+    </div>
+  );
+}
+
+export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () => void }) {
+  const { t, sign, planet, nak } = useLang();
+  const p = chart.planets;
+  const moonNk = NAKSHATRAS[p.Moon.nakshatra];
+  const pers = personalitySummary(chart);
+  const yogas = useMemo(() => detectYogas(chart), [chart]);
+  const tr = useMemo(() => transitReport(chart), [chart]);
+  const { md, ad } = currentDasha(chart);
+  const [openMd, setOpenMd] = useState<number | null>(null);
+  const wd = WEEKDAYS[chart.panchanga.weekday];
+
+  const nav = [
+    ["chart", t("chart.rasi")], ["facts", t("tab.overview")], ["planets", t("tab.planets")], ["reading", t("tab.reading")],
+    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["forecast", "🔭 10 Years"], ["remedies", "🪔 Remedies"],
+  ];
+
+  return (
+    <div id="horoscope-report" className="space-y-14">
+      <div className="glass flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h1 className="font-display text-3xl gold-text md:text-4xl">{chart.input.name}</h1>
+          <p className="mt-1 text-muted">
+            {chart.input.gender === "female" ? "👩" : "👨"} {chart.input.date} · {chart.input.time} · {chart.input.place}
+          </p>
+          <p className="text-xs text-muted">
+            {chart.input.lat.toFixed(4)}°, {chart.input.lon.toFixed(4)}° · {chart.input.timezone} · UTC {chart.utc.toISOString().slice(0, 16).replace("T", " ")} · Lahiri ayanamsa {formatDeg(chart.ayanamsa)}
+          </p>
+        </div>
+        <div className="no-print flex flex-wrap gap-2">
+          <PdfButton targetId="horoscope-report" filename={`${chart.input.name} horoscope`} />
+          <button onClick={() => window.print()} className="btn-ghost text-sm">🖨 {t("print")}</button>
+          <button onClick={onEdit} className="btn-ghost text-sm">✎ {t("edit")}</button>
+          <Link href="/nadi" className="btn-gold text-sm">📜 {t("nav.nadi")} →</Link>
+        </div>
+      </div>
+
+      <div className="no-print sticky top-16 z-30 -mx-4 overflow-x-auto bg-[#07051a]/80 px-4 py-2 backdrop-blur">
+        <div className="flex gap-2 whitespace-nowrap">
+          {nav.map(([id, l]) => (
+            <a key={id} href={`#${id}`} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-muted hover:border-amber-300/50 hover:text-amber-100">{l}</a>
+          ))}
+        </div>
+      </div>
+
+      <Section id="chart" title={`${t("chart.rasi")} & ${t("chart.navamsa")}`} icon="🪐">
+        <ChartPair chart={chart} />
+      </Section>
+
+      <Section id="facts" title={t("tab.overview")} icon="✨">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <Stat label={t("lagna")} value={sign(chart.lagna.sign)} sub={`${formatDeg(chart.lagna.degInSign)} · ${nak(chart.lagna.nakshatra)}`} />
+          <Stat label={t("moonSign")} value={sign(p.Moon.sign)} sub={`${formatDeg(p.Moon.degInSign)}`} />
+          <Stat label={t("nakshatra")} value={`${nak(moonNk.index)} · pada ${p.Moon.pada}`} sub={`Lord ${moonNk.lord} · Deity ${moonNk.deity}`} />
+          <Stat label="Sun sign" value={sign(p.Sun.sign)} sub={formatDeg(p.Sun.degInSign)} />
+          <Stat label="Weekday (Vara)" value={`${wd.name}`} sub={`${wd.sinhala} · lord ${wd.lord}`} />
+          <Stat label="Tithi" value={chart.panchanga.tithi} />
+          <Stat label="Yoga · Karana" value={chart.panchanga.yoga} sub={`Karana: ${chart.panchanga.karana}`} />
+          <Stat label="Gana · Nadi · Yoni" value={moonNk.gana} sub={`${moonNk.nadi} · ${moonNk.yoni}`} />
+          <Stat label="Current Mahadasha" value={md ? planet(md.lord) : "—"} sub={md ? `${fmtDate(md.start)} → ${fmtDate(md.end)}` : ""} />
+          <Stat label="Current Antardasha" value={ad ? planet(ad.lord) : "—"} sub={ad ? `${fmtDate(ad.start)} → ${fmtDate(ad.end)}` : ""} />
+          <Stat label="Sade Sati" value={tr.sadeSati.startsWith("Running") ? "Running" : "Not running"} />
+          <Stat label="Lagna lord" value={planet(SIGNS[chart.lagna.sign].lord)} sub={`in ${ord(p[SIGNS[chart.lagna.sign].lord].house)} house`} />
+        </div>
+      </Section>
+
+      <Section id="planets" title={t("tab.planets")} icon="🌌">
+        <div className="glass overflow-x-auto">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead className="text-left text-xs uppercase tracking-wider text-muted">
+              <tr className="border-b border-white/10">
+                {["Planet", "Sign", "Degree", "Nakshatra", "Pada", "House", "Navamsa", "Dignity", "Status"].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b border-white/5 bg-amber-300/5">
+                <td className="px-4 py-2.5 font-semibold text-amber-200">Lg {t("lagna")}</td>
+                <td className="px-4">{sign(chart.lagna.sign)}</td>
+                <td className="px-4">{formatDeg(chart.lagna.degInSign)}</td>
+                <td className="px-4">{nak(chart.lagna.nakshatra)}</td>
+                <td className="px-4">{chart.lagna.pada}</td>
+                <td className="px-4">1</td>
+                <td className="px-4">{SIGNS[chart.lagna.navamsaSign].sanskrit}</td>
+                <td className="px-4">—</td><td className="px-4">—</td>
+              </tr>
+              {PLANET_IDS.map((id) => {
+                const x = p[id];
+                return (
+                  <tr key={id} className="border-b border-white/5">
+                    <td className="px-4 py-2.5 font-semibold" style={{ color: PLANETS[id].color }}>{PLANETS[id].glyph} {planet(id)}</td>
+                    <td className="px-4">{sign(x.sign)}</td>
+                    <td className="px-4">{formatDeg(x.degInSign)}</td>
+                    <td className="px-4">{nak(x.nakshatra)}</td>
+                    <td className="px-4">{x.pada}</td>
+                    <td className="px-4">{x.house}</td>
+                    <td className="px-4">{SIGNS[x.navamsaSign].sanskrit}</td>
+                    <td className={`px-4 ${x.dignity === "Exalted" || x.dignity === "Own sign" ? "text-emerald-300" : x.dignity === "Debilitated" ? "text-rose-300" : ""}`}>{x.dignity}</td>
+                    <td className="px-4 text-xs text-muted">{[x.retrograde && id !== "Rahu" && id !== "Ketu" ? "Retrograde" : "", x.combust ? "Combust" : ""].filter(Boolean).join(", ") || "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
+      <Section id="reading" title={t("tab.reading")} icon="📖">
+        <div className="grid gap-5 md:grid-cols-2">
+          {[
+            [`${t("lagna")} — ${sign(chart.lagna.sign)}`, pers.lagna],
+            [`${t("moonSign")} — ${sign(p.Moon.sign)}`, pers.moon],
+            [`${t("nakshatra")} — ${nak(moonNk.index)}`, `${pers.nakshatra} Symbol: ${moonNk.symbol}. Deity: ${moonNk.deity}. Ruled by ${moonNk.lord}.`],
+            ["Sun — the soul", pers.sun],
+            ["Lagna lord — life direction", pers.lagnaLord],
+          ].map(([h, body]) => (
+            <div key={h} className="glass p-6">
+              <h3 className="font-display text-lg text-amber-100">{h}</h3>
+              <p className="mt-2 leading-relaxed text-ink/90"><Tx>{body}</Tx></p>
+            </div>
+          ))}
+        </div>
+        <h3 className="mt-10 mb-4 font-display text-xl text-amber-100">Planets in your houses</h3>
+        <div className="grid gap-4 md:grid-cols-3">
+          {PLANET_IDS.map((id) => {
+            const x = p[id];
+            return (
+              <div key={id} className="glass p-5">
+                <p className="text-sm" style={{ color: PLANETS[id].color }}>{PLANETS[id].glyph} {planet(id)} <span className="text-muted">· {PLANETS[id].sinhala}</span></p>
+                <p className="mt-1 text-xs text-muted">{ord(x.house)} house · {sign(x.sign)} · {x.dignity}{x.retrograde && id !== "Rahu" && id !== "Ketu" ? " · retrograde" : ""}{x.combust ? " · combust" : ""}</p>
+                <p className="mt-3 text-sm leading-relaxed"><Tx>{PLANET_IN_HOUSE[id][x.house - 1]}</Tx></p>
+                {x.dignity === "Exalted" && <p className="mt-2 text-xs text-emerald-300">Exalted — {id} gives its very best results: {PLANETS[id].signifies}.</p>}
+                {x.dignity === "Debilitated" && <p className="mt-2 text-xs text-rose-300">Debilitated — matters of {PLANETS[id].signifies.split(",").slice(0, 3).join(",")} need conscious effort. See remedies in the Nadi reading.</p>}
+                {x.retrograde && id !== "Rahu" && id !== "Ketu" && id !== "Sun" && id !== "Moon" && <p className="mt-2 text-xs text-sky-300">Retrograde — results are internalised and often come after a delay or repetition.</p>}
+              </div>
+            );
+          })}
+        </div>
+      </Section>
+
+      <Section id="houses" title="The 12 Houses (Bhava)" icon="🏛">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {HOUSES.map((h) => {
+            const s = (chart.lagna.sign + h.n - 1) % 12;
+            const lord = lordOfHouse(chart.lagna.sign, h.n);
+            const occ = PLANET_IDS.filter((id) => p[id].house === h.n);
+            const lp = p[lord];
+            const strong = lp.dignity === "Exalted" || lp.dignity === "Own sign" || [1, 4, 5, 7, 9, 10, 11].includes(lp.house);
+            return (
+              <div key={h.n} className="glass p-5">
+                <div className="flex items-baseline justify-between">
+                  <p className="font-display text-amber-100">{ord(h.n)} · {h.name}</p>
+                  <p className="text-xs text-muted">{sign(s)}</p>
+                </div>
+                <p className="mt-1 text-xs text-muted">{h.theme}</p>
+                <p className="mt-3 text-sm">
+                  <b style={{ color: PLANETS[lord].color }}>{planet(lord)}</b> →{" "}
+                  <Tx>{`The lord ${lord} is in the ${ord(lp.house)} house (${lp.dignity.toLowerCase()}). ${strong ? `This supports ${h.short} — results flow well, especially in ${lord}'s dasha.` : `Matters of ${h.short} need patience and effort; they improve with maturity and remedies.`}`}</Tx>
+                </p>
+                <p className="mt-2 text-sm text-muted">{occ.length ? `Occupants: ${occ.map((o) => planet(o)).join(", ")}.` : "No planets — judged by its lord."}</p>
+              </div>
+            );
+          })}
+        </div>
+      </Section>
+
+      <Section id="yogas" title={t("tab.yogas")} icon="🔱">
+        <div className="grid gap-4 md:grid-cols-2">
+          {yogas.filter((y) => y.present).map((y) => (
+            <div key={y.name} className={`glass border-l-4 p-5 ${y.type === "good" ? "border-l-emerald-400" : "border-l-rose-400"}`}>
+              <p className="font-semibold text-amber-100">{y.type === "good" ? "✅" : "⚠️"} {y.name}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/90"><Tx>{y.description}</Tx></p>
+            </div>
+          ))}
+        </div>
+        <details className="glass mt-4 p-5">
+          <summary className="cursor-pointer text-sm text-muted">Yogas checked but not present in this chart ({yogas.filter((y) => !y.present).length})</summary>
+          <ul className="mt-3 grid gap-2 text-sm text-muted md:grid-cols-2">
+            {yogas.filter((y) => !y.present).map((y) => <li key={y.name}>○ {y.name}</li>)}
+          </ul>
+        </details>
+      </Section>
+
+      <Section id="dasha" title={`${t("tab.dasha")} — Vimshottari`} icon="⏳">
+        <div className="space-y-3">
+          {chart.dashas.map((d, i) => {
+            const now = d.start <= new Date() && d.end > new Date();
+            const x = p[d.lord];
+            return (
+              <div key={i} className={`glass p-5 ${now ? "ring-2 ring-amber-300/70" : ""}`}>
+                <button className="flex w-full flex-wrap items-center justify-between gap-2 text-left" onClick={() => setOpenMd(openMd === i ? null : i)}>
+                  <span className="font-display text-lg" style={{ color: PLANETS[d.lord].color }}>
+                    {PLANETS[d.lord].glyph} {planet(d.lord)} Mahadasha {now && <span className="ml-2 rounded-full bg-amber-300 px-2 py-0.5 text-xs text-[#1b1236]">NOW</span>}
+                  </span>
+                  <span className="text-sm text-muted">{fmtDate(d.start)} → {fmtDate(d.end)} {openMd === i ? "▲" : "▼"}</span>
+                </button>
+                <p className="mt-2 text-sm leading-relaxed">
+                  <Tx>{`${DASHA_TEXT[d.lord]} In your chart ${d.lord} sits in the ${ord(x.house)} house (${HOUSES[x.house - 1].short}), ${x.dignity.toLowerCase()}, so this period especially activates ${HOUSES[x.house - 1].theme}.`}</Tx>
+                </p>
+                {openMd === i && (
+                  <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                    {d.sub.map((s) => {
+                      const sn = s.start <= new Date() && s.end > new Date();
+                      return (
+                        <div key={s.start.toISOString()} className={`rounded-lg border px-3 py-2 ${sn ? "border-amber-300 bg-amber-300/10" : "border-white/10"}`}>
+                          <span style={{ color: PLANETS[s.lord].color }}>{planet(d.lord)}–{planet(s.lord)}</span>
+                          <span className="block text-xs text-muted">{fmtDate(s.start)} → {fmtDate(s.end)}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </Section>
+
+      <Section id="transit" title={t("tab.transit")} icon="🛰">
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="glass p-5">
+            <p className="font-semibold text-amber-100">♄ Saturn — Sade Sati check</p>
+            <p className="mt-2 text-sm"><Tx>{tr.sadeSati}</Tx></p>
+            {tr.ashtama && <p className="mt-2 text-sm text-rose-300"><Tx>{tr.ashtama}</Tx></p>}
+            <p className="mt-2 text-xs text-muted">Transit Saturn is in the {ord(tr.satFromMoon)} from your Moon sign.</p>
+          </div>
+          <div className="glass p-5">
+            <p className="font-semibold text-amber-100">♃ Jupiter transit</p>
+            <p className="mt-2 text-sm"><Tx>{tr.jup}</Tx></p>
+          </div>
+        </div>
+        <div className="glass mt-4 grid grid-cols-3 gap-3 p-5 text-sm md:grid-cols-9">
+          {PLANET_IDS.map((id) => (
+            <div key={id} className="text-center">
+              <p style={{ color: PLANETS[id].color }}>{PLANETS[id].glyph} {planet(id)}</p>
+              <p className="text-xs text-muted">{SIGNS[tr.transits[id].sign].sanskrit}</p>
+              <p className="text-xs text-muted">{formatDeg(tr.transits[id].longitude % 30)}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <TenYearForecast chart={chart} />
+
+      <Remedies planets={chartKarmaPlanets(chart)} note={saturnTransitNote(chart, tr.transits.Saturn.sign)} />
+    </div>
+  );
+}
+
+export default function HoroscopeClient() {
+  const { t } = useLang();
+  const [input, setInput] = useState<BirthInput | null>(null);
+  const [editing, setEditing] = useState(true);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const saved = loadSavedBirth();
+    if (saved) {
+      setInput(saved);
+      setEditing(false);
+    }
+    setReady(true);
+  }, []);
+  const chart = useMemo(() => (input ? computeChart(input) : null), [input]);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10">
+      {(editing || !chart) && ready && (
+        <>
+          <div className="mb-8 text-center">
+            <h1 className="font-display text-4xl gold-text md:text-5xl">{t("h.title")}</h1>
+            <p className="mt-3 text-muted">{t("h.sub")}</p>
+          </div>
+          <BirthForm
+            onSubmit={(b) => {
+              setInput(b);
+              setEditing(false);
+              trackEvent("horoscope");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        </>
+      )}
+      {chart && !editing && <HoroscopeReport chart={chart} onEdit={() => setEditing(true)} />}
+    </div>
+  );
+}

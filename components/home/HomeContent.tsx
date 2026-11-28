@@ -1,0 +1,130 @@
+﻿"use client";
+import Link from "next/link";
+import { useLang, type DictKey } from "@/lib/i18n";
+import CosmicScene from "@/components/CosmicScene";
+import Tilt from "@/components/Tilt";
+import LatestUpdates from "@/components/LatestUpdates";
+
+const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, string, string]; color: string }[] = [
+  {
+    href: "/horoscope", icon: "🪐", key: "nav.horoscope", color: "from-amber-400/30 to-orange-600/10",
+    text: [
+      "Create your kendaraya from date, time and place of birth — with the full reading: lagna, nakshatra, planets, yogas, Kuja dosha, dasha periods and current transits.",
+      "උපන් දිනය, වේලාව සහ ස්ථානය අනුව කේන්දරය සාදා සම්පූර්ණ පලාපල — ලග්නය, නැකත, ග්‍රහයින්, යෝග, කුජ දෝෂය, දශා කාල සහ ගෝචර.",
+      "பிறந்த தேதி, நேரம், இடம் கொண்டு ஜாதகம் — லக்னம், நட்சத்திரம், கிரகங்கள், யோகங்கள், செவ்வாய் தோஷம், தசா காலங்கள் உட்பட முழு பலன்.",
+    ],
+  },
+  {
+    href: "/nadi", icon: "📜", key: "nav.nadi", color: "from-violet-400/30 to-indigo-700/10",
+    text: [
+      "Full 14-chapter (Kandam) Nadi reading by Bhrigu Nandi Nadi rules — separate for ladies and gents, with or without a thumbprint.",
+      "භෘගු නන්දි නාඩි නීති අනුව කාණ්ඩ 14ක සම්පූර්ණ නාඩි කියවීම — කාන්තා සහ පුරුෂ වෙන වෙනම, ඇඟිලි සලකුණ සමඟ හෝ නැතිව.",
+      "பிருகு நந்தி நாடி விதிகளின்படி 14 காண்டங்களின் முழு நாடி பலன் — ஆண், பெண் தனித்தனியாக, கைரேகையுடன் அல்லது இல்லாமல்.",
+    ],
+  },
+  {
+    href: "/palm", icon: "✋", key: "nav.palm", color: "from-emerald-400/30 to-teal-700/10",
+    text: [
+      "Complete Samudrika palm reading — heart, head, life, fate and sun lines, mounts, marriage lines, thumb and hand shape.",
+      "සම්පූර්ණ සාමුද්‍රිකා අත්ල කියවීම — හෘද, ශීර්ෂ, ආයු, භාග්‍ය රේඛා, පර්වත, විවාහ රේඛා සහ අතේ හැඩය.",
+      "முழுமையான சாமுத்திரிகா கைரேகை — இதய, புத்தி, ஆயுள், விதி ரேகைகள், மேடுகள், திருமண ரேகைகள் மற்றும் கை வடிவம்.",
+    ],
+  },
+  {
+    href: "/tarot", icon: "🃏", key: "nav.tarot", color: "from-rose-400/30 to-fuchsia-700/10",
+    text: [
+      "Shuffle the full 78-card deck and draw random cards — marriage, job, money, health, whole life and Celtic Cross spreads.",
+      "කාඩ් 78ක කට්ටලය කලවම් කර අහඹු කාඩ් අදින්න — විවාහය, රැකියාව, මුදල්, සෞඛ්‍යය සහ සම්පූර්ණ ජීවිතය.",
+      "78 அட்டைகளைக் கலக்கி சீரற்ற அட்டைகளை எடுங்கள் — திருமணம், வேலை, பணம், ஆரோக்கியம், முழு வாழ்க்கை.",
+    ],
+  },
+  {
+    href: "/western", icon: "🏛", key: "nav.western", color: "from-sky-400/30 to-blue-800/10",
+    text: [
+      "Greek / Hellenistic astrology — Sun, Moon and Rising signs, ten planets, houses, aspects and an element balance.",
+      "ග්‍රීක / බටහිර ජ්‍යොතිෂය — සූර්ය, චන්ද්‍ර සහ ලග්න රාශි, ග්‍රහයින් දහය, භාව සහ දෘෂ්ටි.",
+      "கிரேக்க / மேற்கத்திய ஜோதிடம் — சூரிய, சந்திர, லக்ன ராசிகள், பத்து கிரகங்கள் மற்றும் பார்வைகள்.",
+    ],
+  },
+  {
+    href: "/eastern", icon: "🐉", key: "nav.eastern", color: "from-red-500/30 to-amber-700/10",
+    text: [
+      "Chinese zodiac animal, five elements and the Four Pillars of Destiny (BaZi), compatibility and 10-year forecast.",
+      "චීන රාශි සත්වයා, පංච මූලද්‍රව්‍ය සහ ඉරණමේ කුලුනු හතර (BaZi), ගැළපීම සහ වසර 10ක අනාවැකි.",
+      "சீன ராசி விலங்கு, ஐந்து மூலகங்கள், விதியின் நான்கு தூண்கள் (BaZi) மற்றும் 10 ஆண்டு பலன்.",
+    ],
+  },
+  {
+    href: "/pakistan", icon: "☪️", key: "nav.pakistan", color: "from-emerald-500/30 to-emerald-900/10",
+    text: [
+      "Ilm-e-Nujoom — Burj with Urdu names, ruling planet, lucky stone, day and number, Manzil al-Qamar and Abjad numerology.",
+      "ඉල්ම්-එ-නුජූම් — උර්දු නම් සහිත බුර්ජ්, අධිපති ග්‍රහයා, වාසනාවන්ත මැණික, දිනය සහ අංකය.",
+      "இல்ம்-எ-நுஜூம் — உருது பெயர்களுடன் புர்ஜ், அதிபதி கிரகம், அதிர்ஷ்டக் கல், நாள் மற்றும் எண்.",
+    ],
+  },
+];
+
+const FEATURES: [string, [string, string, string], [string, string, string]][] = [
+  ["🌍", ["Worldwide birthplaces", "ලොව පුරා උපන් ස්ථාන", "உலகளாவிய பிறந்த இடங்கள்"], ["Search any city or town in the world. Coordinates and historical time zones (including daylight saving) are found automatically.", "ලෝකයේ ඕනෑම නගරයක් සොයන්න. ඛණ්ඩාංක සහ කාල කලාප ස්වයංක්‍රීයව සොයා ගැනේ.", "உலகின் எந்த நகரத்தையும் தேடுங்கள். ஆயத்தொலைவுகள் மற்றும் நேர மண்டலங்கள் தானாகக் கண்டறியப்படும்."]],
+  ["🔭", ["Astronomically precise", "තාරකා විද්‍යාත්මකව නිවැරදි", "வானியல் துல்லியம்"], ["Planet positions from a NASA-grade ephemeris, converted to the sidereal zodiac with the Lahiri ayanamsa used in Sri Lanka and India.", "ශ්‍රී ලංකාවේ භාවිත ලාහිරි අයනාංශය සමඟ නිවැරදි ග්‍රහ පිහිටීම්.", "இலங்கை மற்றும் இந்தியாவில் பயன்படுத்தப்படும் லாஹிரி அயனாம்சத்துடன் துல்லியமான கிரக நிலைகள்."]],
+  ["🔒", ["Private by design", "පෞද්ගලිකත්වය ආරක්ෂිතයි", "தனியுரிமை பாதுகாப்பு"], ["Your birth details are calculated in your own browser and are never stored on our servers.", "ඔබේ උපන් විස්තර ඔබේම බ්‍රව්සරයේ ගණනය වන අතර අපගේ සේවාදායකයේ ගබඩා නොවේ.", "உங்கள் பிறந்த விவரங்கள் உங்கள் உலாவியிலேயே கணக்கிடப்படும்; எங்கள் சேவையகத்தில் சேமிக்கப்படாது."]],
+];
+
+export default function HomeContent() {
+  const { t, lang } = useLang();
+  const L = lang === "si" ? 1 : lang === "ta" ? 2 : 0;
+  return (
+    <>
+      <section className="relative isolate min-h-[92vh] overflow-hidden">
+        <CosmicScene className="absolute inset-0 -z-10" />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-transparent to-[#07051a]" />
+        <div className="mx-auto flex min-h-[92vh] max-w-7xl flex-col items-center justify-center px-4 text-center">
+          <p className="fade-up rounded-full border border-amber-300/30 bg-black/30 px-4 py-1.5 text-xs uppercase tracking-[0.3em] text-amber-200 backdrop-blur">
+            {t("hero.tag")}
+          </p>
+          <h1 className="fade-up mt-6 font-display text-5xl leading-tight md:text-7xl" style={{ animationDelay: "0.1s" }}>
+            <span className="gold-text">{t("hero.title1")}</span>
+            <br />
+            {t("hero.title2")}
+          </h1>
+          <p className="fade-up mt-5 max-w-2xl text-lg text-muted" style={{ animationDelay: "0.2s" }}>
+            {t("hero.sub")}
+          </p>
+          <div className="fade-up mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: "0.3s" }}>
+            <Link href="/horoscope" className="btn-gold">{t("cta.horoscope")} ✦</Link>
+            <Link href="/tarot" className="btn-ghost backdrop-blur">{t("cta.tarot")}</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4">
+        <LatestUpdates />
+        <h2 className="mt-10 text-center font-display text-3xl md:text-4xl"><span className="gold-text">{t("home.explore")}</span></h2>
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {SECTIONS.map((s) => (
+            <Link key={s.href} href={s.href} className="block">
+              <Tilt>
+                <div className={`glass relative h-full overflow-hidden bg-gradient-to-br p-6 ${s.color}`}>
+                  <div className="pop text-5xl drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]">{s.icon}</div>
+                  <h3 className="pop mt-4 font-display text-2xl text-amber-100">{t(s.key)}</h3>
+                  <p className="mt-3 text-sm text-muted">{s.text[L]}</p>
+                  <p className="mt-5 text-sm text-amber-200">{t("open")} →</p>
+                </div>
+              </Tilt>
+            </Link>
+          ))}
+        </div>
+
+        <div className="mt-20 grid gap-6 md:grid-cols-3">
+          {FEATURES.map(([i, title, d]) => (
+            <div key={title[0]} className="glass p-6">
+              <div className="text-3xl">{i}</div>
+              <h3 className="mt-3 font-display text-lg text-amber-100">{title[L]}</h3>
+              <p className="mt-2 text-sm text-muted">{d[L]}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}

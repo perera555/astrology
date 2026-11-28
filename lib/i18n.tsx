@@ -1,0 +1,160 @@
+"use client";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { NAKSHATRAS, PLANETS, SIGNS, type PlanetId } from "./astro/constants";
+
+export type Lang = "en" | "si" | "sl" | "ta";
+export const LANGS: { id: Lang; label: string }[] = [
+  { id: "en", label: "English" },
+  { id: "si", label: "සිංහල" },
+  { id: "sl", label: "Singlish" },
+  { id: "ta", label: "தமிழ்" },
+];
+
+const D = {
+  "nav.horoscope": ["Horoscope", "හඳහන", "ஜாதகம்"],
+  "nav.nadi": ["Nadi", "නාඩි", "நாடி"],
+  "nav.palm": ["Palm", "අත්ල", "கைரேகை"],
+  "nav.tarot": ["Tarot", "ටැරෝ", "டாரட்"],
+  "nav.updates": ["Updates", "පුවත්", "அறிவிப்புகள்"],
+  "nav.western": ["Western", "බටහිර", "மேற்கத்திய"],
+  "nav.eastern": ["Chinese", "චීන", "சீன"],
+  "nav.pakistan": ["Pakistani", "පාකිස්තාන", "பாகிஸ்தான்"],
+  "hero.tag": ["Sri Lankan · Vedic · Nadi · Tarot", "ශ්‍රී ලාංකේය · වෛදික · නාඩි · ටැරෝ", "இலங்கை · வேத · நாடி · டாரட்"],
+  "hero.title1": ["Your Destiny,", "ඔබේ ඉරණම,", "உங்கள் விதி,"],
+  "hero.title2": ["Written in the Stars", "තරු අතර ලියැවී ඇත", "நட்சத்திரங்களில் எழுதப்பட்டது"],
+  "hero.sub": [
+    "Create an accurate horoscope from your birth details anywhere in the world, and receive deep readings from Jyotisha, Nadi, palmistry and tarot.",
+    "ලෝකයේ ඕනෑම තැනක උපන් විස්තර අනුව නිවැරදි හඳහනක් සාදා, ජ්‍යොතිෂය, නාඩි, අත්ල කියවීම සහ ටැරෝ මගින් ගැඹුරු පලාපල ලබා ගන්න.",
+    "உலகின் எந்த இடத்திலும் பிறந்த விவரங்களிலிருந்து துல்லியமான ஜாதகத்தை உருவாக்கி, ஜோதிடம், நாடி, கைரேகை மற்றும் டாரட் மூலம் ஆழமான பலன்களைப் பெறுங்கள்.",
+  ],
+  "cta.horoscope": ["Create My Horoscope", "මගේ හඳහන සාදන්න", "என் ஜாதகத்தை உருவாக்கு"],
+  "cta.tarot": ["Draw Tarot Cards", "ටැරෝ කාඩ් අදින්න", "டாரட் அட்டைகளை எடு"],
+  "home.explore": ["Explore the Sacred Sciences", "පූජනීය ශාස්ත්‍ර ගවේෂණය කරන්න", "புனித சாஸ்திரங்களை ஆராயுங்கள்"],
+  "open": ["Open", "විවෘත කරන්න", "திற"],
+  "form.name": ["Full name", "සම්පූර්ණ නම", "முழு பெயர்"],
+  "form.gender": ["Gender", "ස්ත්‍රී / පුරුෂ භාවය", "பாலினம்"],
+  "form.gents": ["Gents", "පිරිමි", "ஆண்"],
+  "form.ladies": ["Ladies", "ගැහැණු", "பெண்"],
+  "form.date": ["Date of birth", "උපන් දිනය", "பிறந்த தேதி"],
+  "form.time": ["Time of birth (local time)", "උපන් වේලාව (දේශීය වේලාව)", "பிறந்த நேரம் (உள்ளூர் நேரம்)"],
+  "form.place": ["Birthplace — any city or town in the world", "උපන් ස්ථානය — ලෝකයේ ඕනෑම නගරයක්", "பிறந்த இடம் — உலகின் எந்த நகரமும்"],
+  "form.placeholder": ["Start typing: Colombo, Kandy, Jaffna, London, Toronto…", "ටයිප් කරන්න: කොළඹ, මහනුවර, යාපනය, ලන්ඩන්…", "தட்டச்சு செய்யவும்: கொழும்பு, யாழ்ப்பாணம், லண்டன்…"],
+  "form.manual": ["Enter coordinates manually", "ඛණ්ඩාංක අතින් ඇතුළත් කරන්න", "ஆயத்தொலைவுகளை கைமுறையாக உள்ளிடவும்"],
+  "form.searchName": ["Search by name", "නමින් සොයන්න", "பெயரால் தேடு"],
+  "form.saved": ["Details are saved only on this device.", "විස්තර මෙම උපාංගයේ පමණක් සුරැකේ.", "விவரங்கள் இந்தச் சாதனத்தில் மட்டுமே சேமிக்கப்படும்."],
+  "form.create": ["Create Horoscope", "හඳහන සාදන්න", "ஜாதகம் உருவாக்கு"],
+  "form.nadi": ["Read My Nadi", "මගේ නාඩිය කියවන්න", "என் நாடியைப் படி"],
+  "h.title": ["Create Your Horoscope", "ඔබේ හඳහන සාදන්න", "உங்கள் ஜாதகத்தை உருவாக்குங்கள்"],
+  "h.sub": ["Enter birth details to calculate your kendaraya and receive the full reading.", "කේන්දරය ගණනය කර සම්පූර්ණ පලාපල ලබා ගැනීමට උපන් විස්තර ඇතුළත් කරන්න.", "உங்கள் ஜாதகக் கட்டத்தைக் கணக்கிட்டு முழு பலனைப் பெற பிறந்த விவரங்களை உள்ளிடவும்."],
+  "tab.overview": ["Overview", "සාරාංශය", "சுருக்கம்"],
+  "tab.planets": ["Planets", "ග්‍රහයින්", "கிரகங்கள்"],
+  "tab.reading": ["Full Reading", "සම්පූර්ණ පලාපල", "முழு பலன்"],
+  "tab.yogas": ["Yogas & Doshas", "යෝග සහ දෝෂ", "யோகங்கள் & தோஷங்கள்"],
+  "tab.dasha": ["Dasha Periods", "දශා කාල", "தசா காலங்கள்"],
+  "tab.transit": ["Transits Now", "වර්තමාන ගෝචර", "தற்போதைய கோசாரம்"],
+  "lagna": ["Lagna", "ලග්නය", "லக்னம்"],
+  "moonSign": ["Moon sign", "චන්ද්‍ර රාශිය", "ராசி"],
+  "nakshatra": ["Nakshatra", "නැකත", "நட்சத்திரம்"],
+  "chart.rasi": ["Rasi chart", "රාශි චක්‍රය", "ராசி கட்டம்"],
+  "chart.navamsa": ["Navamsa (D9)", "නවාංශකය", "நவாம்சம்"],
+  "chart.style": ["Chart style", "චක්‍ර ආකාරය", "கட்ட வகை"],
+  "chart.sl": ["Sri Lankan", "ශ්‍රී ලාංකේය", "இலங்கை"],
+  "chart.si": ["South Indian", "දකුණු ඉන්දියානු", "தென்னிந்திய"],
+  "print": ["Print / Save PDF", "මුද්‍රණය / PDF", "அச்சிடு / PDF"],
+  "edit": ["Edit details", "විස්තර වෙනස් කරන්න", "விவரங்களைத் திருத்து"],
+  "n.title": ["Nadi Reading", "නාඩි කියවීම", "நாடி ஜோதிடம்"],
+  "n.sub": ["Chapter-wise (Kandam) reading using Bhrigu Nandi Nadi principles — no thumbprint required.", "භෘගු නන්දි නාඩි මූලධර්ම අනුව කාණ්ඩ වශයෙන් කියවීම — ඇඟිලි සලකුණ අවශ්‍ය නැත.", "பிருகு நந்தி நாடி முறைப்படி காண்டம் வாரியான பலன் — கைரேகை அவசியமில்லை."],
+  "topic.q": ["What would you like to know?", "ඔබට දැනගැනීමට අවශ්‍ය කුමක්ද?", "நீங்கள் எதை அறிய விரும்புகிறீர்கள்?"],
+  "p.title": ["Palm Reading", "අත්ල කියවීම", "கைரேகை பலன்"],
+  "p.sub": ["Guided Hasta Samudrika reading — choose what you see in your palm.", "හස්ත සාමුද්‍රිකා මඟපෙන්වීම — ඔබේ අත්ලේ පෙනෙන දේ තෝරන්න.", "ஹஸ்த சாமுத்திரிகா வழிகாட்டல் — உங்கள் உள்ளங்கையில் தெரிவதைத் தேர்வு செய்யவும்."],
+  "p.read": ["Reveal My Palm Reading", "මගේ අත්ල කියවීම පෙන්වන්න", "என் கைரேகை பலனைக் காட்டு"],
+  "t.title": ["Tarot Reading", "ටැරෝ කියවීම", "டாரட் பலன்"],
+  "t.sub": ["Choose a topic, shuffle the 78-card deck and draw your cards.", "මාතෘකාවක් තෝරා, කාඩ් 78 කලවම් කර ඔබේ කාඩ් අදින්න.", "ஒரு தலைப்பைத் தேர்ந்தெடுத்து, 78 அட்டைகளைக் கலக்கி உங்கள் அட்டைகளை எடுங்கள்."],
+  "t.random": ["Draw Random Cards", "අහඹු කාඩ් අදින්න", "சீரற்ற அட்டைகளை எடு"],
+  "t.pick": ["or pick cards yourself from the deck below", "නැතහොත් පහත කට්ටලයෙන් ඔබම කාඩ් තෝරන්න", "அல்லது கீழே உள்ள அட்டைகளிலிருந்து நீங்களே தேர்வு செய்யுங்கள்"],
+  "t.again": ["New Reading", "නව කියවීමක්", "புதிய பலன்"],
+  "t.question": ["Your question (optional)", "ඔබේ ප්‍රශ්නය (අත්‍යවශ්‍ය නැත)", "உங்கள் கேள்வி (விருப்பத்தேர்வு)"],
+  "t.cards": ["cards", "කාඩ්", "அட்டைகள்"],
+  "u.title": ["App Updates", "යාවත්කාලීන පුවත්", "செயலி அறிவிப்புகள்"],
+  "u.empty": ["No updates yet. Check back soon!", "තවම පුවත් නැත. ඉක්මනින් නැවත බලන්න!", "இன்னும் அறிவிப்புகள் இல்லை. விரைவில் பார்க்கவும்!"],
+} as const satisfies Record<string, readonly [string, string, string]>;
+
+export type DictKey = keyof typeof D;
+const IDX: Record<Lang, number> = { en: 0, si: 1, sl: 0, ta: 2 };
+
+// Singlish — Sinhala written in English letters
+const SL: Partial<Record<DictKey, string>> = {
+  "nav.horoscope": "Handahana", "nav.nadi": "Nadi", "nav.palm": "Athla", "nav.tarot": "Tarot", "nav.updates": "Puwath",
+  "nav.western": "Batahira", "nav.eastern": "China", "nav.pakistan": "Pakistan",
+  "hero.tag": "Sri Lankan · Vaidika · Nadi · Tarot",
+  "hero.title1": "Oyage Iranama,", "hero.title2": "Tharu Athara Liyawila Thiyenawa",
+  "hero.sub": "Lokaye ona thanaka upan wisthara anuwa niwaradi handahanak hadala, jyothishya, nadi, athla kiyaweema saha tarot walin gambura palapala ganna.",
+  "cta.horoscope": "Mage Handahana Hadanna", "cta.tarot": "Tarot Card Adinna",
+  "home.explore": "Pujaniya Shasthra Gawesahanaya Karanna", "open": "Open karanna",
+  "form.name": "Sampurna nama", "form.gender": "Sthree / Purusha", "form.gents": "Pirimi", "form.ladies": "Gahanu",
+  "form.date": "Upan dinaya", "form.time": "Upan welawa (deshiya welawa)", "form.place": "Upan sthanaya — lokaye ona nagarayak",
+  "form.placeholder": "Type karanna: Colombo, Kandy, Galle, London…", "form.manual": "Coordinates athin danna", "form.searchName": "Namin hoyanna",
+  "form.saved": "Wisthara me device eke vitharai save wenne.", "form.create": "Handahana Hadanna", "form.nadi": "Mage Nadiya Kiyawanna",
+  "h.title": "Oyage Handahana Hadanna", "h.sub": "Kendaraya ganana karala sampurna palapala ganna upan wisthara danna.",
+  "tab.overview": "Saransaya", "tab.planets": "Grahayo", "tab.reading": "Sampurna Palapala", "tab.yogas": "Yoga saha Dosha",
+  "tab.dasha": "Dasha Kala", "tab.transit": "Dan Gochara", "lagna": "Lagnaya", "moonSign": "Chandra rashiya", "nakshatra": "Nekatha",
+  "chart.rasi": "Rashi chakraya", "chart.navamsa": "Navanshakaya", "chart.style": "Chakra widiya", "chart.sl": "Lankan", "chart.si": "South Indian",
+  "print": "Print / PDF", "edit": "Wisthara wenas karanna",
+  "n.title": "Nadi Kiyaweema", "n.sub": "Bhrugu Nandi Nadi niti anuwa kandam wasayen kiyaweema — inggili salakuna ona nae.",
+  "topic.q": "Oyata danaganna ona monawada?",
+  "p.title": "Athla Kiyaweema", "p.sub": "Hastha Samudrika magapenweema — oyage athle penena de thoranna.", "p.read": "Mage Athla Kiyaweema Pennanna",
+  "t.title": "Tarot Kiyaweema", "t.sub": "Mathrukawak thorala, card 78 kalawam karala oyage card adinna.", "t.random": "Ahambu Card Adinna",
+  "t.pick": "nathnam pahala deck eken oyama card thoranna", "t.again": "Aluth Kiyaweemak", "t.question": "Oyage prashnaya (anivarya nae)", "t.cards": "card",
+  "u.title": "App Puwath", "u.empty": "Thama puwath nae. Ikmanin aye balanna!",
+};
+const SIGN_SL = ["Mesha", "Vrushabha", "Mithuna", "Kataka", "Sinha", "Kanya", "Thula", "Vrushchika", "Dhanu", "Makara", "Kumbha", "Meena"];
+const PLANET_SL: Record<PlanetId, string> = { Sun: "Iru", Moon: "Sandu", Mars: "Kuja", Mercury: "Budha", Jupiter: "Guru", Venus: "Sikuru", Saturn: "Senasuru", Rahu: "Rahu", Ketu: "Kethu" };
+const NK_SL = ["Aswida", "Berana", "Kethi", "Rehena", "Muwasirasa", "Ada", "Punawasa", "Pusha", "Aslisa", "Maa", "Puwapal", "Uthrapal", "Hatha", "Sitha", "Saa", "Wisa", "Anura", "Deta", "Mula", "Puwasala", "Uthrasala", "Suwana", "Denata", "Siyawasa", "Puwaputupa", "Uthraputupa", "Rewathi"];
+
+const SIGN_TA = ["மேஷம்", "ரிஷபம்", "மிதுனம்", "கடகம்", "சிம்மம்", "கன்னி", "துலாம்", "விருச்சிகம்", "தனுசு", "மகரம்", "கும்பம்", "மீனம்"];
+const PLANET_TA: Record<PlanetId, string> = { Sun: "சூரியன்", Moon: "சந்திரன்", Mars: "செவ்வாய்", Mercury: "புதன்", Jupiter: "குரு", Venus: "சுக்கிரன்", Saturn: "சனி", Rahu: "ராகு", Ketu: "கேது" };
+const PLANET_SI: Record<PlanetId, string> = { Sun: "ඉරු", Moon: "සඳු", Mars: "කුජ", Mercury: "බුධ", Jupiter: "ගුරු", Venus: "සිකුරු", Saturn: "සෙනසුරු", Rahu: "රාහු", Ketu: "කේතු" };
+const NK_TA = ["அஸ்வினி", "பரணி", "கார்த்திகை", "ரோகிணி", "மிருகசீரிடம்", "திருவாதிரை", "புனர்பூசம்", "பூசம்", "ஆயில்யம்", "மகம்", "பூரம்", "உத்திரம்", "அஸ்தம்", "சித்திரை", "சுவாதி", "விசாகம்", "அனுஷம்", "கேட்டை", "மூலம்", "பூராடம்", "உத்திராடம்", "திருவோணம்", "அவிட்டம்", "சதயம்", "பூரட்டாதி", "உத்திரட்டாதி", "ரேவதி"];
+
+interface Ctx {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  t: (k: DictKey) => string;
+  sign: (i: number) => string;
+  planet: (id: PlanetId) => string;
+  nak: (i: number) => string;
+}
+
+const LangContext = createContext<Ctx | null>(null);
+
+export function LangProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>("en");
+  useEffect(() => {
+    const saved = localStorage.getItem("astro.lang") as Lang | null;
+    if (saved && saved in IDX) setLangState(saved);
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    localStorage.setItem("astro.lang", l);
+  };
+  const value: Ctx = {
+    lang,
+    setLang,
+    t: (k) => (lang === "sl" ? (SL[k] ?? D[k][0]) : D[k][IDX[lang]]),
+    sign: (i) => (lang === "si" ? SIGNS[i].sinhala : lang === "ta" ? SIGN_TA[i] : lang === "sl" ? SIGN_SL[i] : `${SIGNS[i].sanskrit} (${SIGNS[i].name})`),
+    planet: (id) => (lang === "si" ? PLANET_SI[id] : lang === "ta" ? PLANET_TA[id] : lang === "sl" ? PLANET_SL[id] : id),
+    nak: (i) => (lang === "si" ? NAKSHATRAS[i].sinhala : lang === "ta" ? NK_TA[i] : lang === "sl" ? NK_SL[i] : NAKSHATRAS[i].name),
+  };
+  return <LangContext value={value}>{children}</LangContext>;
+}
+
+export function useLang() {
+  const c = useContext(LangContext);
+  if (!c) throw new Error("useLang must be used inside LangProvider");
+  return c;
+}
+
+export { PLANETS };
