@@ -4,6 +4,7 @@ import { useLang, type DictKey } from "@/lib/i18n";
 import CosmicScene from "@/components/CosmicScene";
 import Tilt from "@/components/Tilt";
 import LatestUpdates from "@/components/LatestUpdates";
+import InstallApp from "@/components/InstallApp";
 
 const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, string, string]; color: string }[] = [
   {
@@ -133,6 +134,7 @@ export default function HomeContent() {
           <div className="fade-up mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: "0.3s" }}>
             <Link href="/horoscope" className="btn-gold">{t("cta.horoscope")} ✦</Link>
             <Link href="/tarot" className="btn-ghost backdrop-blur">{t("cta.tarot")}</Link>
+            <InstallApp />
           </div>
         </div>
       </section>

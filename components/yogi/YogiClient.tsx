@@ -9,6 +9,7 @@ import { useLang } from "@/lib/i18n";
 import { PL_SI } from "@/lib/si/base";
 import { NAK_SI } from "@/lib/si/readings";
 import { UI_SI_MAP } from "@/lib/si/misc";
+import { MANTRA_SI, REMEDY_SI } from "@/lib/astro/remedies-si";
 import { trackEvent } from "@/lib/track";
 
 const PLACE = { place: "Colombo, Sri Lanka", lat: 6.9271, lon: 79.8612, timezone: "Asia/Colombo" };
@@ -120,7 +121,7 @@ export default function YogiClient() {
               <p><b className="text-amber-200">{T("Energy of this moment:", "මෙම මොහොතේ ශක්තිය:")}</b> {si ? `චන්ද්‍රයා ${nk.sinhala} නැකතේ ගමන් කරයි. ${NAK_SI[nk.index]}` : `The Moon is in ${nk.name}. ${nk.name} brings the energy of ${nk.deity.toLowerCase()}.`}</p>
               <p><b className="text-amber-200">{T("The answer:", "පිළිතුර:")}</b> <span className={`font-display text-2xl ${result.verdict === "YES" ? "text-emerald-300" : result.verdict === "NO" ? "text-rose-300" : "text-amber-300"}`}>{si ? { YES: "ඔව්", NO: "නැත", DELAYED: "ප්‍රමාද වී සිදු වේ" }[result.verdict] : result.verdict}</span></p>
               <p><b className="text-amber-200">{T("When:", "කවදාද:")}</b> {si ? { "soon — within weeks": "ඉක්මනින් — සති කිහිපයක් ඇතුළත", "slowly — after some months": "සෙමින් — මාස කිහිපයකට පසු", "in stages — within a few months": "අදියර වශයෙන් — මාස කිහිපයක් ඇතුළත" }[result.timing] ?? result.timing : result.timing}</p>
-              <p><b className="text-amber-200">{T("What to do:", "කළ යුතු දේ:")}</b> {si ? `${PL_SI[result.houseLord]} ග්‍රහයා ශක්තිමත් කරන්න — ${REMEDIES[result.houseLord].day} දිනවල “${REMEDIES[result.houseLord].mantra}” මන්ත්‍රය 108 වරක් ජප කරන්න, දිනපතා භාවනා කර කුසල් කරන්න.` : `Strengthen ${result.houseLord} — chant “${REMEDIES[result.houseLord].mantra}” 108 times on ${REMEDIES[result.houseLord].day}s, meditate daily and do good deeds.`}</p>
+              <p><b className="text-amber-200">{T("What to do:", "කළ යුතු දේ:")}</b> {si ? `${PL_SI[result.houseLord]} ග්‍රහයා ශක්තිමත් කරන්න — ${REMEDY_SI[result.houseLord].day} දිනවල “${MANTRA_SI[result.houseLord]}” මන්ත්‍රය 108 වරක් ජප කරන්න, දිනපතා භාවනා කර කුසල් කරන්න.` : `Strengthen ${result.houseLord} — chant “${REMEDIES[result.houseLord].mantra}” 108 times on ${REMEDIES[result.houseLord].day}s, meditate daily and do good deeds.`}</p>
               <p className="text-sm text-muted">{T(`Moment lord: ${nk.lord} · your matter's lord: ${result.houseLord}`, `මොහොතේ අධිපති: ${planet(nk.lord)} · ඔබේ කාරණයේ අධිපති: ${planet(result.houseLord)}`)}</p>
             </div>
           </div>

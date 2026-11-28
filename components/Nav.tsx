@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LANGS, useLang, type DictKey } from "@/lib/i18n";
+import InstallApp from "@/components/InstallApp";
 
 const LINKS: { href: string; key: DictKey; icon: string }[] = [
   { href: "/combined", key: "nav.combined", icon: "🔱" },
@@ -53,6 +54,7 @@ export default function Nav() {
           ))}
         </div>
         <div className="flex items-center gap-2">
+          <span className="hidden md:inline"><InstallApp compact /></span>
           <LangSwitch />
           <Link href="/admin" className={`hidden rounded-full border px-3 py-1.5 text-xs sm:inline-block ${path.startsWith("/admin") ? "border-amber-300 bg-amber-300/15 text-amber-200" : "border-white/15 text-muted hover:text-ink"}`}>
             🔐 Admin
@@ -70,6 +72,7 @@ export default function Nav() {
             </Link>
           ))}
           <Link href="/admin" className="block rounded-lg px-3 py-3 text-ink hover:bg-white/5">🔐 Admin</Link>
+          <div className="px-3 py-2"><InstallApp compact /></div>
         </div>
       )}
     </nav>

@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   title: { default: "Jyotisha — Horoscope, Nadi, Palm & Tarot", template: "%s · Jyotisha" },
   description:
     "Create your Sri Lankan horoscope (හඳහන / ஜாதகம்) from date, time and place of birth. Full Vedic reading, Nadi reading, palm reading and tarot — in English, Sinhala and Tamil.",
+  applicationName: "Jyotisha",
+  appleWebApp: { capable: true, title: "Jyotisha", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = { themeColor: "#07051a" };

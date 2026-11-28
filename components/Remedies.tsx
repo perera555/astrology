@@ -2,7 +2,7 @@
 import Tx from "@/components/Tx";
 import { PLANETS, REMEDIES, type PlanetId } from "@/lib/astro/constants";
 import { KARMA_PATH, LIFE_CHANGES } from "@/lib/astro/remedies";
-import { KARMA_PATH_SI, REMEDIES_UI_SI as U, REMEDY_SI } from "@/lib/astro/remedies-si";
+import { KARMA_PATH_SI, MANTRA_SI, REMEDIES_UI_SI as U, REMEDY_SI } from "@/lib/astro/remedies-si";
 import { useLang } from "@/lib/i18n";
 
 export interface KarmaPlanet {
@@ -34,7 +34,7 @@ export default function Remedies({ planets, intro, note }: { planets: KarmaPlane
               <div className="mt-4 grid gap-2 text-sm">
                 {si ? (
                   <>
-                    <p>🕉 <b>{U.mantra}:</b> “{r.mantra}” — {U.times(s.day)}</p>
+                    <p>🕉 <b>{U.mantra}:</b> “{MANTRA_SI[id]}” — {U.times(s.day)}</p>
                     <p>🙏 <b>{U.worship}:</b> {s.deity}</p>
                     <p>🎁 <b>{U.charity}:</b> {s.charity}</p>
                     <p>💎 <b>{U.gem}:</b> {s.gem} <span className="text-xs text-muted">({U.gemNote})</span></p>

@@ -7,6 +7,8 @@ import { trackEvent } from "@/lib/track";
 import Remedies, { type KarmaPlanet } from "@/components/Remedies";
 import PdfButton from "@/components/PdfButton";
 import PalmPic from "@/components/palm/PalmPic";
+import { PALM_SI } from "@/lib/si/misc";
+import { PL_SI } from "@/lib/si/base";
 import TenYearNumerology from "@/components/TenYearNumerology";
 import type { PlanetId } from "@/lib/astro/constants";
 
@@ -15,14 +17,14 @@ const LINE_PLANET: Record<string, PlanetId> = { heart: "Venus", head: "Mercury",
 const MOUNT_PLANET: Record<string, PlanetId> = { jupiter: "Jupiter", saturn: "Saturn", apollo: "Sun", mercury: "Mercury", venus: "Venus", luna: "Moon", mars: "Mars" };
 const WEAK = ["chained", "broken", "short", "none", "wavy", "close", "straight", "many"];
 
-function palmKarma(sel: Record<string, string>): KarmaPlanet[] {
+function palmKarma(sel: Record<string, string>, si = false): KarmaPlanet[] {
   const m = new Map<PlanetId, string[]>();
   const add = (id: PlanetId, r: string) => m.set(id, [...(m.get(id) ?? []), r]);
   for (const [f, o] of Object.entries(sel)) {
-    if (LINE_PLANET[f] && WEAK.includes(o)) add(LINE_PLANET[f], `your ${f} line is ${o} — strengthen ${LINE_PLANET[f]}`);
+    if (LINE_PLANET[f] && WEAK.includes(o)) add(LINE_PLANET[f], si ? `ඔබේ ${PALM_FEATURES.find((x) => x.id === f)?.sinhala ?? f} දුර්වලයි (${PALM_SI[f]?.options[o]?.[0] ?? o}) — ${PL_SI[LINE_PLANET[f]]} ශක්තිමත් කරන්න` : `your ${f} line is ${o} — strengthen ${LINE_PLANET[f]}`);
   }
-  if (sel.mount && MOUNT_PLANET[sel.mount]) add(MOUNT_PLANET[sel.mount], "your most prominent mount — keep this planet balanced so its strength is used well");
-  if (m.size === 0) add("Jupiter", "general protection and good fortune");
+  if (sel.mount && MOUNT_PLANET[sel.mount]) add(MOUNT_PLANET[sel.mount], si ? "ඔබේ වඩාත්ම කැපී පෙනෙන පර්වතය — එහි ශක්තිය හොඳින් යොදා ගැනීමට මෙම ග්‍රහයා සමබරව තබා ගන්න" : "your most prominent mount — keep this planet balanced so its strength is used well");
+  if (m.size === 0) add("Jupiter", si ? "සාමාන්‍ය ආරක්ෂාව සහ වාසනාව" : "general protection and good fortune");
   return [...m.entries()].map(([id, reasons]) => ({ id, reasons }));
 }
 
@@ -60,6 +62,8 @@ function PalmDiagram({ active, flip }: { active: string | null; flip: boolean })
 
 export default function PalmClient() {
   const { t, lang } = useLang();
+  const si = lang === "si";
+  const T = (en: string, s2: string) => (si ? s2 : en);
   const [gender, setGender] = useState<"male" | "female">("male");
   const [sel, setSel] = useState<Record<string, string>>({});
   const [active, setActive] = useState<string | null>("heart");
@@ -92,7 +96,7 @@ export default function PalmClient() {
       if (!r.ok) throw new Error(d.error);
       setSel((s) => ({ ...s, ...d.selections }));
       setUncertain(d.uncertain ?? []);
-      setAiMsg({ ok: true, text: `✓ ${Object.keys(d.selections).length} of ${PALM_FEATURES.length} questions answered automatically. ${d.note ?? ""} You can change any answer — the reading updates instantly.` });
+      setAiMsg({ ok: true, text: si ? `✓ ප්‍රශ්න ${PALM_FEATURES.length}න් ${Object.keys(d.selections).length}කට ස්වයංක්‍රීයව පිළිතුරු දෙන ලදී. ඕනෑම පිළිතුරක් වෙනස් කළ හැක — කියවීම වහාම යාවත්කාලීන වේ.` : `✓ ${Object.keys(d.selections).length} of ${PALM_FEATURES.length} questions answered automatically. ${d.note ?? ""} You can change any answer — the reading updates instantly.` });
       if (Object.keys(d.selections).length) {
         setShow(true);
         trackEvent("palm");
@@ -135,19 +139,19 @@ export default function PalmClient() {
                 {/* The base drawing is a LEFT palm (thumb on the viewer's left); mirror it for gents' right hand */}
                 <PalmDiagram active={active} flip={gender === "male"} />
                 <p className="mt-2 rounded-full bg-amber-300/15 px-3 py-1 text-sm font-semibold text-amber-200">
-                  {gender === "male" ? "👨 Gents — RIGHT hand (දකුණු අත)" : "👩 Ladies — LEFT hand (වම් අත)"}
+                  {gender === "male" ? T("👨 Gents — RIGHT hand", "👨 පිරිමි — දකුණු අත") : T("👩 Ladies — LEFT hand", "👩 ගැහැණු — වම් අත")}
                 </p>
               </>
             )}
             <label className="btn-ghost mt-4 cursor-pointer text-sm">
-              📷 {img ? "Change photo" : `Upload ${gender === "female" ? "LEFT" : "RIGHT"} palm photo`}
+              📷 {img ? T("Change photo", "ඡායාරූපය වෙනස් කරන්න") : si ? `${gender === "female" ? "වම්" : "දකුණු"} අත්ලේ ඡායාරූපය යවන්න` : `Upload ${gender === "female" ? "LEFT" : "RIGHT"} palm photo`}
               <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onPhoto(f); }} />
             </label>
-            {analysing && <p className="mt-3 animate-pulse text-sm text-amber-200">🔍 Reading your palm lines…</p>}
+            {analysing && <p className="mt-3 animate-pulse text-sm text-amber-200">🔍 {T("Reading your palm lines…", "ඔබේ අත්ලේ රේඛා කියවමින්…")}</p>}
             {aiMsg && <p className={`mt-3 rounded-lg p-2 text-xs ${aiMsg.ok ? "bg-emerald-400/15 text-emerald-200" : "bg-rose-400/15 text-rose-200"}`}>{aiMsg.text}</p>}
-            {img && <button className="mt-2 text-xs text-muted underline" onClick={() => setImg(null)}>Show line diagram</button>}
+            {img && <button className="mt-2 text-xs text-muted underline" onClick={() => setImg(null)}>{T("Show line diagram", "රේඛා රූප සටහන පෙන්වන්න")}</button>}
             <p className="mt-2 text-center text-xs text-muted">
-              One palm is enough. Take the photo in good light with the palm open and flat. The photo is sent to an AI service to detect the lines automatically and is not stored. You can still change any choice.
+              {T("One palm is enough. Take the photo in good light with the palm open and flat. The photo is sent to an AI service to detect the lines automatically and is not stored. You can still change any choice.", "එක් අත්ලක් ප්‍රමාණවත්. හොඳ ආලෝකයේ, අත්ල විවෘතව සහ පැතලිව ඡායාරූපය ගන්න. රේඛා ස්වයංක්‍රීයව හඳුනා ගැනීමට ඡායාරූපය AI සේවාවකට යවන අතර එය ගබඩා නොකෙරේ. ඔබට ඕනෑම පිළිතුරක් වෙනස් කළ හැක. ඔබේ අත්ල බලා, පහත එක් එක් පින්තූරය සමඟ සසඳා තෝරන්නත් පුළුවන්.")}
             </p>
           </div>
         </aside>
@@ -156,8 +160,8 @@ export default function PalmClient() {
           {PALM_FEATURES.map((f, idx) => (
             <div key={f.id} className={`glass p-5 transition ${active === f.id ? "ring-1 ring-amber-300/60" : ""}`} onMouseEnter={() => setActive(f.id)} onFocus={() => setActive(f.id)}>
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-display text-lg" style={{ color: f.color }}>{idx + 1}. {f.title} <span className="text-sm text-muted">· {f.sinhala}</span></h3>
-                {sel[f.id] && <span className={`text-xs ${uncertain.includes(f.id) ? "text-amber-300" : "text-emerald-300"}`}>{uncertain.includes(f.id) ? "? please check" : "✓"}</span>}
+                <h3 className="font-display text-lg" style={{ color: f.color }}>{idx + 1}. {si ? f.sinhala : <>{f.title} <span className="text-sm text-muted">· {f.sinhala}</span></>}</h3>
+                {sel[f.id] && <span className={`text-xs ${uncertain.includes(f.id) ? "text-amber-300" : "text-emerald-300"}`}>{uncertain.includes(f.id) ? T("? please check", "? කරුණාකර පරීක්ෂා කරන්න") : "✓"}</span>}
               </div>
               <p className="mt-1 text-sm text-muted"><Tx>{f.hint}</Tx></p>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -171,7 +175,7 @@ export default function PalmClient() {
             </div>
           ))}
           <div className="glass flex flex-wrap items-center justify-between gap-3 p-5">
-            <p className="text-sm text-muted">{done} / {PALM_FEATURES.length} selected</p>
+            <p className="text-sm text-muted">{done} / {PALM_FEATURES.length} {T("selected", "තෝරා ඇත")}</p>
             <button className="btn-gold" disabled={done === 0} onClick={() => { setShow(true); trackEvent("palm"); setTimeout(() => document.getElementById("palm-result")?.scrollIntoView({ behavior: "smooth" }), 50); }}>
               {t("p.read")} ✦
             </button>
@@ -180,35 +184,35 @@ export default function PalmClient() {
           {show && (
             <div id="palm-result" className="glass fade-up scroll-mt-24 p-6 md:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-display text-3xl gold-text">Your Complete Palm Reading</h2>
+                <h2 className="font-display text-3xl gold-text">{T("Your Complete Palm Reading", "ඔබේ සම්පූර්ණ අත්ල කියවීම")}</h2>
                 <div className="flex gap-2">
-                  <PdfButton targetId="palm-result" filename="palm reading" />
+                  <PdfButton targetId="palm-result" filename={si ? "අත්ල කියවීම" : "palm reading"} />
                   <button className="btn-ghost no-print text-sm" onClick={() => window.print()}>🖨 {t("print")}</button>
                 </div>
               </div>
-              <p className="mt-1 text-sm text-muted">{gender === "male" ? "Gents — right hand" : "Ladies — left hand"} · Hasta Samudrika Shastra</p>
+              <p className="mt-1 text-sm text-muted">{gender === "male" ? T("Gents — right hand", "පිරිමි — දකුණු අත") : T("Ladies — left hand", "ගැහැණු — වම් අත")} · {T("Hasta Samudrika Shastra", "හස්ත සාමුද්‍රිකා ශාස්ත්‍රය")}</p>
               <div className="mt-6 space-y-5">
                 {PALM_FEATURES.filter((f) => sel[f.id]).map((f) => {
                   const o = f.options.find((x) => x.id === sel[f.id])!;
                   return (
                     <div key={f.id} className="border-l-4 pl-4" style={{ borderColor: f.color }}>
-                      <p className="font-semibold" style={{ color: f.color }}>{f.title} — <Tx>{o.label}</Tx></p>
+                      <p className="font-semibold" style={{ color: f.color }}>{si ? f.sinhala : f.title} — <Tx>{o.label}</Tx></p>
                       <p className="mt-1 leading-relaxed"><Tx>{o.reading}</Tx></p>
                     </div>
                   );
                 })}
               </div>
               <div className="mt-8 rounded-2xl bg-amber-300/10 p-5">
-                <p className="font-display text-lg text-amber-100">✨ Summary</p>
+                <p className="font-display text-lg text-amber-100">✨ {T("Summary", "සාරාංශය")}</p>
                 <p className="mt-2 leading-relaxed">
-                  <Tx>{`Your hand reveals ${sel.shape ? PALM_FEATURES[0].options.find((o) => o.id === sel.shape)!.label.split(" — ")[0].toLowerCase() + " energy" : "a unique blend of energies"}. ${sel.fate === "deep" || sel.fate === "life" ? "Destiny strongly supports your career." : sel.fate === "none" ? "You write your own destiny, free of fixed paths." : "Your career evolves through several chapters."} ${sel.heart === "curved" || sel.heart === "jupiter" ? "In love you are warm, loyal and giving." : "In love you are practical and steady."} Remember: the lines of the palm change over time with your actions — your effort shapes your future.`}</Tx>
+                  {si ? `ඔබේ අත ${sel.shape ? (PALM_SI.shape.options[sel.shape]?.[0].split(" — ")[0] ?? "") + " ශක්තිය" : "අද්විතීය ශක්ති මිශ්‍රණයක්"} පෙන්වයි. ${sel.fate === "deep" || sel.fate === "life" ? "ඉරණම ඔබේ වෘත්තියට ප්‍රබලව සහාය දක්වයි." : sel.fate === "none" ? "ඔබ ස්ථිර මාර්ගවලින් තොරව ඔබේම ඉරණම ලියයි." : "ඔබේ වෘත්තිය පරිච්ඡේද කිහිපයක් හරහා වර්ධනය වේ."} ${sel.heart === "curved" || sel.heart === "jupiter" ? "ආදරයේදී ඔබ උණුසුම්, පක්ෂපාතී සහ ත්‍යාගශීලීයි." : "ආදරයේදී ඔබ ප්‍රායෝගික සහ ස්ථාවරයි."} මතක තබා ගන්න: අත්ලේ රේඛා ඔබේ ක්‍රියා අනුව කාලයත් සමඟ වෙනස් වේ — ඔබේ උත්සාහය ඔබේ අනාගතය හැඩගස්වයි.` : <Tx>{`Your hand reveals ${sel.shape ? PALM_FEATURES[0].options.find((o) => o.id === sel.shape)!.label.split(" — ")[0].toLowerCase() + " energy" : "a unique blend of energies"}. ${sel.fate === "deep" || sel.fate === "life" ? "Destiny strongly supports your career." : sel.fate === "none" ? "You write your own destiny, free of fixed paths." : "Your career evolves through several chapters."} ${sel.heart === "curved" || sel.heart === "jupiter" ? "In love you are warm, loyal and giving." : "In love you are practical and steady."} Remember: the lines of the palm change over time with your actions — your effort shapes your future.`}</Tx>}
                 </p>
               </div>
               <div className="mt-10">
                 <TenYearNumerology intro="Palm lines show tendencies; add your date of birth to see how they unfold year by year over the next 10 years." />
               </div>
               <div className="mt-10">
-                <Remedies planets={palmKarma(sel)} intro="In Samudrika Shastra every line and mount is ruled by a planet. Weak, broken or chained lines show karma to work on — and lines do change as you change your actions. Here are the remedies for the planets your palm highlights." />
+                <Remedies planets={palmKarma(sel, si)} intro="In Samudrika Shastra every line and mount is ruled by a planet. Weak, broken or chained lines show karma to work on — and lines do change as you change your actions. Here are the remedies for the planets your palm highlights." />
               </div>
             </div>
           )}

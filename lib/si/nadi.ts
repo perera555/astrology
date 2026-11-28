@@ -2,7 +2,7 @@
 import { NAKSHATRAS, REMEDIES, SIGNS, type PlanetId } from "../astro/constants";
 import { houseFrom, lordOfHouse, type Chart } from "../astro/engine";
 import { connectedTo, type Kandam } from "../astro/nadi";
-import { REMEDY_SI } from "../astro/remedies-si";
+import { MANTRA_SI, REMEDY_SI } from "../astro/remedies-si";
 import { DIG_SI, HOUSES_SI, PL_SI, signSi } from "./base";
 import { PIH_SI } from "./readings";
 
@@ -107,10 +107,10 @@ export function buildNadiReadingSi(chart: Chart): Kandam[] {
     K(12, [houseSummarySi(chart, 12), `${p.Rahu.house === 12 || p.Rahu.house === 9 || p.Moon.house === 12 || houseFrom(p.Moon.sign, p.Rahu.sign) === 12 ? "විදේශ ගමන් හෝ පදිංචිය සඳහා ප්‍රබල ලකුණු." : "විදේශ ගමන් ප්‍රධාන වශයෙන් රැකියාව හෝ වන්දනා හරහා ලැබේ."} ${p.Ketu.house} වන භාවයේ කේතු ආත්මය විමුක්තිය සොයන තැන පෙන්වයි.`]),
     K(13, weak.length
       ? [`පහත ග්‍රහයින් පෙර භවයන්ගේ කර්ම බර දරයි (නීච, අස්තංගත හෝ දුස්ථානයක): ${weak.map((x) => PL_SI[x]).join(", ")}. සාම්ප්‍රදායික පිළියම් (පරිහාර):`,
-         ...weak.map((id) => `${PL_SI[id]} — ${REMEDY_SI[id].day} දිනවල ${REMEDY_SI[id].deity} වන්දනා කරන්න; “${REMEDIES[id].mantra}” 108 වරක් ජප කරන්න; ${REMEDY_SI[id].charity}. මැණික: ${REMEDY_SI[id].gem} (පළඳීමට පෙර ජ්‍යොතිෂවේදියෙකුගෙන් විමසන්න).`)]
+         ...weak.map((id) => `${PL_SI[id]} — ${REMEDY_SI[id].day} දිනවල ${REMEDY_SI[id].deity} වන්දනා කරන්න; “${MANTRA_SI[id]}” 108 වරක් ජප කරන්න; ${REMEDY_SI[id].charity}. මැණික: ${REMEDY_SI[id].gem} (පළඳීමට පෙර ජ්‍යොතිෂවේදියෙකුගෙන් විමසන්න).`)]
       : ["ප්‍රධාන දෝෂ දක්නට නැත. නිතිපතා බෝධි පූජා සහ නවග්‍රහ වන්දනා ඔබේ කේන්දරයේ ආශීර්වාද පවත්වා ගනී."]),
     K(14, [
-      `ඔබේ නැකත් දේවතාවා ${nk.deity} වේ. මෙම දේවතාවා සහ නැකත් අධිපති ${PL_SI[nk.lord]} වන්දනා කිරීම ආරක්ෂාව ගෙන එයි. නිර්දේශිත මන්ත්‍රය: “${REMEDIES[nk.lord].mantra}”.`,
+      `ඔබේ නැකත් දේවතාවා ${nk.deity} වේ. මෙම දේවතාවා සහ නැකත් අධිපති ${PL_SI[nk.lord]} වන්දනා කිරීම ආරක්ෂාව ගෙන එයි. නිර්දේශිත මන්ත්‍රය: “${MANTRA_SI[nk.lord]}”.`,
       `ඔබේ ලග්නාධිපති ${PL_SI[lagna.lord]} ජීවිත කාලය පුරා ඔබේ ආරක්ෂකයාය — ${REMEDY_SI[lagna.lord].day} දිනවල එය ශක්තිමත් කරන්න.`,
     ]),
   ];
@@ -133,7 +133,7 @@ export function explainPeriod(chart: Chart, md: PlanetId, ad: PlanetId, si: bool
 export function doshaSteps(name: string, chart: Chart, si: boolean): string[] {
   const deb = (Object.keys(chart.planets) as PlanetId[]).filter((id) => chart.planets[id].dignity === "Debilitated" && id !== "Rahu" && id !== "Ketu");
   if (name.startsWith("Kuja")) return si
-    ? ["පොරොන්දම් ගැළපීමේදී කුජ දෝෂ ඇති සහකරුවෙකු සමඟ ගළපන්න — දෝෂ දෙක එකිනෙක සමනය වේ.", "අඟහරුවාදා කතරගම දෙවියන්ට (ස්කන්ද කුමාරයාට) පූජා පවත්වන්න.", `“${REMEDIES.Mars.mantra}” මන්ත්‍රය අඟහරුවාදා 108 වරක් ජප කරන්න.`, "රතු පරිප්පු, රතු රෙදි දන් දෙන්න; හැකි නම් ලේ දන් දෙන්න.", "කෝපය පාලනය කර සහෝදරයන් සමඟ සමගියෙන් සිටින්න.", "විවාහයට පෙර කුජ ශාන්ති කර්මයක් කරවා ගන්න."]
+    ? ["පොරොන්දම් ගැළපීමේදී කුජ දෝෂ ඇති සහකරුවෙකු සමඟ ගළපන්න — දෝෂ දෙක එකිනෙක සමනය වේ.", "අඟහරුවාදා කතරගම දෙවියන්ට (ස්කන්ද කුමාරයාට) පූජා පවත්වන්න.", `“${MANTRA_SI.Mars}” මන්ත්‍රය අඟහරුවාදා 108 වරක් ජප කරන්න.`, "රතු පරිප්පු, රතු රෙදි දන් දෙන්න; හැකි නම් ලේ දන් දෙන්න.", "කෝපය පාලනය කර සහෝදරයන් සමඟ සමගියෙන් සිටින්න.", "විවාහයට පෙර කුජ ශාන්ති කර්මයක් කරවා ගන්න."]
     : ["In marriage matching, match with a partner who also has Kuja dosha — the doshas cancel.", "Worship God Kataragama (Skanda) on Tuesdays.", `Chant “${REMEDIES.Mars.mantra}” 108 times on Tuesdays.`, "Donate red lentils and red cloth; donate blood if you can.", "Control anger and keep harmony with siblings.", "Perform a Kuja shanti ritual before marriage."];
   if (name.startsWith("Kala Sarpa")) return si
     ? ["නාග පූජාවක් හෝ නාගදීප වන්දනාවක් කරන්න.", "රාහු-කේතු ශාන්ති කර්මයක් කරවා ගන්න.", "සඳුදා “ඕම් නමඃ ශිවාය” 108 වරක් ජප කරන්න.", "සර්පයින්ට කිසිදා හානි නොකරන්න.", "නිවසේ පිරිත් සජ්ඣායනා කරවා ගන්න."]
@@ -142,12 +142,12 @@ export function doshaSteps(name: string, chart: Chart, si: boolean): string[] {
     ? ["සඳුදා උපවාසය හෝ පත්තිනි දේවියට පූජා.", "මවට ගෞරවයෙන් සේවය කරන්න.", "කිරි, සහල් හෝ සුදු රෙදි දන් දෙන්න.", "පොහොය දිනවල සිල් සමාදන් වන්න.", "ජ්‍යොතිෂවේදියෙකුගේ උපදෙස් සමඟ මුතු පළඳින්න."]
     : ["Fast on Mondays or offer to Goddess Pattini.", "Serve and respect your mother.", "Donate milk, rice or white cloth.", "Observe sil on Poya days.", "Wear a pearl only with an astrologer's advice."];
   if (name.startsWith("Neecha")) return deb.flatMap((id) => si
-    ? [`${PL_SI[id]}: ${REMEDY_SI[id].day} දිනවල ${REMEDY_SI[id].deity} වන්දනා කරන්න; “${REMEDIES[id].mantra}” 108 වරක්; ${REMEDY_SI[id].charity}.`]
+    ? [`${PL_SI[id]}: ${REMEDY_SI[id].day} දිනවල ${REMEDY_SI[id].deity} වන්දනා කරන්න; “${MANTRA_SI[id]}” 108 වරක්; ${REMEDY_SI[id].charity}.`]
     : [`${id}: worship ${REMEDIES[id].deity} on ${REMEDIES[id].day}s; chant “${REMEDIES[id].mantra}” 108 times; ${REMEDIES[id].charity}.`]);
   return [];
 }
 
 export const SADE_SATI_STEPS = {
-  si: ["සෙනසුරාදා බෝධි පූජාවක් පවත්වන්න.", "සෙනසුරාදා තල තෙල් පහනක් දල්වන්න.", "වැඩිහිටියන්ට, කම්කරුවන්ට සහ අසරණයන්ට සේවය කරන්න.", `“${REMEDIES.Saturn.mantra}” 108 වරක් ජප කරන්න.`, "පිරිත් හෝ හනුමාන් චාලිසා ශ්‍රවණය කරන්න; ඉවසීමෙන් වෙහෙස මහන්සි වී වැඩ කරන්න."],
+  si: ["සෙනසුරාදා බෝධි පූජාවක් පවත්වන්න.", "සෙනසුරාදා තල තෙල් පහනක් දල්වන්න.", "වැඩිහිටියන්ට, කම්කරුවන්ට සහ අසරණයන්ට සේවය කරන්න.", `“${MANTRA_SI.Saturn}” 108 වරක් ජප කරන්න.`, "පිරිත් හෝ හනුමාන් චාලිසා ශ්‍රවණය කරන්න; ඉවසීමෙන් වෙහෙස මහන්සි වී වැඩ කරන්න."],
   en: ["Hold a Bodhi puja on Saturdays.", "Light a sesame-oil lamp on Saturdays.", "Serve elders, labourers and the needy.", `Chant “${REMEDIES.Saturn.mantra}” 108 times.`, "Listen to pirith or Hanuman Chalisa; work hard with patience."],
 };
