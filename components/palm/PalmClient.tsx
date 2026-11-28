@@ -58,7 +58,7 @@ function PalmDiagram({ active, flip }: { active: string | null; flip: boolean })
 }
 
 export default function PalmClient() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [gender, setGender] = useState<"male" | "female">("male");
   const [sel, setSel] = useState<Record<string, string>>({});
   const [active, setActive] = useState<string | null>("heart");
@@ -87,6 +87,7 @@ export default function PalmClient() {
       const image = c.toDataURL("image/jpeg", 0.85);
       const r = await fetch("/api/palm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image, gender }) });
       const d = await r.json();
+      if (r.status === 503) throw new Error(lang === "si" ? "ස්වයංක්‍රීය අත්ල විශ්ලේෂණය තවම සක්‍රිය කර නැත (වෙබ් අඩවියේ AI යතුර එකතු කළ යුතුයි). එතෙක් පහත ප්‍රශ්නවලට ඔබේ අත්ල බලා පිළිතුරු තෝරන්න." : "Automatic palm analysis is not switched on yet (the site's AI key must be added). Until then, please look at your palm and choose the answers below.");
       if (!r.ok) throw new Error(d.error);
       setSel((s) => ({ ...s, ...d.selections }));
       setUncertain(d.uncertain ?? []);
