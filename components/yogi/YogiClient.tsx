@@ -11,6 +11,7 @@ import { NAK_SI } from "@/lib/si/readings";
 import { UI_SI_MAP } from "@/lib/si/misc";
 import { MANTRA_SI, REMEDY_SI } from "@/lib/astro/remedies-si";
 import { trackEvent } from "@/lib/track";
+import SinglishInput from "@/components/SinglishInput";
 
 const PLACE = { place: "Colombo, Sri Lanka", lat: 6.9271, lon: 79.8612, timezone: "Asia/Colombo" };
 
@@ -85,7 +86,7 @@ export default function YogiClient() {
               </button>
             ))}
           </div>
-          <input className="input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={T("Your question (optional)", "ඔබේ ප්‍රශ්නය (අත්‍යවශ්‍ය නැත)")} />
+          <SinglishInput value={question} onChange={setQuestion} placeholder={T("Your question (optional)", "ඔබේ ප්‍රශ්නය (අත්‍යවශ්‍ය නැත)")} />
           <p className="font-display text-xl text-amber-100">{T("2. Meditate for one minute", "2. විනාඩියක් භාවනා කරන්න")}</p>
           <p className="text-sm text-muted">{T("Sit comfortably, close your eyes and follow the breathing circle. Keep your question in your heart.", "සුවපහසුව වාඩි වී, ඇස් වසා, හුස්ම රවුම අනුගමනය කරන්න. ඔබේ ප්‍රශ්නය හදවතේ තබා ගන්න.")}</p>
           <button className="btn-gold" onClick={() => { setLeft(60); setPhase("meditate"); }}>🧘 {T("Begin meditation", "භාවනාව අරඹන්න")}</button>

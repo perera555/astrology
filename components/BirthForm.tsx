@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { BirthInput } from "@/lib/astro/engine";
 import { useLang } from "@/lib/i18n";
 import { SL_DISTRICTS, SL_TOWNS, searchSL } from "@/lib/places/srilanka";
+import SinglishInput from "@/components/SinglishInput";
 
 interface GeoResult {
   id: number;
@@ -134,7 +135,7 @@ export default function BirthForm({ onSubmit, submitLabel, onLive, storageKey = 
     <form onSubmit={submit} className="glass grid gap-5 p-6 md:grid-cols-2 md:p-8">
       <div>
         <label className="label">{t("form.name")}</label>
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Kasun Perera" />
+        <SinglishInput value={name} onChange={setName} placeholder="e.g. Kasun Perera" />
       </div>
       <div>
         <label className="label">{t("form.gender")}</label>

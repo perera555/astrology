@@ -19,6 +19,7 @@ import ForeignSettlement from "@/components/ForeignSettlement";
 import NakshatraPanel from "@/components/NakshatraPanel";
 import LifeEvents from "@/components/LifeEvents";
 import { chartKarmaPlanets } from "@/lib/astro/remedies";
+import { nadiVakyas } from "@/lib/astro/nadiVakya";
 
 const fmt = (d: Date) => d.toLocaleDateString(undefined, { year: "numeric", month: "short" });
 
@@ -148,6 +149,25 @@ export default function NadiClient() {
               </div>
             </div>
           )}
+
+          {(() => {
+            const vs = nadiVakyas(chart, si);
+            if (!vs.length) return null;
+            return (
+              <div className="glass fade-up p-6">
+                <h3 className="font-display text-xl text-amber-100">📜 {T("Nadi Vakya — palm-leaf sentences", "නාඩි වාක්‍ය — තල් කොළ වාක්‍ය")}</h3>
+                <p className="mt-1 text-sm text-muted">{T("Classical Bhrigu Nandi Nadi sentences, one for each pair of planets that is connected in your chart (same sign, 2nd, 12th, 5th, 9th or 7th).", "ඔබේ කේන්දරයේ සම්බන්ධ වී ඇති (එකම රාශිය, 2, 12, 5, 9 හෝ 7) සෑම ග්‍රහ යුගලයක් සඳහාම සම්භාව්‍ය භෘගු නන්දි නාඩි වාක්‍යය.")}</p>
+                <ol className="mt-4 space-y-3">
+                  {vs.map((v, i) => (
+                    <li key={i} className="rounded-xl border border-amber-300/20 bg-amber-300/5 px-4 py-3">
+                      <span className="text-xs text-amber-200">{i + 1}. <span style={{ color: PLANETS[v.a].color }}>●</span> <span style={{ color: PLANETS[v.b].color }}>●</span> {v.relation}</span>
+                      <p className="mt-1 leading-relaxed">{v.text}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            );
+          })()}
 
           <div className="space-y-5">
             {kandams.filter((k) => tp.kandams.includes(k.n)).sort((a, b) => tp.kandams.indexOf(a.n) - tp.kandams.indexOf(b.n)).map((k) => (

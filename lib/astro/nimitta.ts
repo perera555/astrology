@@ -1,7 +1,37 @@
 // නිමිති බැලීම — reading the omen of the moment a question is asked (Prashna Marga / Muhurta rules).
 import { NAKSHATRAS, PLANETS, type PlanetId } from "./constants";
-import { houseFrom, type Chart } from "./engine";
+import { houseFrom, siderealLongitude, type Chart } from "./engine";
 import { PRASHNA_TOPICS, judgePrashna } from "./prashna";
+import * as Astronomy from "astronomy-engine";
+
+const HORA_ORDER: PlanetId[] = ["Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter", "Mars"];
+const WEEK_LORD: PlanetId[] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+// Rahu Kalaya: which 1/8 part of daytime (1-based), by weekday Sun..Sat
+const RAHU_PART = [8, 2, 7, 5, 6, 4, 3];
+
+/** Vedic day (sunrise to sunrise) around the moment: hora lord, Rahu Kalaya window, sunrise/sunset. */
+export function momentTimes(now: Date, lat: number, lon: number, timezone: string) {
+  const obs = new Astronomy.Observer(lat, lon, 0);
+  const DAY = 86400000;
+  let rise = Astronomy.SearchRiseSet(Astronomy.Body.Sun, obs, +1, new Date(now.getTime() - DAY), 1)?.date ?? new Date(now.getTime() - 6 * 3600000);
+  const nextRise = Astronomy.SearchRiseSet(Astronomy.Body.Sun, obs, +1, rise, 1.5)?.date;
+  if (nextRise && nextRise.getTime() - rise.getTime() > 3600000 && nextRise <= now) rise = nextRise;
+  const set = Astronomy.SearchRiseSet(Astronomy.Body.Sun, obs, -1, rise, 1)?.date ?? new Date(rise.getTime() + 12 * 3600000);
+  const rise2 = Astronomy.SearchRiseSet(Astronomy.Body.Sun, obs, +1, new Date(set.getTime()), 1)?.date ?? new Date(rise.getTime() + DAY);
+  // weekday of the sunrise in local time
+  const wdName = new Intl.DateTimeFormat("en-US", { timeZone: timezone, weekday: "short" }).format(rise);
+  const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(wdName);
+  const isDay = now < set;
+  const len = isDay ? (set.getTime() - rise.getTime()) / 12 : (rise2.getTime() - set.getTime()) / 12;
+  const idx = Math.floor((now.getTime() - (isDay ? rise : set).getTime()) / len);
+  const horaNo = Math.min(23, (isDay ? 0 : 12) + Math.max(0, idx));
+  const horaLord = HORA_ORDER[(HORA_ORDER.indexOf(WEEK_LORD[wd]) + horaNo) % 7];
+  const part = (set.getTime() - rise.getTime()) / 8;
+  const rkFrom = new Date(rise.getTime() + (RAHU_PART[wd] - 1) * part);
+  const rkTo = new Date(rkFrom.getTime() + part);
+  const fmt = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hour: "2-digit", minute: "2-digit" }).format(d);
+  return { weekday: wd, horaLord, horaNo: horaNo + 1, inRahuKala: now >= rkFrom && now < rkTo, rahuKala: `${fmt(rkFrom)} – ${fmt(rkTo)}`, sunrise: fmt(rise), sunset: fmt(set) };
+}
 
 type T2 = [string, string];
 
@@ -76,7 +106,74 @@ export function readNimitta(topicId: string, place: { place: string; lat: number
     good: wGood,
   });
 
-  // 5. Number (Arudha) chosen by the asker, 1–108
+  // 4b. Hora (planetary hour) and Rahu Kalaya of the exact moment
+  const mt = momentTimes(now, place.lat, place.lon, place.timezone);
+  {
+    const h = mt.horaLord;
+    const friendly = h === base.houseLord || h === base.lagnaLord || BENEFIC.includes(h);
+    const hg = friendly ? 1 : h === "Sun" ? 0 : -1;
+    score += hg * 0.75;
+    steps.push({
+      title: [`Hora of the moment: ${h} (hour ${mt.horaNo} of the day · sunrise ${mt.sunrise}, sunset ${mt.sunset})`, `මොහොතේ හෝරාව: ${PLANETS[h].sinhala} හෝරාව (දිනයේ ${mt.horaNo} වන හෝරාව · හිරු උදාව ${mt.sunrise}, හිරු බැසීම ${mt.sunset})`],
+      detail: h === base.houseLord
+        ? ["The hour is ruled by the very planet of your matter — a strong omen that the question is \"alive\" now.", "හෝරාව පාලනය කරන්නේ ඔබේ කාරණයේම අධිපති ග්‍රහයා — ප්‍රශ්නය දැන් ක්‍රියාකාරී බවට ප්‍රබල නිමිත්තකි."]
+        : friendly ? ["A benefic hour — the time of asking supports the matter.", "ශුභ හෝරාවකි — ප්‍රශ්නය ඇසූ වේලාව කාරණයට සහාය දෙයි."]
+        : hg < 0 ? ["A malefic hour — obstacles or delay around the matter.", "පාප හෝරාවකි — කාරණය වටා බාධා හෝ ප්‍රමාද."] : ["A neutral hour (Sun) — depends on effort and authority.", "මධ්‍යස්ථ (රවි) හෝරාවකි — උත්සාහය සහ බලධාරීන් මත රඳා පවතී."],
+      good: hg,
+    });
+    if (mt.inRahuKala) score -= 1;
+    steps.push({
+      title: [`Rahu Kalaya today: ${mt.rahuKala}`, `අද රාහු කාලය: ${mt.rahuKala}`],
+      detail: mt.inRahuKala
+        ? ["The question was asked INSIDE Rahu Kalaya — Sri Lankan tradition reads this as hindrance; ask again or begin the matter after this period.", "ප්‍රශ්නය ඇසුවේ රාහු කාලය තුළයි — ශ්‍රී ලාංකීය සම්ප්‍රදායට අනුව මෙය බාධාවකි; මෙම කාලයෙන් පසු නැවත අසන්න හෝ කාරණය ආරම්භ කරන්න."]
+        : ["The question was asked outside Rahu Kalaya — no hindrance from this side. Avoid starting the matter during this window.", "ප්‍රශ්නය ඇසුවේ රාහු කාලයෙන් පිටතයි — මේ පැත්තෙන් බාධාවක් නැත. මෙම කාලය තුළ කාරණය ආරම්භ නොකරන්න."],
+      good: mt.inRahuKala ? -1 : 0,
+    });
+  }
+
+  // 5. Ithasala / Ishrafa (Tajika horary): is the asker's lord applying to an aspect with the matter's lord?
+  {
+    const a = base.lagnaLord, b = base.houseLord;
+    if (a === b) {
+      score += 1;
+      steps.push({ title: ["Same lord for you and the matter", "ඔබටත් කාරණයටත් එකම අධිපති"], detail: ["Your own planet rules the matter — it is largely in your hands.", "කාරණය පාලනය කරන්නේ ඔබේම ග්‍රහයාය — එය බොහෝ දුරට ඔබේ අතේ ඇත."], good: 1 });
+    } else {
+      const sepAt = (t: Date) => { const d = Math.abs(((siderealLongitude(a, t) - siderealLongitude(b, t) + 540) % 360) - 180); return d; };
+      const s0 = sepAt(now), s1 = sepAt(new Date(now.getTime() + 86400000));
+      let found: { ang: number; orb0: number; orb1: number } | null = null;
+      for (const ang of [0, 60, 90, 120, 180]) {
+        const orb0 = Math.abs(s0 - ang), orb1 = Math.abs(s1 - ang);
+        if (orb0 <= 12 && (!found || orb0 < found.orb0)) found = { ang, orb0, orb1 };
+      }
+      const AN: Record<number, [string, string]> = { 0: ["conjunction", "යුතිය"], 60: ["sextile", "ෂඩ්‍යංශය"], 90: ["square", "කේන්ද්‍ර දෘෂ්ටිය"], 120: ["trine", "ත්‍රිකෝණය"], 180: ["opposition", "සප්තම දෘෂ්ටිය"] };
+      if (found && found.orb1 < found.orb0) {
+        const hard = found.ang === 90 || found.ang === 180;
+        score += hard ? 0.75 : 1.5;
+        steps.push({
+          title: [`Ithasala — ${a} is applying to ${b} (${AN[found.ang][0]})`, `ඉත්තසාල — ${PLANETS[a].sinhala} ${PLANETS[b].sinhala} වෙත ${AN[found.ang][1]} දෙසට ළඟා වෙමින්`],
+          detail: hard
+            ? ["The two planets are coming together — the matter will happen, but through effort or struggle.", "ග්‍රහයින් දෙදෙනා එකට පැමිණෙමින් සිටී — කාරණය සිදු වේ, නමුත් උත්සාහයෙන් හෝ අරගලයකින් පසුවයි."]
+            : ["The two planets are coming together in harmony — the classic horary sign that the matter WILL happen.", "ග්‍රහයින් දෙදෙනා සමගියෙන් එකට පැමිණෙමින් සිටී — කාරණය සිදු වන බවට වන සම්භාව්‍ය ප්‍රශ්න ලකුණයි."],
+          good: 1,
+        });
+      } else if (found) {
+        score -= 1;
+        steps.push({
+          title: [`Ishrafa — ${a} is separating from ${b}`, `ඉශ්‍රාෆ — ${PLANETS[a].sinhala} ${PLANETS[b].sinhala} ගෙන් ඉවත් වෙමින්`],
+          detail: ["The planets are moving apart — the chance has passed or the matter is ending; a new approach is needed.", "ග්‍රහයින් වෙන් වෙමින් සිටී — අවස්ථාව පසු කර ඇත හෝ කාරණය අවසන් වෙමින් පවතී; නව ප්‍රවේශයක් අවශ්‍යයි."],
+          good: -1,
+        });
+      } else {
+        steps.push({
+          title: ["No direct link between you and the matter", "ඔබ සහ කාරණය අතර සෘජු සම්බන්ධයක් නැත"],
+          detail: ["The matter may need a helper or middle person (a friend, agent or official) to come about.", "කාරණය සිදු වීමට උදව්කරුවෙක් හෝ මැදිහත්කරුවෙක් (මිතුරෙක්, නියෝජිතයෙක් හෝ නිලධාරියෙක්) අවශ්‍ය විය හැක."],
+          good: 0,
+        });
+      }
+    }
+  }
+
+  // 6. Number (Arudha) chosen by the asker, 1–108
   let arudha: number | null = null;
   if (number && number >= 1 && number <= 108) {
     arudha = Math.floor((number - 1) / 9) % 12;

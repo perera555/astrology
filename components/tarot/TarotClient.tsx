@@ -9,6 +9,7 @@ import { goalReading } from "@/lib/tarot/goal";
 import type { PlanetId } from "@/lib/astro/constants";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
+import SinglishInput from "@/components/SinglishInput";
 
 interface Drawn {
   card: TarotCard;
@@ -214,7 +215,7 @@ export default function TarotClient() {
       <div className="glass no-print mt-6 grid gap-4 p-5 md:grid-cols-[1fr_auto_auto] md:items-end">
         <div>
           <label className="label">{t("t.question")}</label>
-          <input className="input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={si ? "උදා: මට මේ වසරේ විවාහ වෙන්න පුළුවන්ද? / නව රැකියාව ලැබේද?" : "e.g. Will I get married this year? / Will I get the new job?"} />
+          <SinglishInput value={question} onChange={setQuestion} placeholder={si ? "උදා: මට මේ වසරේ විවාහ වෙන්න පුළුවන්ද? / නව රැකියාව ලැබේද?" : "e.g. Will I get married this year? / Will I get the new job?"} />
         </div>
         <label className="flex items-center gap-2 text-sm text-muted">
           <input type="checkbox" checked={reversals} onChange={(e) => setReversals(e.target.checked)} className="accent-amber-300" /> {si ? UI_SI.reversedCards : "Reversed cards"}

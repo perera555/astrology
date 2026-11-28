@@ -10,6 +10,7 @@ import { PRASHNA_TOPICS, judgePrashna, numerology } from "@/lib/astro/prashna";
 import { useLang } from "@/lib/i18n";
 import { SL_DISTRICTS, SL_TOWNS } from "@/lib/places/srilanka";
 import { trackEvent } from "@/lib/track";
+import SinglishInput from "@/components/SinglishInput";
 
 type Place = { place: string; lat: number; lon: number; timezone: string };
 const COLOMBO: Place = { place: "Colombo, Sri Lanka", lat: 6.9271, lon: 79.8612, timezone: "Asia/Colombo" };
@@ -68,7 +69,7 @@ export default function FutureClient() {
           </div>
           <div>
             <label className="label">{t("t.question")}</label>
-            <input className="input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. Will I get the job I applied for?" />
+            <SinglishInput value={question} onChange={setQuestion} placeholder="e.g. Will I get the job I applied for?" />
             <p className="mt-1 text-xs text-muted"><Tx>Think of your question sincerely before pressing the button — Prashna reads the moment you ask.</Tx></p>
           </div>
           <div className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">

@@ -11,6 +11,9 @@ import { useLang } from "@/lib/i18n";
 import { SL_DISTRICTS, SL_TOWNS } from "@/lib/places/srilanka";
 import { UI_SI_MAP } from "@/lib/si/misc";
 import { QUESTIONS } from "@/lib/astro/questions";
+import SinglishInput from "@/components/SinglishInput";
+import { localToUtc } from "@/lib/astro/engine";
+import { useEffect } from "react";
 import { trackEvent } from "@/lib/track";
 
 type Place = { place: string; lat: number; lon: number; timezone: string };
@@ -28,6 +31,22 @@ export default function NimittaClient() {
   const [geo, setGeo] = useState("");
   const [busy, setBusy] = useState(false);
   const [r, setR] = useState<ReturnType<typeof readNimitta> | null>(null);
+  const [askDate, setAskDate] = useState("");
+  const [askTime, setAskTime] = useState("");
+  const [live, setLive] = useState(true);
+  const [clock, setClock] = useState<Date | null>(null);
+  const setNow = () => {
+    const d = new Date();
+    setClock(d);
+    setAskDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+    setAskTime(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
+  };
+  useEffect(() => {
+    if (!live) return;
+    setNow();
+    const t = setInterval(setNow, 1000);
+    return () => clearInterval(t);
+  }, [live]);
 
   function myLocation() {
     if (!navigator.geolocation) return setGeo(T("Location not available.", "ස්ථානය ලබා ගත නොහැක."));
@@ -75,7 +94,7 @@ export default function NimittaClient() {
               );
             })}
           </div>
-          <input className="input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={T("Choose a question above, or type your own", "ඉහතින් ප්‍රශ්නයක් තෝරන්න, නැතහොත් ඔබේම ප්‍රශ්නය ලියන්න")} />
+          <SinglishInput value={question} onChange={setQuestion} placeholder={T("Choose a question above, or type your own", "ඉහතින් ප්‍රශ්නයක් තෝරන්න, නැතහොත් ඔබේම ප්‍රශ්නය ලියන්න")} />
         </div>
         <div>
           <label className="label">③ {T("Think of your question and say a number from 1 to 108 (optional)", "ප්‍රශ්නය සිතා 1 සිට 108 දක්වා අංකයක් කියන්න (අත්‍යවශ්‍ය නැත)")}</label>
@@ -95,13 +114,30 @@ export default function NimittaClient() {
           </div>
           <p className="mt-1 text-xs text-muted">{place ? `✓ ${place.place}` : T("Not chosen yet", "තවම තෝරා නැත")} {geo && `· ${geo}`}</p>
         </div>
+        <div>
+          <p className="label">⑤ {T("Date & time the question is asked (an astrologer writes this down)", "ප්‍රශ්නය අසන දිනය සහ වේලාව (ජ්‍යොතිෂවේදියා ලියා ගන්නා වේලාව)")}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <input type="date" className="input max-w-44" value={askDate} onChange={(e) => { setLive(false); setAskDate(e.target.value); }} />
+            <input type="time" className="input max-w-32" value={askTime} onChange={(e) => { setLive(false); setAskTime(e.target.value); }} />
+            <button type="button" className="btn-ghost text-xs" onClick={() => { setLive(true); setNow(); }}>🕐 {T("Now", "දැන්")}</button>
+          </div>
+          {live && clock && (
+            <p className="mt-2 inline-flex items-center gap-2 rounded-lg border border-emerald-300/40 bg-emerald-300/10 px-3 py-1 text-sm text-emerald-100">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" />
+              {T("Live", "සජීවී")} · {clock.toLocaleDateString(si ? "si-LK" : "en-GB", { weekday: "long", year: "numeric", month: "long", day: "numeric" })} · {clock.toLocaleTimeString("en-GB")}
+            </p>
+          )}
+          {!live && <p className="mt-2 text-sm text-amber-200">✍️ {T("Using the time you entered", "ඔබ ඇතුළත් කළ වේලාව භාවිතා වේ")} — {askDate} {askTime}</p>}
+          <p className="mt-1 text-xs text-muted">{T("Nimitta is read from the exact moment of asking. Leave it as now, or enter the time written down when you asked.", "නිමිත්ත කියවන්නේ ප්‍රශ්නය ඇසූ නිශ්චිත මොහොත අනුවයි. දැන් වේලාව තබන්න, නැතහොත් ඔබ ඇසූ විට ලියා ගත් වේලාව ඇතුළත් කරන්න.")}</p>
+        </div>
         <button className="btn-gold" disabled={!place || busy} onClick={read}>🔮 {T("Read the omen of this moment", "මෙම මොහොතේ නිමිත්ත බලන්න")}</button>
       </div>
 
       {busy && place && (
         <YogiLoading si={si} ms={2500} onDone={() => {
           const n = Number(num);
-          setR(readNimitta(topic, place, n >= 1 && n <= 108 ? n : null));
+          const at = live ? new Date() : askDate && askTime ? localToUtc(askDate, askTime, place.timezone) : new Date();
+          setR(readNimitta(topic, place, n >= 1 && n <= 108 ? n : null, at));
           setBusy(false);
           trackEvent("horoscope");
           setTimeout(() => document.getElementById("nimitta-report")?.scrollIntoView({ behavior: "smooth" }), 100);
