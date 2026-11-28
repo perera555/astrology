@@ -164,6 +164,7 @@ export const SPREADS: Spread[] = [
   { id: "foreign", name: "Foreign Travel, Visa & PR", icon: "✈️", description: "Six cards on going abroad, visa and PR — including which country and when.", positions: ["Your wish to go abroad", "Obstacles", "Opportunities abroad", "Which direction / country", "When it will happen", "PR / settlement outcome"] },
   { id: "daily", name: "Card of the Day", icon: "☀️", description: "A single card for today's guidance.", positions: ["Today's message"] },
   { id: "yesno", name: "Yes / No", icon: "❓", description: "A quick answer to a focused question.", positions: ["The answer"] },
+  { id: "tenyears", name: "Next 10 Years", icon: "🗓", description: "Ten cards — one for each of the next ten years, with a full reading for every year.", positions: Array.from({ length: 10 }, (_, i) => `Year ${new Date().getFullYear() + i}`) },
   { id: "life", name: "Whole Life Reading", icon: "🌟", description: "12 cards covering every area of your life — from roots to final destiny.", positions: ["Childhood & roots", "Youth & education", "Present life", "Love & romance", "Marriage & partnership", "Family & home", "Career & ambitions", "Money & wealth", "Health & vitality", "Challenges & lessons", "Spiritual path", "Later life & final destiny"] },
   { id: "celtic", name: "Celtic Cross", icon: "✠", description: "The famous 10-card deep reading.", positions: ["Present situation", "Challenge", "Foundation (past)", "Recent past", "Possible outcome", "Near future", "Yourself", "Environment", "Hopes & fears", "Final outcome"] },
 ];

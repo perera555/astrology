@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import PdfButton from "@/components/PdfButton";
+import TenYearNumerology from "@/components/TenYearNumerology";
 import Remedies from "@/components/Remedies";
 import Tx from "@/components/Tx";
 import type { PlanetId } from "@/lib/astro/constants";
@@ -119,6 +120,7 @@ export default function FaceClient() {
               </div>
             ))}
           </div>
+          <TenYearNumerology intro="Your features show your nature; add your date of birth to see your next 10 years, year by year." />
           {r.planets.length > 0 && <Remedies planets={r.planets.map((id) => ({ id, reasons: ["associated with the features your reading highlights"] }))} />}
         </div>
       )}

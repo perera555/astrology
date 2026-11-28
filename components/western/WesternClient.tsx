@@ -7,6 +7,7 @@ import PdfButton from "@/components/PdfButton";
 import type { PlanetId } from "@/lib/astro/constants";
 import { computeChart, formatDeg, type BirthInput } from "@/lib/astro/engine";
 import ForeignSettlement from "@/components/ForeignSettlement";
+import TenYearForecast from "@/components/TenYearForecast";
 import { ord } from "@/lib/astro/readings";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
@@ -173,6 +174,7 @@ export default function WesternClient() {
             </div>
           </section>
           <ForeignSettlement chart={computeChart(input)} />
+          <TenYearForecast chart={computeChart(input)} />
           <Remedies planets={karma} intro="Hard aspects (squares and oppositions) show where karma creates tension in a Western chart. These traditional remedies and life changes help turn that tension into growth." />
         </div>
       )}

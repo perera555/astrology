@@ -6,6 +6,7 @@ import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
 import Remedies, { type KarmaPlanet } from "@/components/Remedies";
 import PdfButton from "@/components/PdfButton";
+import TenYearNumerology from "@/components/TenYearNumerology";
 import type { PlanetId } from "@/lib/astro/constants";
 
 // Palm features → ruling planet (Samudrika Shastra)
@@ -195,6 +196,9 @@ export default function PalmClient() {
                 <p className="mt-2 leading-relaxed">
                   <Tx>{`Your hand reveals ${sel.shape ? PALM_FEATURES[0].options.find((o) => o.id === sel.shape)!.label.split(" — ")[0].toLowerCase() + " energy" : "a unique blend of energies"}. ${sel.fate === "deep" || sel.fate === "life" ? "Destiny strongly supports your career." : sel.fate === "none" ? "You write your own destiny, free of fixed paths." : "Your career evolves through several chapters."} ${sel.heart === "curved" || sel.heart === "jupiter" ? "In love you are warm, loyal and giving." : "In love you are practical and steady."} Remember: the lines of the palm change over time with your actions — your effort shapes your future.`}</Tx>
                 </p>
+              </div>
+              <div className="mt-10">
+                <TenYearNumerology intro="Palm lines show tendencies; add your date of birth to see how they unfold year by year over the next 10 years." />
               </div>
               <div className="mt-10">
                 <Remedies planets={palmKarma(sel)} intro="In Samudrika Shastra every line and mount is ruled by a planet. Weak, broken or chained lines show karma to work on — and lines do change as you change your actions. Here are the remedies for the planets your palm highlights." />
