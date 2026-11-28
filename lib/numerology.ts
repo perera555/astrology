@@ -8,11 +8,11 @@ import { LIFE_PATH_SI, PERSONAL_YEAR_SI } from "./si/misc";
 type T2 = [string, string];
 const sumDigits = (n: number) => String(n).split("").reduce((a, x) => a + Number(x), 0);
 export const reduce9 = (n: number) => { while (n > 9) n = sumDigits(n); return n; };
-const reduceM = (n: number) => { while (n > 9 && n !== 11 && n !== 22 && n !== 33) n = sumDigits(n); return n; };
+export const reduceM = (n: number) => { while (n > 9 && n !== 11 && n !== 22 && n !== 33) n = sumDigits(n); return n; };
 
 export const NUM_PLANET: Record<number, PlanetId> = { 1: "Sun", 2: "Moon", 3: "Jupiter", 4: "Rahu", 5: "Mercury", 6: "Venus", 7: "Ketu", 8: "Saturn", 9: "Mars" };
 // Cheiro friendships between numbers
-const FRIEND: Record<number, number[]> = { 1: [1, 2, 3, 4, 5, 9], 2: [1, 2, 3, 5, 7], 3: [1, 2, 3, 5, 6, 9], 4: [1, 5, 6, 7, 8], 5: [1, 2, 3, 4, 5, 6], 6: [3, 4, 5, 6, 9], 7: [1, 2, 4, 5, 6], 8: [4, 5, 6, 8], 9: [1, 3, 5, 6, 9] };
+export const FRIEND: Record<number, number[]> = { 1: [1, 2, 3, 4, 5, 9], 2: [1, 2, 3, 5, 7], 3: [1, 2, 3, 5, 6, 9], 4: [1, 5, 6, 7, 8], 5: [1, 2, 3, 4, 5, 6], 6: [3, 4, 5, 6, 9], 7: [1, 2, 4, 5, 6], 8: [4, 5, 6, 8], 9: [1, 3, 5, 6, 9] };
 
 export const LUCK: Record<number, { days: T2; colours: T2; gem: T2; nums: number[] }> = {
   1: { days: ["Sunday, Monday", "ඉරිදා, සඳුදා"], colours: ["gold, orange, yellow", "රන්, තැඹිලි, කහ"], gem: ["Ruby", "මාණික්‍ය (රූබි)"], nums: [1, 4, 10, 19, 28] },
