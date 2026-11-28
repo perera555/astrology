@@ -34,8 +34,10 @@ export function CardFace({ card, reversed, si = false }: Drawn & { si?: boolean 
         loading="lazy"
         draggable={false}
         className="h-full w-full object-cover"
-        style={{ transform: reversed ? "rotate(180deg)" : undefined }}
       />
+      <span className={`absolute right-1 top-1 rounded px-1 py-0.5 text-[0.55rem] font-bold leading-none ${reversed ? "bg-rose-600/90 text-white" : "bg-emerald-600/90 text-white"}`}>
+        {reversed ? (si ? "⤓ ප්‍රතිලෝම" : "⤓ Reversed") : (si ? "⤒ උඩු අතට" : "⤒ Upright")}
+      </span>
       {si && (
         <span className="absolute inset-x-0 bottom-0 bg-black/70 px-1 py-0.5 text-center text-[0.6rem] font-semibold leading-tight text-amber-100">{cardSi(card).name}</span>
       )}
