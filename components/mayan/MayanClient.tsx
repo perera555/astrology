@@ -78,7 +78,6 @@ export default function MayanClient() {
               </div>
               <p className="mt-2 text-xs text-muted"><Tx>The energy of the Tzolk'in day on your birthday each year colours the theme of that year.</Tx></p>
             </section>
-            <ForeignSettlement chart={computeChart(input)} />
             <Remedies planets={[{ id: S.planet, reasons: [`the energy of your day sign ${S.name}`] }]} />
           </div>
         );

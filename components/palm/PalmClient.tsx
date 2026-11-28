@@ -71,7 +71,7 @@ export default function PalmClient() {
   const [show, setShow] = useState(false);
   useEffect(() => {
     if (!show) return;
-    try { localStorage.setItem("astro.palm", JSON.stringify(sel)); } catch {}
+    void sel;
   }, [show, sel]);
   const [analysing, setAnalysing] = useState(false);
   const [aiMsg, setAiMsg] = useState<{ ok: boolean; text: string } | null>(null);

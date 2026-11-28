@@ -98,8 +98,6 @@ export default function PakistanClient() {
               </div>
             </section>
 
-            <ForeignSettlement chart={computeChart(input)} />
-            <TenYearForecast chart={computeChart(input)} />
 
             <Remedies
               planets={[

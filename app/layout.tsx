@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Cinzel, Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import OfflineBadge from "@/components/OfflineBadge";
+import ServiceWorker from "@/components/ServiceWorker";
 import { LangProvider } from "@/lib/i18n";
 import "./globals.css";
 
@@ -25,9 +27,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="si" className={`${inter.variable} ${cinzel.variable} ${sinhala.variable} ${tamil.variable} antialiased`}>
       <body className="min-h-screen flex flex-col">
         <LangProvider>
+          <OfflineBadge />
           <Nav />
           <main className="flex-1">{children}</main>
           <Footer />
+          <ServiceWorker />
         </LangProvider>
       </body>
     </html>

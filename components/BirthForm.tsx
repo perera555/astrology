@@ -17,13 +17,12 @@ interface GeoResult {
 
 export const STORAGE_KEY = "astro.birth";
 
-export function loadSavedBirth(key: string = STORAGE_KEY): BirthInput | null {
+/** Birth details are never stored: every section starts with a fresh, empty form. Clears data saved by older versions. */
+export function loadSavedBirth(_key: string = STORAGE_KEY): BirthInput | null {
   try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as BirthInput) : null;
-  } catch {
-    return null;
-  }
+    for (const k of [STORAGE_KEY, "astro.partner", "astro.lastTarot", "astro.palm"]) localStorage.removeItem(k);
+  } catch {}
+  return null;
 }
 
 const flag = (cc?: string) =>
@@ -110,7 +109,6 @@ export default function BirthForm({ onSubmit, submitLabel, onLive, storageKey = 
     if (!loc) return;
     const input: BirthInput = { name: name.trim() || "Native", gender, date, time, ...loc };
     const id = setTimeout(() => {
-      try { localStorage.setItem(storageKey, JSON.stringify(input)); } catch {}
       onLive(input);
     }, 500);
     return () => clearTimeout(id);
@@ -129,7 +127,6 @@ export default function BirthForm({ onSubmit, submitLabel, onLive, storageKey = 
     }
     if (!loc) return setError("Please choose your birthplace from the list (or enter coordinates manually).");
     const input: BirthInput = { name: name.trim() || "Native", gender, date, time, ...loc };
-    localStorage.setItem(storageKey, JSON.stringify(input));
     onSubmit(input);
   }
 

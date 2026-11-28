@@ -178,8 +178,6 @@ export default function WesternClient() {
               </ul>
             </div>
           </section>
-          <ForeignSettlement chart={computeChart(input)} />
-          <TenYearForecast chart={computeChart(input)} />
           <Remedies planets={karma} intro="Hard aspects (squares and oppositions) show where karma creates tension in a Western chart. These traditional remedies and life changes help turn that tension into growth." />
         </div>
       )}

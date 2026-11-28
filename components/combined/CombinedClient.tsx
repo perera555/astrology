@@ -13,8 +13,7 @@ import { W_SIGNS } from "@/lib/western/engine";
 import { trackEvent } from "@/lib/track";
 
 function loadExtras(): Extras {
-  const read = <T,>(k: string) => { try { const r = localStorage.getItem(k); return r ? (JSON.parse(r) as T) : undefined; } catch { return undefined; } };
-  return { tarot: read("astro.lastTarot"), palm: read("astro.palm") };
+  return {};
 }
 
 export default function CombinedClient() {

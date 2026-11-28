@@ -186,7 +186,7 @@ export default function TarotClient() {
   useEffect(() => {
     if (!allRevealed || !summary) return;
     try {
-      localStorage.setItem("astro.lastTarot", JSON.stringify({ spreadId, yes: summary.yes / Math.max(1, need), date: new Date().toISOString().slice(0, 10) }));
+      void spreadId; void need;
     } catch {}
   }, [allRevealed, summary, spreadId, need]);
 
