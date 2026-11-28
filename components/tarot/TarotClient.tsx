@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Tx from "@/components/Tx";
 import Remedies, { type KarmaPlanet } from "@/components/Remedies";
 import PdfButton from "@/components/PdfButton";
-import { DECK, ROMAN, SPREADS, SUIT_INFO, randomReversed, shuffle, type Suit, type TarotCard } from "@/lib/tarot/cards";
+import { DECK, ROMAN, SPREADS, SUIT_INFO, fullCardReading, randomReversed, shuffle, type Suit, type TarotCard } from "@/lib/tarot/cards";
 import type { PlanetId } from "@/lib/astro/constants";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
@@ -223,15 +223,17 @@ export default function TarotClient() {
               <p className="font-display text-5xl gold-text">{summary.yes > 0.25 ? "YES" : summary.yes < -0.25 ? "NO" : "MAYBE"}</p>
             </div>
           )}
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="space-y-5">
             {drawn.map((d, i) => (
-              <div key={i} className="glass fade-up flex gap-4 p-5">
-                <div className="h-36 w-24 shrink-0"><CardFace {...d} /></div>
-                <div>
-                  <p className="text-xs uppercase tracking-wider text-muted">{i + 1}. <Tx>{spread.positions[i]}</Tx></p>
-                  <p className="font-display text-lg text-amber-100">{d.card.name} {d.reversed && <span className="text-sm text-rose-300">(Reversed)</span>}</p>
+              <div key={i} className="glass fade-up flex flex-col gap-5 p-5 sm:flex-row">
+                <div className="mx-auto h-48 w-32 shrink-0 sm:mx-0"><CardFace {...d} /></div>
+                <div className="flex-1">
+                  <p className="text-xs uppercase tracking-wider text-muted">Card {i + 1} · <Tx>{spread.positions[i]}</Tx></p>
+                  <p className="font-display text-2xl text-amber-100">{d.card.name} {d.reversed && <span className="text-sm text-rose-300">(Reversed)</span>}</p>
                   <p className="text-xs text-amber-200/80">{(d.reversed ? d.card.keywords.rev : d.card.keywords.up).join(" · ")}</p>
-                  <p className="mt-2 text-sm leading-relaxed"><Tx>{d.reversed ? d.card.rev : d.card.up}</Tx></p>
+                  <div className="mt-3 space-y-2 text-sm leading-relaxed">
+                    {fullCardReading(d.card, d.reversed, spread.positions[i], spreadId).map((p) => <p key={p}><Tx>{p}</Tx></p>)}
+                  </div>
                 </div>
               </div>
             ))}

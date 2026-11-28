@@ -2,6 +2,7 @@
 import { PLANETS, type PlanetId } from "./constants";
 import { computeChart, houseFrom, lordOfHouse, type Chart } from "./engine";
 import { ord } from "./readings";
+import { DIRECTION_COUNTRIES, signDirection } from "./foreign";
 
 export const PRASHNA_TOPICS: { id: string; name: string; icon: string; house: number; karaka: PlanetId }[] = [
   { id: "marriage", name: "Marriage & love", icon: "💍", house: 7, karaka: "Venus" },
@@ -62,6 +63,10 @@ export function judgePrashna(topicId: string, place: { place: string; lat: numbe
     else if (o.id !== "Sun") add(-0.75, `${o.id} sits in the house of the matter — struggle before success.`);
   });
 
+  if (topic.id === "foreign") {
+    const dir = signDirection((L + 11) % 12);
+    reasons.push({ good: true, text: `Direction: the 12th house of this moment points ${dir} — ${DIRECTION_COUNTRIES[dir]}.` });
+  }
   const verdict = score >= 2 ? "YES" : score <= -1 ? "NO" : "DELAYED";
   const quality = ["Movable", "Fixed", "Dual"][L % 3];
   const timing = quality === "Movable" ? "soon — within weeks" : quality === "Fixed" ? "slowly — after some months" : "in stages — within a few months";

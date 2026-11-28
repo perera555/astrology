@@ -161,12 +161,108 @@ export const SPREADS: Spread[] = [
   { id: "health", name: "Health & Wellbeing", icon: "🩺", description: "Four cards for body, mind and energy.", positions: ["Body", "Mind", "Energy & spirit", "Advice for healing"] },
   { id: "family", name: "Family & Children", icon: "👨‍👩‍👧", description: "Four cards for home, parents and children.", positions: ["Home atmosphere", "Parents & elders", "Children", "Family future"] },
   { id: "education", name: "Education & Exams", icon: "🎓", description: "Four cards for studies and exam success.", positions: ["Your study energy", "Challenge", "Support & help", "Result"] },
-  { id: "foreign", name: "Foreign Travel & Visa", icon: "✈️", description: "Four cards on going abroad, visas and settlement.", positions: ["Your wish to go abroad", "Obstacles", "Opportunities abroad", "Outcome"] },
+  { id: "foreign", name: "Foreign Travel, Visa & PR", icon: "✈️", description: "Six cards on going abroad, visa and PR — including which country and when.", positions: ["Your wish to go abroad", "Obstacles", "Opportunities abroad", "Which direction / country", "When it will happen", "PR / settlement outcome"] },
   { id: "daily", name: "Card of the Day", icon: "☀️", description: "A single card for today's guidance.", positions: ["Today's message"] },
   { id: "yesno", name: "Yes / No", icon: "❓", description: "A quick answer to a focused question.", positions: ["The answer"] },
   { id: "life", name: "Whole Life Reading", icon: "🌟", description: "12 cards covering every area of your life — from roots to final destiny.", positions: ["Childhood & roots", "Youth & education", "Present life", "Love & romance", "Marriage & partnership", "Family & home", "Career & ambitions", "Money & wealth", "Health & vitality", "Challenges & lessons", "Spiritual path", "Later life & final destiny"] },
   { id: "celtic", name: "Celtic Cross", icon: "✠", description: "The famous 10-card deep reading.", positions: ["Present situation", "Challenge", "Foundation (past)", "Recent past", "Possible outcome", "Near future", "Yourself", "Environment", "Hopes & fears", "Final outcome"] },
 ];
+
+// ---- Full per-card reading ----
+const MAJOR_ASTRO = [
+  "Air · Uranus", "Mercury", "the Moon", "Venus", "Aries (Mars)", "Taurus (Venus)", "Gemini (Mercury)", "Cancer (Moon)", "Leo (Sun)", "Virgo (Mercury)",
+  "Jupiter", "Libra (Venus)", "Water · Neptune", "Scorpio (Mars)", "Sagittarius (Jupiter)", "Capricorn (Saturn)", "Mars", "Aquarius (Saturn)", "Pisces (Jupiter)", "the Sun",
+  "Fire · Pluto", "Saturn",
+];
+const RANK_MEANING = [
+  "", "Aces are pure beginnings — a seed of new energy.", "Twos speak of balance, choice and partnership.", "Threes bring growth, creation and early results.",
+  "Fours bring stability, structure and rest.", "Fives bring challenge, conflict and change.", "Sixes bring harmony, help and recovery.",
+  "Sevens ask for reflection, courage and inner strength.", "Eights bring movement, power and progress.", "Nines show a situation nearly complete.",
+  "Tens mark completion and the end of a cycle.", "Pages bring messages, study and fresh curiosity.", "Knights bring action, movement and pursuit.",
+  "Queens show nurturing mastery and inner wisdom.", "Kings show authority, leadership and outer mastery.",
+];
+type TopicGroup = "love" | "work" | "money" | "health" | "general";
+const SPREAD_TOPIC: Record<string, TopicGroup> = { marriage: "love", career: "work", education: "work", money: "money", health: "health", family: "love", foreign: "work" };
+const SUIT_TOPIC: Record<Suit, Record<TopicGroup, string>> = {
+  Major: {
+    love: "A Major Arcana card in love means destiny is involved — this relationship or meeting carries karmic importance.",
+    work: "A Major Arcana card for work signals a turning point in your career that is guided by fate.",
+    money: "A Major Arcana card for money shows a significant financial chapter — big lessons or big rewards.",
+    health: "A Major Arcana card for health asks you to look at the whole of your life — body, mind and spirit together.",
+    general: "A Major Arcana card shows a powerful life lesson; this is not a small matter.",
+  },
+  Wands: {
+    love: "Wands in love bring passion, attraction and excitement — keep the fire burning with honesty.",
+    work: "Wands for work are excellent: ambition, new projects, leadership and growth.",
+    money: "Wands for money mean income through your own initiative, business ideas and bold action.",
+    health: "Wands for health show strong energy — balance activity with rest to avoid burnout.",
+    general: "Wands show action, ambition and creative fire around this question.",
+  },
+  Cups: {
+    love: "Cups are the most loving suit — emotions run deep and the heart is open. A very good sign for love and marriage.",
+    work: "Cups for work show satisfaction, good colleagues and work you love; choose with your heart.",
+    money: "Cups for money bring contentment more than riches — gains come through people and relationships.",
+    health: "Cups for health point to emotional well-being; heal the heart and the body follows.",
+    general: "Cups show feelings, relationships and intuition at the centre of this question.",
+  },
+  Swords: {
+    love: "Swords in love ask for clear, honest communication; misunderstandings must be cleared.",
+    work: "Swords for work bring decisions, competition and mental effort — think strategically.",
+    money: "Swords for money warn against hasty decisions; plan carefully and read contracts.",
+    health: "Swords for health relate to stress and the mind — calm your thoughts and rest well.",
+    general: "Swords show thoughts, decisions and truth that must be faced.",
+  },
+  Pentacles: {
+    love: "Pentacles in love bring stability, commitment and a practical, lasting bond.",
+    work: "Pentacles for work show steady progress, skill and reward for hard work.",
+    money: "Pentacles are the money suit — a strong sign for income, savings and property.",
+    health: "Pentacles for health ask you to care for your body with routine, food and exercise.",
+    general: "Pentacles show practical, material matters — work, money and the body.",
+  },
+};
+
+// Golden Dawn elemental directions & traditional tarot timing
+const TAROT_DIRECTION: Record<Exclude<Suit, "Major">, string> = {
+  Wands: "SOUTH (Fire) — from Sri Lanka: Australia, New Zealand or hot countries",
+  Cups: "WEST (Water) — the Middle East, Europe, the UK and across the sea to the Americas",
+  Swords: "EAST (Air) — Malaysia, Singapore, Japan, Korea and East Asia",
+  Pentacles: "NORTH (Earth) — India, Canada and Northern Europe",
+};
+const TAROT_TIMING: Record<Exclude<Suit, "Major">, string> = {
+  Wands: "fast — within days to a few weeks",
+  Swords: "within weeks",
+  Cups: "within a few months",
+  Pentacles: "slow and steady — around a year or more",
+};
+
+export function fullCardReading(card: TarotCard, reversed: boolean, position: string, spreadId: string) {
+  const topic = SPREAD_TOPIC[spreadId] ?? "general";
+  const kw = reversed ? card.keywords.rev : card.keywords.up;
+  const paragraphs = [
+    `In the position of “${position}”, you drew ${card.name}${reversed ? " reversed" : " upright"}. This card speaks of ${kw.join(", ")}.`,
+    reversed ? card.rev : card.up,
+    reversed
+      ? `Upright, this card means: ${card.up} Because it appears reversed, that energy is blocked, delayed or turned inward — work consciously to release it.`
+      : `If this card were reversed it would warn of ${card.keywords.rev.join(", ")} — so use its positive energy wisely.`,
+    card.suit === "Major"
+      ? `${card.name} is Major Arcana card ${ROMAN[card.number]}, linked with ${MAJOR_ASTRO[card.number]}. ${SUIT_TOPIC.Major[topic]}`
+      : `${card.name} belongs to the suit of ${card.suit} (${SUIT_INFO[card.suit].element} — ${SUIT_INFO[card.suit].theme}). ${RANK_MEANING[card.number]} ${SUIT_TOPIC[card.suit][topic]}`,
+    ...(/direction|country/i.test(position)
+      ? [
+          card.suit === "Major"
+            ? `Direction: a Major Arcana card here means destiny chooses the country — watch for an unexpected offer, often linked with ${MAJOR_ASTRO[card.number]}.`
+            : `Direction: ${card.suit} point ${TAROT_DIRECTION[card.suit as Exclude<Suit, "Major">]}.`,
+        ]
+      : []),
+    ...(/when/i.test(position)
+      ? [
+          `Timing: ${card.suit === "Major" ? "a Major Arcana card shows a destined event — usually within the next year" : TAROT_TIMING[card.suit as Exclude<Suit, "Major">]}${reversed ? ", but because the card is reversed expect a delay — be patient and keep your documents ready" : ""}.`,
+        ]
+      : []),
+    `Advice: ${reversed ? `Notice where ${card.keywords.rev[0]} is holding you back, and move toward ${card.keywords.up[0]}.` : `Embrace ${card.keywords.up[0]} and let ${card.keywords.up[1] ?? card.keywords.up[0]} guide your next step.`} Yes/No tendency: ${reversed && card.yesNo === "Yes" ? "Maybe (delayed)" : card.yesNo}.`,
+  ];
+  return paragraphs;
+}
 
 /** Cryptographically random Fisher–Yates shuffle. */
 export function shuffle<T>(arr: T[]): T[] {

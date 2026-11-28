@@ -5,7 +5,8 @@ import PdfButton from "@/components/PdfButton";
 import Remedies from "@/components/Remedies";
 import Tilt from "@/components/Tilt";
 import Tx from "@/components/Tx";
-import type { BirthInput } from "@/lib/astro/engine";
+import { computeChart, type BirthInput } from "@/lib/astro/engine";
+import ForeignSettlement from "@/components/ForeignSettlement";
 import { BURJ, MANAZIL, NUMBER_INFO, computePakistani, nameNumber } from "@/lib/pakistan/data";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
@@ -95,6 +96,8 @@ export default function PakistanClient() {
                 <p className="mt-4 text-sm"><Tx>{`Your Moon is in Burj ${MB.name} — emotionally you carry the qualities of ${MB.en}. The Moon's mansion ${MANAZIL[p.manzil]} colours your intuition and timing.`}</Tx></p>
               </div>
             </section>
+
+            <ForeignSettlement chart={computeChart(input)} />
 
             <Remedies
               planets={[

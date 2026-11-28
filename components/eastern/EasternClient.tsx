@@ -5,7 +5,8 @@ import PdfButton from "@/components/PdfButton";
 import Remedies from "@/components/Remedies";
 import Tilt from "@/components/Tilt";
 import Tx from "@/components/Tx";
-import type { BirthInput } from "@/lib/astro/engine";
+import { computeChart, type BirthInput } from "@/lib/astro/engine";
+import ForeignSettlement from "@/components/ForeignSettlement";
 import { ANIMALS, DAY_MASTER_TEXT, ELEMENT_PLANET, ELEMENT_TEXT, STEMS, computeEastern, yearForecast, type Element } from "@/lib/eastern/engine";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
@@ -115,6 +116,8 @@ export default function EasternClient() {
                 })}
               </div>
             </section>
+
+            <ForeignSettlement chart={computeChart(input)} />
 
             <Remedies
               planets={[{ id: ELEMENT_PLANET[weakest], reasons: [`${weakest} is your weakest element — in Chinese astronomy ${weakest} is the planet ${ELEMENT_PLANET[weakest]}`] }]}

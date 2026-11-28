@@ -5,7 +5,8 @@ import PdfButton from "@/components/PdfButton";
 import Remedies from "@/components/Remedies";
 import Tilt from "@/components/Tilt";
 import Tx from "@/components/Tx";
-import type { BirthInput } from "@/lib/astro/engine";
+import { computeChart, type BirthInput } from "@/lib/astro/engine";
+import ForeignSettlement from "@/components/ForeignSettlement";
 import { DAY_SIGNS, TONES, mayanBirth } from "@/lib/mayan/data";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
@@ -77,6 +78,7 @@ export default function MayanClient() {
               </div>
               <p className="mt-2 text-xs text-muted"><Tx>The energy of the Tzolk'in day on your birthday each year colours the theme of that year.</Tx></p>
             </section>
+            <ForeignSettlement chart={computeChart(input)} />
             <Remedies planets={[{ id: S.planet, reasons: [`the energy of your day sign ${S.name}`] }]} />
           </div>
         );

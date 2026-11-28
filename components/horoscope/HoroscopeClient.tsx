@@ -14,6 +14,7 @@ import Tx from "@/components/Tx";
 import Remedies from "@/components/Remedies";
 import PdfButton from "@/components/PdfButton";
 import TenYearForecast from "@/components/TenYearForecast";
+import ForeignSettlement from "@/components/ForeignSettlement";
 import { chartKarmaPlanets, saturnTransitNote } from "@/lib/astro/remedies";
 
 const fmtDate = (d: Date) => d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
@@ -78,7 +79,7 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
 
   const nav = [
     ["chart", t("chart.rasi")], ["facts", t("tab.overview")], ["planets", t("tab.planets")], ["reading", t("tab.reading")],
-    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["forecast", "🔭 10 Years"], ["remedies", "🪔 Remedies"],
+    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["foreign", "✈️ PR / Abroad"], ["forecast", "🔭 10 Years"], ["remedies", "🪔 Remedies"],
   ];
 
   return (
@@ -304,6 +305,8 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
           ))}
         </div>
       </Section>
+
+      <ForeignSettlement chart={chart} />
 
       <TenYearForecast chart={chart} />
 
