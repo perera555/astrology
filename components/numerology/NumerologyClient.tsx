@@ -3,7 +3,8 @@ import { useState } from "react";
 import PdfButton from "@/components/PdfButton";
 import { PLANETS } from "@/lib/astro/constants";
 import { useLang } from "@/lib/i18n";
-import { CHALLENGE, KARMIC_DEBT, LESSON, LUCK, MERIT, MONTH_TEXT, MOOLANKA, NUM_PLANET, fullNumerology } from "@/lib/numerology";
+import { CHALLENGE, KARMIC_DEBT, LESSON, LUCK, MERIT, MONTH_TEXT, MOOLANKA, NUM_PLANET } from "@/lib/numerology";
+import { BIRTHDAY, CAREER, COMPOUND, CORE_MEAN, HEALTH, deepNumerology } from "@/lib/numerologyDeep";
 
 const LOSHU = [[4, 9, 2], [3, 5, 7], [8, 1, 6]];
 
@@ -15,7 +16,10 @@ export default function NumerologyClient() {
   const [dob, setDob] = useState("");
   const [name, setName] = useState("");
   const [go, setGo] = useState(false);
-  const r = go && dob ? fullNumerology(dob, name) : null;
+  const r = go && dob ? deepNumerology(dob, name) : null;
+  const dfmt = (d: Date) => d.toLocaleDateString(si ? "si-LK" : "en-GB", { year: "numeric", month: "long", day: "numeric" });
+  const mshort = (d: Date) => d.toLocaleDateString(si ? "si-LK" : "en-GB", { month: "short", year: "numeric" });
+  const cm = (n: number | null) => (n ? L(CORE_MEAN[n] ?? CORE_MEAN[n % 9 || 9]) : "");
   const pl = (n: number) => (si ? PLANETS[NUM_PLANET[n]].sinhala : NUM_PLANET[n]);
   const mfmt = (d: Date) => d.toLocaleDateString(si ? "si-LK" : "en-GB", { year: "numeric", month: "long" });
 
@@ -67,6 +71,23 @@ export default function NumerologyClient() {
             )}
           </Card>
 
+          <Card n="1b" title={T("Deeper: name, soul and personality", "ගැඹුරු කියවීම: නම, ආත්මය සහ පෞරුෂය")}>
+            <p><b>{T("Birthday", "උපන් දිනය")} {r.birthday}:</b> {T("you are", "ඔබ")} {L(BIRTHDAY[r.birthday])}.</p>
+            {r.expression ? (
+              <>
+                <p><b>{T("Expression (full name)", "ප්‍රකාශන අංකය (සම්පූර්ණ නම)")} {r.expression}:</b> {T("your natural talents —", "ඔබේ ස්වභාවික දක්ෂතා —")} {cm(r.expression)}.</p>
+                <p><b>{T("Soul urge (vowels)", "ආත්ම ආශාව (ස්වර)")} {r.soul}:</b> {T("what your heart truly wants —", "ඔබේ හදවත සැබවින්ම පතන දේ —")} {cm(r.soul)}.</p>
+                <p><b>{T("Personality (consonants)", "පෞරුෂය (ව්‍යංජන)")} {r.personality}:</b> {T("how others see you —", "අනුන් ඔබව දකින ආකාරය —")} {cm(r.personality)}.</p>
+                <p><b>{T("Maturity number", "පරිණත අංකය")} {r.maturity}:</b> {T("what you become after age 40 —", "වයස 40 න් පසු ඔබ බවට පත් වන දේ —")} {cm(r.maturity)}.</p>
+                {r.compound && <p className="rounded-lg bg-white/5 px-3 py-2"><b>{T("Name compound", "නාම සංයුක්ත අංකය")} {r.compound} (Cheiro):</b> {L(COMPOUND[r.compound])}.</p>}
+              </>
+            ) : <p className="text-muted">{T("Add your name above for the name, soul and personality numbers.", "නාම, ආත්ම සහ පෞරුෂ අංක සඳහා ඉහත නම ඇතුළත් කරන්න.")}</p>}
+            <p><b>💼 {T("Suitable careers", "ගැළපෙන රැකියා")}:</b> {L(CAREER[r.moolanka])}{r.bhagyanka !== r.moolanka ? `; ${L(CAREER[r.bhagyanka])}` : ""}.</p>
+            <p><b>🩺 {T("Health — take care of", "සෞඛ්‍යය — සැලකිලිමත් වන්න")}:</b> {L(HEALTH[r.moolanka])}.</p>
+            <p><b>💍 {T("Best partner numbers (Moolanka)", "ගැළපෙන සහකරු අංක (මූලාංකය)")}:</b> {r.partners.join(", ")} — {T("people born on dates that reduce to these numbers.", "මෙම අංකවලට අඩු වන දිනවල උපන් අය.")}</p>
+            <p className="rounded-lg bg-amber-300/10 px-3 py-2">📆 {T("Today's personal day", "අද ඔබේ පෞද්ගලික දිනය")}: {r.today} — {L(MONTH_TEXT[r.today])}.</p>
+          </Card>
+
           <Card n="2" title={T("Lucky days, colours, gem and numbers", "වාසනාවන්ත දින, වර්ණ, මැණික සහ අංක")}>
             <div className="grid gap-2 text-sm sm:grid-cols-2">
               <p>📅 {T("Days", "දින")}: <b>{L(LUCK[r.moolanka].days)}</b></p>
@@ -113,7 +134,9 @@ export default function NumerologyClient() {
               {r.years.map((y, i) => (
                 <div key={y.year} className={`rounded-xl border px-4 py-3 text-sm ${i === 0 ? "border-amber-300 bg-amber-300/10" : "border-white/10"}`}>
                   <p className="font-semibold text-amber-100">{y.year}–{y.year + 1} · {T("personal year", "පෞද්ගලික වසර")} {y.n}</p>
-                  <p>{si ? y.si : y.en}</p>
+                  <p className="text-xs text-amber-200/80">📅 {dfmt(y.from)} → {dfmt(y.to)}</p>
+                  <p className="mt-1">{si ? y.si : y.en}</p>
+                  {y.best.length > 0 && <p className="mt-1 text-xs text-emerald-200">⭐ {T("Best months", "හොඳම මාස")}: {y.best.map(mshort).join(", ")}</p>}
                 </div>
               ))}
             </div>
