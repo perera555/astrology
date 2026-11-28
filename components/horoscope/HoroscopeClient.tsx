@@ -22,6 +22,7 @@ import PdfButton from "@/components/PdfButton";
 import TenYearForecast from "@/components/TenYearForecast";
 import ForeignSettlement from "@/components/ForeignSettlement";
 import NakshatraPanel from "@/components/NakshatraPanel";
+import LifeEvents from "@/components/LifeEvents";
 import PlanetStrength from "@/components/PlanetStrength";
 import { chartKarmaPlanets, saturnTransitNote } from "@/lib/astro/remedies";
 
@@ -130,7 +131,7 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
 
   const nav = [
     ["chart", t("chart.rasi")], ["facts", t("tab.overview")], ["planets", t("tab.planets")], ["reading", t("tab.reading")],
-    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["nakshatra", "⭐ නැකත"], ["foreign", "✈️ PR / Abroad"], ["forecast", "🔭 10 Years"], ["remedies", "🪔 Remedies"],
+    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["nakshatra", "⭐ නැකත"], ["events", "🎯 කවදාද"], ["foreign", "✈️ PR / Abroad"], ["forecast", "🔭 10 Years"], ["remedies", "🪔 Remedies"],
   ];
 
   return (
@@ -361,6 +362,8 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
       </Section>
 
       <NakshatraPanel chart={chart} />
+
+      <LifeEvents chart={chart} />
 
       <ForeignSettlement chart={chart} />
 
