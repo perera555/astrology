@@ -98,13 +98,16 @@ export default function TarotClient() {
 
   function pick(card: TarotCard) {
     if (complete || picked.has(card.id)) return;
+    const idx = drawn.length;
     const next = [...drawn, { card, reversed: reversals && randomReversed() }];
     setPicked(new Set(picked).add(card.id));
     setDrawn(next);
     setFlipped([...flipped, false]);
+    // turn the chosen card face-up straight away so the user sees what they picked
+    setTimeout(() => setFlipped((f) => { const c = [...f]; c[idx] = true; return c; }), 150);
     if (next.length === need) {
       trackEvent("tarot");
-      revealAll(next.length);
+      setTimeout(() => document.getElementById("tarot-spread")?.scrollIntoView({ behavior: "smooth", block: "start" }), 700);
     }
   }
 
@@ -176,8 +179,36 @@ export default function TarotClient() {
         </div>
       )}
 
+      {/* STEP 1 — choose cards from the deck */}
+      {!shuffling && !complete && (
+        <div className="no-print mt-10">
+          <div className="sticky top-16 z-20 -mx-4 border-b border-white/10 bg-[#07051a]/90 px-4 py-3 backdrop-blur">
+            <p className="text-center text-sm">
+              <b className="text-amber-200">Step 1:</b> <Tx>Tap the cards to choose them</Tx> — <b className="text-amber-200">{drawn.length} / {need}</b> {t("t.cards")}
+            </p>
+            {drawn.length > 0 && (
+              <div className="mt-2 flex justify-center gap-2 overflow-x-auto pb-1">
+                {drawn.map((d, i) => (
+                  <div key={i} className="flex shrink-0 flex-col items-center">
+                    <div className="h-20 w-14 fade-up"><CardFace {...d} /></div>
+                    <span className="text-[0.6rem] text-muted">{i + 1}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="mx-auto mt-6 flex max-w-6xl flex-wrap justify-center" style={{ perspective: 1200 }}>
+            {deck.map((c, i) => (
+              <button key={c.id} onClick={() => pick(c)} disabled={picked.has(c.id)} className={`card-back -ml-6 h-24 w-16 rounded-lg transition duration-200 first:ml-0 hover:-translate-y-4 hover:rotate-0 md:h-28 md:w-[4.5rem] ${picked.has(c.id) ? "pointer-events-none opacity-0" : ""}`} style={{ transform: `rotate(${(i % 13) - 6}deg)` }} aria-label="Pick a card" />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* STEP 2 — the chosen cards in their positions */}
       {!shuffling && drawn.length > 0 && (
-        <div className="mt-10">
+        <div id="tarot-spread" className="mt-10 scroll-mt-24">
+          <p className="mb-4 text-center text-sm"><b className="text-amber-200">Step 2:</b> <Tx>Your chosen cards</Tx></p>
           {question && <p className="mb-6 text-center font-display text-xl text-amber-100">“{question}”</p>}
           <div className="flex flex-wrap justify-center gap-5">
             {spread.positions.map((pos, i) =>
@@ -194,37 +225,28 @@ export default function TarotClient() {
         </div>
       )}
 
-      {!shuffling && !complete && (
-        <div className="no-print mt-12">
-          <p className="mb-4 text-center text-sm text-muted">
-            {t("t.pick")} — {drawn.length}/{need}
-          </p>
-          <div className="mx-auto flex max-w-6xl flex-wrap justify-center" style={{ perspective: 1200 }}>
-            {deck.map((c, i) => (
-              <button key={c.id} onClick={() => pick(c)} disabled={picked.has(c.id)} className={`card-back -ml-6 h-24 w-16 rounded-lg transition duration-200 first:ml-0 hover:-translate-y-4 hover:rotate-0 md:h-28 md:w-[4.5rem] ${picked.has(c.id) ? "opacity-0" : ""}`} style={{ transform: `rotate(${(i % 13) - 6}deg)` }} aria-label="Pick a card" />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {allRevealed && summary && (
+      {/* STEP 3 — the reading, card by card, under the chosen cards */}
+      {!shuffling && drawn.some((_, i) => flipped[i]) && (
         <div id="tarot-report" className="mt-14 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-3xl gold-text"><Tx>{spread.name}</Tx> — Reading</h2>
-            <div className="no-print flex gap-2">
-              <PdfButton targetId="tarot-report" filename="tarot reading" />
-              <button className="btn-ghost text-sm" onClick={() => window.print()}>🖨 {t("print")}</button>
-              <button className="btn-gold text-sm" onClick={() => reset()}>{t("t.again")}</button>
-            </div>
+            <h2 className="font-display text-3xl gold-text"><span className="text-base text-amber-200">Step 3 · </span><Tx>{spread.name}</Tx> — Reading</h2>
+            {allRevealed && (
+              <div className="no-print flex gap-2">
+                <PdfButton targetId="tarot-report" filename="tarot reading" />
+                <button className="btn-ghost text-sm" onClick={() => window.print()}>🖨 {t("print")}</button>
+                <button className="btn-gold text-sm" onClick={() => reset()}>{t("t.again")}</button>
+              </div>
+            )}
           </div>
-          {spreadId === "yesno" && (
+          {!complete && <p className="text-sm text-muted"><Tx>{`Choose ${need - drawn.length} more card${need - drawn.length > 1 ? "s" : ""} to complete the reading — each card's meaning appears here as you choose it.`}</Tx></p>}
+          {allRevealed && summary && spreadId === "yesno" && (
             <div className="glass p-6 text-center">
               <p className="text-sm text-muted">The answer</p>
               <p className="font-display text-5xl gold-text">{summary.yes > 0.25 ? "YES" : summary.yes < -0.25 ? "NO" : "MAYBE"}</p>
             </div>
           )}
           <div className="space-y-5">
-            {drawn.map((d, i) => (
+            {drawn.map((d, i) => flipped[i] && (
               <div key={i} className="glass fade-up flex flex-col gap-5 p-5 sm:flex-row">
                 <div className="mx-auto h-48 w-32 shrink-0 sm:mx-0"><CardFace {...d} /></div>
                 <div className="flex-1">
@@ -238,6 +260,8 @@ export default function TarotClient() {
               </div>
             ))}
           </div>
+          {allRevealed && summary && (
+            <>
           <div className="glass p-6">
             <p className="font-display text-xl text-amber-100">✨ Overall message</p>
             <div className="mt-3 space-y-2 leading-relaxed">
@@ -245,6 +269,8 @@ export default function TarotClient() {
             </div>
           </div>
           <Remedies planets={summary.karma} intro="Tarot shows the energies around you; remedies help you work with them. Each suit is linked to a planet — Wands to the Sun, Cups to the Moon, Swords to Mercury, Pentacles to Saturn and the Major Arcana to Jupiter's guidance." />
+            </>
+          )}
         </div>
       )}
     </div>

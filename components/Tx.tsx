@@ -67,6 +67,16 @@ function request(lang: Lang, text: string) {
   if (!timer) timer = setTimeout(flush, 60);
 }
 
+/** Resolves once no translations are queued or in flight (or after the timeout). Used before making a PDF. */
+export async function waitForTranslations(timeoutMs = 20000) {
+  const start = Date.now();
+  while ((inflight.size > 0 || queue.length > 0) && Date.now() - start < timeoutMs) {
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  // let React paint the translated text
+  await new Promise((r) => setTimeout(r, 300));
+}
+
 export function useTx(text: string): string {
   const { lang } = useLang();
   const [, force] = useState(0);

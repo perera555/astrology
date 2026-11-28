@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { jsPDF as JsPDF } from "jspdf";
+import { waitForTranslations } from "@/components/Tx";
 
 /** Renders the element into an A4 PDF, shows a page-by-page preview, then lets the user download it. */
 export default function PdfButton({ targetId, filename, className = "btn-gold text-sm" }: { targetId: string; filename: string; className?: string }) {
@@ -25,6 +26,7 @@ export default function PdfButton({ targetId, filename, className = "btn-gold te
     if (!el) return;
     setBusy(true);
     try {
+      await waitForTranslations();
       const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import("html2canvas-pro"), import("jspdf")]);
       el.classList.add("pdf-mode");
       const canvas = await html2canvas(el, {
