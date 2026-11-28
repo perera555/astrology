@@ -95,5 +95,45 @@ export function readNimitta(topicId: string, place: { place: string; lat: number
 
   const verdict: "YES" | "NO" | "DELAYED" = score >= 3 ? "YES" : score <= 0 ? "NO" : "DELAYED";
   const topic = PRASHNA_TOPICS.find((t) => t.id === topicId)!;
-  return { base, chart, steps, score, verdict, arudha, topic, houseLord: base.houseLord, lagnaLord: base.lagnaLord, timing: base.timing };
+
+  // Estimated time window (Prashna rule: movable lagna = quick, dual = medium, fixed = slow)
+  const quality = chart.lagna.sign % 3; // 0 movable, 1 fixed, 2 dual
+  let months = quality === 0 ? 1.5 : quality === 2 ? 3 : 6;
+  if (nn.kind[0].startsWith("Quick")) months *= 0.6;
+  if (nn.kind[0].startsWith("Fixed")) months *= 1.3;
+  if (nn.score < 0) months *= 1.5;
+  if (!waxing) months += 1;
+  if (verdict === "DELAYED") months *= 1.8;
+  const from = new Date(now.getTime() + months * 0.6 * 30.44 * 86400000);
+  const to = new Date(now.getTime() + months * 1.4 * 30.44 * 86400000);
+
+  const good = steps.filter((s) => s.good > 0), bad = steps.filter((s) => s.good < 0);
+  const mf = (d: Date, si: boolean) => d.toLocaleDateString(si ? "si-LK" : "en-GB", { month: "long", year: "numeric" });
+  const explanation = (si: boolean, question: string) => {
+    const q = question.trim() ? (si ? `“${question.trim()}” යන ඔබේ ප්‍රශ්නයට` : `For your question “${question.trim()}”`) : si ? "ඔබේ ප්‍රශ්නයට" : "For your question";
+    if (si) {
+      const parts = [
+        `${q} මෙම මොහොතේ නිමිති ${good.length}ක් සුබ සහ ${bad.length}ක් අසුබ ලෙස පෙනේ.`,
+        good.length ? `සුබ කරුණු: ${good.map((s) => s.title[1]).join("; ")}.` : "",
+        bad.length ? `බාධා: ${bad.map((s) => s.title[1]).join("; ")}.` : "",
+        verdict === "YES" ? `එබැවින් කාරණය සාර්ථක වීමට ඉඩ වැඩියි. බොහෝ විට ${mf(from, true)} සිට ${mf(to, true)} අතර කාලයේ ප්‍රතිඵල ලැබේ.`
+          : verdict === "NO" ? `එබැවින් මෙම මොහොතේ නිමිති අනුව කාරණය ඉක්මනින් සාර්ථක වීමට ඉඩ අඩුයි. වෙනත් ක්‍රමයක් සලකා බලන්න, පිළියම් කර, ${mf(to, true)} පමණ නැවත විමසන්න.`
+          : `එබැවින් කාරණය සිදු විය හැකි නමුත් ප්‍රමාදයකින් සහ උත්සාහයෙන් පසුවයි — බොහෝ විට ${mf(from, true)} සිට ${mf(to, true)} අතර.`,
+        `ප්‍රධාන පිළියම: කාරණයේ අධිපති ${PLANETS[base.houseLord].sinhala} ශක්තිමත් කරන්න (පහත බලන්න).`,
+      ];
+      return parts.filter(Boolean).join(" ");
+    }
+    const parts = [
+      `${q}, the omens of this moment show ${good.length} favourable and ${bad.length} unfavourable signs.`,
+      good.length ? `In favour: ${good.map((s) => s.title[0]).join("; ")}.` : "",
+      bad.length ? `Obstacles: ${bad.map((s) => s.title[0]).join("; ")}.` : "",
+      verdict === "YES" ? `So the matter is likely to succeed, most likely between ${mf(from, false)} and ${mf(to, false)}.`
+        : verdict === "NO" ? `So by the omens of this moment the matter is unlikely to succeed soon. Consider another way, do the remedies, and ask again around ${mf(to, false)}.`
+        : `So it can happen, but after delay and effort — most likely between ${mf(from, false)} and ${mf(to, false)}.`,
+      `Main remedy: strengthen ${base.houseLord}, lord of the matter (see below).`,
+    ];
+    return parts.filter(Boolean).join(" ");
+  };
+
+  return { base, chart, steps, score, verdict, arudha, topic, houseLord: base.houseLord, lagnaLord: base.lagnaLord, timing: base.timing, from, to, explanation };
 }

@@ -121,6 +121,14 @@ export default function NimittaClient() {
             <PdfButton targetId="nimitta-report" filename={si ? "නිමිති බැලීම" : "nimitta reading"} />
           </div>
 
+          <div className="glass border-2 border-amber-300/50 bg-gradient-to-br from-amber-300/10 to-transparent p-6">
+            <p className="font-display text-xl text-amber-100">📜 {T("Explanation", "විග්‍රහය")}</p>
+            <p className="mt-2 leading-relaxed">{r.explanation(si, question)}</p>
+            {r.verdict !== "NO" && (
+              <p className="mt-3 text-sm">📅 <b>{T("Expected time", "අපේක්ෂිත කාලය")}:</b> <b className="font-display text-lg text-amber-200">{r.from.toLocaleDateString(si ? "si-LK" : "en-GB", { month: "long", year: "numeric" })} – {r.to.toLocaleDateString(si ? "si-LK" : "en-GB", { month: "long", year: "numeric" })}</b></p>
+            )}
+          </div>
+
           <div className="grid gap-6 md:grid-cols-[1fr_260px]">
             <ol className="space-y-3">
               {r.steps.map((s, i) => (

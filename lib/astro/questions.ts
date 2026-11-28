@@ -28,6 +28,13 @@ export const QUESTIONS: Record<string, [string, string][]> = {
     ["මේ ප්‍රතිකාරය මට ගැළපේද?", "Is this treatment right for me?"],
   ],
   foreign: [
+    ["රට PR එක ලැබේද?", "Will I get PR in that country?"],
+    ["රටේ පුරවැසිභාවය ලැබේද?", "Will I get citizenship in that country?"],
+    ["රටට රැකියාවක් ලැබේද?", "Will I get a job in that country?"],
+    ["රට යන්න පුළුවන් කවදාද?", "When can I go abroad?"],
+    ["PR එක ලැබෙන්නේ කවදාද?", "When will I get PR?"],
+    ["මගේ පවුලත් විදේශයට ගෙන්වා ගත හැකිද?", "Can I bring my family abroad?"],
+    ["විදේශයේ ව්‍යාපාරයක් කළ හැකිද?", "Can I do business abroad?"],
     ["මට විදේශ රැකියාවක් ලැබේද?", "Will I get a job abroad?"],
     ["මගේ වීසා අනුමත වේද?", "Will my visa be approved?"],
     ["මට PR (ස්ථිර පදිංචිය) ලැබේද?", "Will I get PR (permanent residence)?"],
