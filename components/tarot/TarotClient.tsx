@@ -6,6 +6,7 @@ import PdfButton from "@/components/PdfButton";
 import { DECK, ROMAN, SPREADS, SUIT_INFO, fullCardReading, randomReversed, shuffle, type Suit, type TarotCard } from "@/lib/tarot/cards";
 import { SPREAD_SI, UI_SI, cardSi, fullCardReadingSi, positionSi, summarySi } from "@/lib/tarot/si";
 import { goalReading } from "@/lib/tarot/goal";
+import AdvancedTarot from "./AdvancedTarot";
 import type { PlanetId } from "@/lib/astro/constants";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
@@ -358,6 +359,7 @@ export default function TarotClient() {
                   {summary.lines.map((l) => <p key={l}>{si ? l : <Tx>{l}</Tx>}</p>)}
                 </div>
               </div>
+              <AdvancedTarot drawn={drawn} si={si} />
               <Remedies planets={summary.karma} intro="Tarot shows the energies around you; remedies help you work with them. Each suit is linked to a planet — Wands to the Sun, Cups to the Moon, Swords to Mercury, Pentacles to Saturn and the Major Arcana to Jupiter's guidance." />
             </>
           )}
