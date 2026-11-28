@@ -6,6 +6,7 @@ import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
 import Remedies, { type KarmaPlanet } from "@/components/Remedies";
 import PdfButton from "@/components/PdfButton";
+import PalmPic from "@/components/palm/PalmPic";
 import TenYearNumerology from "@/components/TenYearNumerology";
 import type { PlanetId } from "@/lib/astro/constants";
 
@@ -161,8 +162,9 @@ export default function PalmClient() {
               <p className="mt-1 text-sm text-muted"><Tx>{f.hint}</Tx></p>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {f.options.map((o) => (
-                  <button key={o.id} onClick={() => { setSel({ ...sel, [f.id]: o.id }); setActive(f.id); }} className={`rounded-xl border px-3 py-2.5 text-left text-sm transition ${sel[f.id] === o.id ? "border-amber-300 bg-amber-300/10 text-amber-50" : "border-white/10 hover:border-white/30"}`}>
-                    <Tx>{o.label}</Tx>
+                  <button key={o.id} onClick={() => { setSel({ ...sel, [f.id]: o.id }); setActive(f.id); }} className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm transition ${sel[f.id] === o.id ? "border-amber-300 bg-amber-300/10 text-amber-50" : "border-white/10 hover:border-white/30"}`}>
+                    <PalmPic feature={f.id} option={o.id} color={f.color} flip={gender === "male"} />
+                    <span><Tx>{o.label}</Tx></span>
                   </button>
                 ))}
               </div>
