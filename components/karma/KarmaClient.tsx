@@ -7,6 +7,7 @@ import { PLANETS, PLANET_IDS } from "@/lib/astro/constants";
 import { computeChart, type BirthInput } from "@/lib/astro/engine";
 import { AK_TEXT, DEBT_NUM, KETU_TEXT, RAHU_TEXT, RETRO_TEXT, SAT_H, pastKarma } from "@/lib/astro/pastKarma";
 import { useLang } from "@/lib/i18n";
+import MeritPlan from "./MeritPlan";
 
 
 export default function KarmaClient() {
@@ -119,6 +120,8 @@ export default function KarmaClient() {
             <p className="text-sm text-muted">{T(`Birth-date digits total ${k.lifeTotal}.`, `උපන් දිනයේ ඉලක්කම් එකතුව ${k.lifeTotal}.`)}</p>
             {k.debtNums.length ? k.debtNums.map((n) => <p key={n}>🔢 {L(DEBT_NUM[n])}</p>) : <p>{T("No karmic-debt number (13, 14, 16, 19) in your birth date.", "ඔබේ උපන් දිනයේ කර්ම ඍණ අංකයක් (13, 14, 16, 19) නැත.")}</p>}
           </Card>
+
+          <MeritPlan si={si} lord5={k.merit[0].lord} lord9={k.merit[1].lord} weak={k.debts.map((d) => ({ pitru: "Sun", matru: "Moon", stri: "Venus", guru: "Jupiter", bhratru: "Mars", seva: "Saturn", vak: "Mercury" } as const)[d.id as "pitru"]).filter(Boolean)} />
 
           <Card n="9" title={T("General path to clear past karma (for everyone)", "පෙර කර්ම ගෙවා දැමීමේ පොදු මාර්ගය (සැමට)")}>
             <ol className="list-decimal space-y-1 pl-5">
