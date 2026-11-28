@@ -157,7 +157,25 @@ export default function NadiClient() {
           )}
 
           {(() => {
-            if (!vakyaMode) return null;
+            if (!vakyaMode) {
+              const rel = new Set(tp.periodPlanets(chart));
+              const tvs = nadiVakyas(chart, si).filter((v) => rel.has(v.a) || rel.has(v.b));
+              if (!tvs.length) return null;
+              return (
+                <div className="glass fade-up p-6">
+                  <h3 className="font-display text-xl text-amber-100">📜 {T("Nadi Vakya for this topic", "මෙම මාතෘකාවට අදාළ නාඩි වාක්‍ය")} — <Tx>{tp.name}</Tx></h3>
+                  <ol className="mt-4 space-y-3">
+                    {tvs.map((v, i) => (
+                      <li key={i} className="rounded-xl border border-amber-300/20 bg-amber-300/5 px-4 py-3">
+                        <span className="text-xs text-amber-200">{i + 1}. <span style={{ color: PLANETS[v.a].color }}>●</span> <span style={{ color: PLANETS[v.b].color }}>●</span> {v.relation}</span>
+                        <p className="mt-1 leading-relaxed">{v.text}</p>
+                      </li>
+                    ))}
+                  </ol>
+                  <button className="btn-ghost mt-4 text-sm no-print" onClick={() => setTopic("vakya")}>📜 {T("See all Nadi Vakya", "සියලු නාඩි වාක්‍ය බලන්න")}</button>
+                </div>
+              );
+            }
             const vs = nadiVakyas(chart, si);
             return (
               <div id="nadi-vakya" className="glass fade-up p-6">
