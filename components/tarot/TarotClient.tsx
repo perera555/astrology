@@ -183,6 +183,13 @@ export default function TarotClient() {
     return { lines, yes, karma, goal: goalReading(drawn, spreadId, question, si) };
   }, [complete, drawn, need, si, spreadId, question]);
 
+  useEffect(() => {
+    if (!allRevealed || !summary) return;
+    try {
+      localStorage.setItem("astro.lastTarot", JSON.stringify({ spreadId, yes: summary.yes / Math.max(1, need), date: new Date().toISOString().slice(0, 10) }));
+    } catch {}
+  }, [allRevealed, summary, spreadId, need]);
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <div className="mb-8 text-center">

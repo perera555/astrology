@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Tx from "@/components/Tx";
 import { HAND_GUIDE, PALM_FEATURES } from "@/lib/palm/data";
 import { useLang } from "@/lib/i18n";
@@ -64,6 +64,10 @@ export default function PalmClient() {
   const [active, setActive] = useState<string | null>("heart");
   const [img, setImg] = useState<string | null>(null);
   const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!show) return;
+    try { localStorage.setItem("astro.palm", JSON.stringify(sel)); } catch {}
+  }, [show, sel]);
   const [analysing, setAnalysing] = useState(false);
   const [aiMsg, setAiMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [uncertain, setUncertain] = useState<string[]>([]);

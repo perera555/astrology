@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { LANGS, useLang, type DictKey } from "@/lib/i18n";
 
 const LINKS: { href: string; key: DictKey; icon: string }[] = [
+  { href: "/combined", key: "nav.combined", icon: "🔱" },
   { href: "/horoscope", key: "nav.horoscope", icon: "🪐" },
   { href: "/nadi", key: "nav.nadi", icon: "📜" },
   { href: "/future", key: "nav.future", icon: "❓" },

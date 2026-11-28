@@ -7,6 +7,14 @@ import LatestUpdates from "@/components/LatestUpdates";
 
 const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, string, string]; color: string }[] = [
   {
+    href: "/combined", icon: "🔱", key: "nav.combined", color: "from-amber-300/40 to-rose-700/10",
+    text: [
+      "Every system together — Sri Lankan, Indian, Nadi, Western, Chinese, Pakistani, numerology, tarot and palm — tallied step by step into one best result.",
+      "සියලු ක්‍රම එක්ව — ශ්‍රී ලාංකේය, ඉන්දියානු, නාඩි, බටහිර, චීන, පාකිස්තාන, සංඛ්‍යා, ටැරෝ සහ අත්ල — පියවරෙන් පියවර එකතු කර හොඳම ප්‍රතිඵලය.",
+      "அனைத்து முறைகளும் ஒன்றாக — படிப்படியாகக் கணக்கிட்டு சிறந்த முடிவு.",
+    ],
+  },
+  {
     href: "/horoscope", icon: "🪐", key: "nav.horoscope", color: "from-amber-400/30 to-orange-600/10",
     text: [
       "Create your kendaraya from date, time and place of birth — with the full reading: lagna, nakshatra, planets, yogas, Kuja dosha, dasha periods and current transits.",
