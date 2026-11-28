@@ -32,6 +32,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
     ],
   },
   {
+    href: "/numerology", icon: "🔢", key: "nav.numerology", color: "from-cyan-400/30 to-blue-800/10",
+    text: [
+      "Numerology: Moolanka, Bhagyanka, name number, Lo Shu grid, past karma in numbers, life pinnacles, 10-year and monthly future, and merit by number.",
+      "අංක විද්‍යාව: මූලාංකය, භාග්‍යාංකය, නාම අංකය, ලෝ ෂු කොටුව, අංකවල පෙර කර්ම, ජීවන ශිඛර, වසර 10 සහ මාසික අනාගතය, අංක අනුව පින් රැස් කිරීම.",
+      "எண் கணிதம்: மூலாங்கம், பாக்யாங்கம், பெயர் எண், லோ ஷு, கர்ம கடன்கள், எதிர்காலம்.",
+    ],
+  },
+  {
     href: "/karma", icon: "☸️", key: "nav.karma", color: "from-rose-400/30 to-amber-800/10",
     text: [
       "Past-life karma: what you brought from past lives (Ketu), this life’s lesson (Rahu), soul planet, past merit, karmic debts, when they ripen and how to resolve them.",
