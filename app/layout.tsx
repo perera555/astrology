@@ -20,7 +20,7 @@ export const viewport: Viewport = { themeColor: "#07051a" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${cinzel.variable} ${sinhala.variable} ${tamil.variable} antialiased`}>
+    <html lang="si" className={`${inter.variable} ${cinzel.variable} ${sinhala.variable} ${tamil.variable} antialiased`}>
       <body className="min-h-screen flex flex-col">
         <LangProvider>
           <Nav />

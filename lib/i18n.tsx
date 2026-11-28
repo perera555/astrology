@@ -3,9 +3,10 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { NAKSHATRAS, PLANETS, SIGNS, type PlanetId } from "./astro/constants";
 
 export type Lang = "en" | "si" | "sl" | "ta";
+export const DEFAULT_LANG: Lang = "si";
 export const LANGS: { id: Lang; label: string }[] = [
-  { id: "en", label: "English" },
   { id: "si", label: "සිංහල" },
+  { id: "en", label: "English" },
   { id: "sl", label: "Singlish" },
   { id: "ta", label: "தமிழ்" },
 ];
@@ -131,7 +132,7 @@ interface Ctx {
 const LangContext = createContext<Ctx | null>(null);
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en");
+  const [lang, setLangState] = useState<Lang>(DEFAULT_LANG);
   useEffect(() => {
     const saved = localStorage.getItem("astro.lang") as Lang | null;
     if (saved && saved in IDX) setLangState(saved);
