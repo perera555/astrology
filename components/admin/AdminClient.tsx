@@ -129,6 +129,7 @@ export default function AdminClient() {
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [form, setForm] = useState<typeof EMPTY_UPDATE & { id?: string }>(EMPTY_UPDATE);
   const [newAdmin, setNewAdmin] = useState({ name: "", pin: "" });
+  const [created, setCreated] = useState<{ name: string; pin: string } | null>(null);
   const [newPin, setNewPin] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -271,11 +272,31 @@ export default function AdminClient() {
           <div className="glass space-y-4 p-6">
             <p className="font-display text-xl text-amber-100">Add a new admin</p>
             <div><label className="label">Name</label><input className="input" value={newAdmin.name} onChange={(e) => setNewAdmin({ ...newAdmin, name: e.target.value })} placeholder="e.g. Nimal" /></div>
-            <div><label className="label">PIN (4–8 digits, must be unique)</label><input className="input tracking-[0.5em]" inputMode="numeric" maxLength={8} value={newAdmin.pin} onChange={(e) => setNewAdmin({ ...newAdmin, pin: e.target.value.replace(/\D/g, "") })} /></div>
+            <div>
+              <label className="label">PIN for the new admin (4–8 digits, must be unique)</label>
+              <div className="flex gap-2">
+                <input className="input font-display text-2xl tracking-[0.5em]" inputMode="numeric" maxLength={8} value={newAdmin.pin} onChange={(e) => setNewAdmin({ ...newAdmin, pin: e.target.value.replace(/\D/g, "") })} placeholder="0000" />
+                <button type="button" className="btn-ghost shrink-0 text-sm" onClick={() => {
+                  const r = new Uint32Array(1);
+                  crypto.getRandomValues(r);
+                  setNewAdmin({ ...newAdmin, pin: String(1000 + (r[0] % 9000)) });
+                }}>🎲 Generate</button>
+              </div>
+              <p className="mt-1 text-xs text-muted">The PIN is shown so you can give it to the new admin. Use a different PIN for each admin.</p>
+            </div>
             <button className="btn-gold" disabled={!newAdmin.name.trim() || newAdmin.pin.length < 4} onClick={async () => {
               const r = await guard(api("/api/admin/admins", "POST", newAdmin));
-              if (r) { flash(true, `Admin ${newAdmin.name} added`); setNewAdmin({ name: "", pin: "" }); load(); }
+              if (r) { setCreated({ ...newAdmin }); flash(true, `Admin ${newAdmin.name} added`); setNewAdmin({ name: "", pin: "" }); load(); }
             }}>Add admin</button>
+            {created && (
+              <div className="rounded-2xl border border-emerald-400/50 bg-emerald-400/10 p-4">
+                <p className="text-sm text-emerald-200">✓ New admin created — give these login details to them:</p>
+                <p className="mt-2 text-sm">Name: <b>{created.name}</b></p>
+                <p className="text-sm">PIN: <b className="font-display text-2xl tracking-[0.3em] text-amber-200">{created.pin}</b></p>
+                <p className="mt-2 text-xs text-muted">Login page: {typeof window !== "undefined" ? `${window.location.origin}/admin` : "/admin"}. For security the PIN is stored encrypted and will not be shown again after you close this.</p>
+                <button className="mt-2 text-xs underline" onClick={() => setCreated(null)}>Close</button>
+              </div>
+            )}
           </div>
           <div className="glass overflow-x-auto p-5">
             <table className="w-full text-sm">

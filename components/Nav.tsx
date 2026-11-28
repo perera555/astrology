@@ -52,6 +52,9 @@ export default function Nav() {
         </div>
         <div className="flex items-center gap-2">
           <LangSwitch />
+          <Link href="/admin" className={`hidden rounded-full border px-3 py-1.5 text-xs sm:inline-block ${path.startsWith("/admin") ? "border-amber-300 bg-amber-300/15 text-amber-200" : "border-white/15 text-muted hover:text-ink"}`}>
+            🔐 Admin
+          </Link>
           <button className="rounded-lg p-2 text-2xl text-amber-200 2xl:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
             {open ? "✕" : "☰"}
           </button>
@@ -64,6 +67,7 @@ export default function Nav() {
               {l.icon} {t(l.key)}
             </Link>
           ))}
+          <Link href="/admin" className="block rounded-lg px-3 py-3 text-ink hover:bg-white/5">🔐 Admin</Link>
         </div>
       )}
     </nav>
