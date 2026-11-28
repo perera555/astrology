@@ -7,11 +7,14 @@ import { LANGS, useLang, type DictKey } from "@/lib/i18n";
 const LINKS: { href: string; key: DictKey; icon: string }[] = [
   { href: "/horoscope", key: "nav.horoscope", icon: "🪐" },
   { href: "/nadi", key: "nav.nadi", icon: "📜" },
+  { href: "/future", key: "nav.future", icon: "❓" },
   { href: "/palm", key: "nav.palm", icon: "✋" },
+  { href: "/face", key: "nav.face", icon: "🧘" },
   { href: "/tarot", key: "nav.tarot", icon: "🃏" },
   { href: "/western", key: "nav.western", icon: "🏛" },
   { href: "/eastern", key: "nav.eastern", icon: "🐉" },
   { href: "/pakistan", key: "nav.pakistan", icon: "☪️" },
+  { href: "/mayan", key: "nav.mayan", icon: "🗿" },
   { href: "/updates", key: "nav.updates", icon: "📣" },
 ];
 
@@ -40,7 +43,7 @@ export default function Nav() {
           <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-amber-200 to-amber-600 text-lg text-[#1b1236] shadow-lg shadow-amber-500/30">✶</span>
           <span className="font-display text-xl gold-text">Jyotisha</span>
         </Link>
-        <div className="hidden items-center gap-0.5 xl:flex">
+        <div className="hidden items-center gap-0.5 2xl:flex">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className={`rounded-full px-3 py-2 text-sm transition ${path.startsWith(l.href) ? "bg-amber-300/15 text-amber-200" : "text-muted hover:bg-white/5 hover:text-ink"}`}>
               {t(l.key)}
@@ -49,13 +52,13 @@ export default function Nav() {
         </div>
         <div className="flex items-center gap-2">
           <LangSwitch />
-          <button className="rounded-lg p-2 text-2xl text-amber-200 xl:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
+          <button className="rounded-lg p-2 text-2xl text-amber-200 2xl:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
             {open ? "✕" : "☰"}
           </button>
         </div>
       </div>
       {open && (
-        <div className="border-t border-white/5 px-4 pb-4 xl:hidden">
+        <div className="border-t border-white/5 px-4 pb-4 2xl:hidden">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="block rounded-lg px-3 py-3 text-ink hover:bg-white/5">
               {l.icon} {t(l.key)}

@@ -245,6 +245,32 @@ export function computeChart(input: BirthInput): Chart {
   };
 }
 
+/**
+ * Build a chart from positions read off an existing (uploaded) horoscope.
+ * Planets keep the computed degree when the sign matches; otherwise they are placed mid-sign.
+ */
+export function chartFromPositions(base: Chart, lagnaSign: number | null, signs: Partial<Record<PlanetId, number>>): Chart & { approximate: boolean } {
+  const L = lagnaSign ?? base.lagna.sign;
+  const lagnaLon = lagnaSign !== null && lagnaSign !== base.lagna.sign ? L * 30 + 15 : base.lagna.longitude;
+  let approximate = lagnaSign !== null && lagnaSign !== base.lagna.sign;
+  const planets = {} as Record<PlanetId, PlanetPosition>;
+  for (const id of PLANET_IDS) {
+    const p = base.planets[id];
+    const want = signs[id];
+    const lon = want !== undefined && want !== p.sign ? want * 30 + 15 : p.longitude;
+    if (lon !== p.longitude) approximate = true;
+    const sign = Math.floor(lon / 30);
+    planets[id] = { ...p, longitude: lon, sign, degInSign: lon % 30, nakshatra: nakshatraOf(lon), pada: padaOf(lon), navamsaSign: navamsaOf(lon), dignity: dignityOf(id, sign), house: ((sign - L + 12) % 12) + 1 };
+  }
+  return {
+    ...base,
+    lagna: { longitude: lagnaLon, sign: L, degInSign: lagnaLon % 30, nakshatra: nakshatraOf(lagnaLon), pada: padaOf(lagnaLon), navamsaSign: navamsaOf(lagnaLon) },
+    planets,
+    dashas: approximate ? buildDashas(planets.Moon.longitude, base.utc) : base.dashas,
+    approximate,
+  };
+}
+
 /** Current transit (gochara) positions. */
 export function currentTransits(now = new Date()) {
   const out = {} as Record<PlanetId, { longitude: number; sign: number }>;

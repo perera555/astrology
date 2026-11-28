@@ -23,6 +23,22 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
     ],
   },
   {
+    href: "/future", icon: "❓", key: "nav.future", color: "from-fuchsia-400/30 to-violet-800/10",
+    text: [
+      "No horoscope or birth time? Prashna answers your question from the moment you ask, and numerology gives a 10-year forecast from your date of birth.",
+      "හඳහනක් හෝ උපන් වේලාවක් නැද්ද? ප්‍රශ්න ශාස්ත්‍රය ඔබ අසන මොහොත අනුව පිළිතුරු දෙයි; සංඛ්‍යා ශාස්ත්‍රය වසර 10ක අනාවැකි දෙයි.",
+      "ஜாதகம் அல்லது பிறந்த நேரம் இல்லையா? பிரசன்னம் நீங்கள் கேட்கும் நேரத்திலிருந்து பதில் தரும்; எண் கணிதம் 10 ஆண்டு பலன் தரும்.",
+    ],
+  },
+  {
+    href: "/face", icon: "🧘", key: "nav.face", color: "from-orange-400/30 to-rose-800/10",
+    text: [
+      "Samudrika Lakshana Shastra — upload a face (and body) photo to read your character and future from your features.",
+      "සාමුද්‍රිකා ලක්ෂණ ශාස්ත්‍රය — මුහුණේ (සහ සිරුරේ) ඡායාරූපයක් යවා ඔබේ ගතිගුණ සහ අනාගතය දැනගන්න.",
+      "சாமுத்திரிகா லட்சண சாஸ்திரம் — முகம் (மற்றும் உடல்) புகைப்படத்தைப் பதிவேற்றி உங்கள் குணமும் எதிர்காலமும் அறியுங்கள்.",
+    ],
+  },
+  {
     href: "/palm", icon: "✋", key: "nav.palm", color: "from-emerald-400/30 to-teal-700/10",
     text: [
       "Complete Samudrika palm reading — heart, head, life, fate and sun lines, mounts, marriage lines, thumb and hand shape.",
@@ -60,6 +76,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "Ilm-e-Nujoom — Burj with Urdu names, ruling planet, lucky stone, day and number, Manzil al-Qamar and Abjad numerology.",
       "ඉල්ම්-එ-නුජූම් — උර්දු නම් සහිත බුර්ජ්, අධිපති ග්‍රහයා, වාසනාවන්ත මැණික, දිනය සහ අංකය.",
       "இல்ம்-எ-நுஜூம் — உருது பெயர்களுடன் புர்ஜ், அதிபதி கிரகம், அதிர்ஷ்டக் கல், நாள் மற்றும் எண்.",
+    ],
+  },
+  {
+    href: "/mayan", icon: "🗿", key: "nav.mayan", color: "from-teal-400/30 to-amber-800/10",
+    text: [
+      "Mayan Tzolk'in of the Americas — your day sign (nawal), galactic tone, Haab' date, Long Count and yearly themes.",
+      "ඇමරිකාවේ මායා ට්සොල්කින් — ඔබේ දින ලකුණ, ස්වරය, හාබ් දිනය සහ වාර්ෂික තේමා.",
+      "அமெரிக்காவின் மாயன் சோல்கின் — உங்கள் நாள் சின்னம், தொனி, ஹாப் தேதி மற்றும் ஆண்டு பலன்கள்.",
     ],
   },
 ];

@@ -5,7 +5,9 @@ import BirthForm, { loadSavedBirth } from "@/components/BirthForm";
 import { SriLankanChart, SouthIndianChart, type ChartItem } from "@/components/Charts";
 import { DASHA_TEXT, PLANET_IN_HOUSE, currentDasha, detectYogas, ord, personalitySummary, transitReport } from "@/lib/astro/readings";
 import { HOUSES, NAKSHATRAS, PLANETS, PLANET_IDS, SIGNS, WEEKDAYS } from "@/lib/astro/constants";
-import { computeChart, formatDeg, lordOfHouse, type BirthInput, type Chart } from "@/lib/astro/engine";
+import { chartFromPositions, computeChart, formatDeg, lordOfHouse, type BirthInput, type Chart } from "@/lib/astro/engine";
+import type { PlanetId } from "@/lib/astro/constants";
+import { searchSL } from "@/lib/places/srilanka";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
 import Tx from "@/components/Tx";
@@ -310,11 +312,79 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
   );
 }
 
+type UploadResult = {
+  lagnaSign: number | null;
+  planets: Partial<Record<PlanetId, number>>;
+  birth: { name: string | null; date: string | null; time: string | null; place: string | null };
+  nakshatra: string | null;
+  confidence: string;
+  note: string;
+};
+
+async function resolvePlace(name: string | null) {
+  const fallback = { place: "Colombo, Sri Lanka", lat: 6.9271, lon: 79.8612, timezone: "Asia/Colombo" };
+  if (!name) return fallback;
+  const sl = searchSL(name, 1)[0];
+  if (sl) return { place: `${sl.name}, Sri Lanka`, lat: sl.lat, lon: sl.lon, timezone: "Asia/Colombo" };
+  try {
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&format=json`);
+    const g = (await r.json()).results?.[0];
+    if (g) return { place: [g.name, g.country].filter(Boolean).join(", "), lat: g.latitude, lon: g.longitude, timezone: g.timezone };
+  } catch {}
+  return fallback;
+}
+
+function UploadHoroscope({ onChart }: { onChart: (c: Chart & { approximate: boolean }, info: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function onFile(file: File) {
+    setBusy(true);
+    setErr("");
+    try {
+      const bmp = await createImageBitmap(file);
+      const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * s);
+      c.height = Math.round(bmp.height * s);
+      c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+      const res = await fetch("/api/horoscope-read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image: c.toDataURL("image/jpeg", 0.9) }) });
+      const d = (await res.json()) as UploadResult & { error?: string };
+      if (!res.ok) throw new Error(d.error);
+      const loc = await resolvePlace(d.birth.place);
+      const input: BirthInput = { name: d.birth.name || "Uploaded horoscope", gender: "male", date: d.birth.date ?? "2000-01-01", time: d.birth.time ?? "12:00", ...loc };
+      const chart = chartFromPositions(computeChart(input), d.lagnaSign, d.planets);
+      const full = Boolean(d.birth.date && d.birth.time);
+      if (!full) chart.approximate = true;
+      onChart(chart, `Read from your uploaded horoscope (confidence: ${d.confidence}). ${d.note} ${full ? "" : "Birth date/time were not readable, so dasha dates and the 10-year forecast are approximate."}`);
+      trackEvent("horoscope");
+    } catch (e) {
+      setErr((e as Error).message || "Could not read the horoscope.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="glass mt-6 flex flex-col items-center gap-3 p-6 text-center md:flex-row md:text-left">
+      <span className="text-4xl">📤</span>
+      <div className="flex-1">
+        <p className="font-display text-lg text-amber-100">Already have a horoscope? Upload it</p>
+        <p className="text-sm text-muted">Take a clear photo of your handwritten or printed kendaraya (Sinhala, Tamil or English). We read the Lagna, the planets and any birth details written on it, then give the full reading.</p>
+        {err && <p className="mt-2 text-sm text-rose-300">{err}</p>}
+      </div>
+      <label className={`btn-gold cursor-pointer ${busy ? "opacity-60" : ""}`}>
+        {busy ? "🔍 Reading horoscope…" : "📷 Upload horoscope photo"}
+        <input type="file" accept="image/*" className="hidden" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); }} />
+      </label>
+    </div>
+  );
+}
+
 export default function HoroscopeClient() {
   const { t } = useLang();
   const [input, setInput] = useState<BirthInput | null>(null);
   const [editing, setEditing] = useState(true);
   const [ready, setReady] = useState(false);
+  const [uploaded, setUploaded] = useState<{ chart: Chart & { approximate: boolean }; info: string } | null>(null);
   useEffect(() => {
     const saved = loadSavedBirth();
     if (saved) {
@@ -327,7 +397,7 @@ export default function HoroscopeClient() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
-      {(editing || !chart) && ready && (
+      {(editing || (!chart && !uploaded)) && ready && (
         <>
           <div className="mb-8 text-center">
             <h1 className="font-display text-4xl gold-text md:text-5xl">{t("h.title")}</h1>
@@ -336,14 +406,28 @@ export default function HoroscopeClient() {
           <BirthForm
             onSubmit={(b) => {
               setInput(b);
+              setUploaded(null);
               setEditing(false);
               trackEvent("horoscope");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           />
+          <UploadHoroscope
+            onChart={(c, info) => {
+              setUploaded({ chart: c, info });
+              setEditing(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
         </>
       )}
-      {chart && !editing && <HoroscopeReport chart={chart} onEdit={() => setEditing(true)} />}
+      {uploaded && !editing && (
+        <>
+          <p className="mb-6 rounded-xl border border-amber-300/40 bg-amber-300/10 p-4 text-sm">📤 <Tx>{uploaded.info}</Tx></p>
+          <HoroscopeReport chart={uploaded.chart} onEdit={() => setEditing(true)} />
+        </>
+      )}
+      {!uploaded && chart && !editing && <HoroscopeReport chart={chart} onEdit={() => setEditing(true)} />}
     </div>
   );
 }
