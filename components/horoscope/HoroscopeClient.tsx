@@ -14,6 +14,7 @@ import { DIG_SI, HOUSES_SI } from "@/lib/si/base";
 import { dashaExtraSi, houseLineSi, karmaReasonsSi, personalitySi, transitSi, yogaSi } from "@/lib/si/templates";
 import { DASHA_SI } from "@/lib/si/readings";
 import { SADE_SATI_STEPS, doshaSteps } from "@/lib/si/nadi";
+import { yogaActivation } from "@/lib/astro/yogaTiming";
 import { siLookup } from "@/lib/si/map";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
@@ -292,6 +293,18 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
             <div key={y.name} className={`glass border-l-4 p-5 ${y.type === "good" ? "border-l-emerald-400" : "border-l-rose-400"}`}>
               <p className="font-semibold text-amber-100">{y.type === "good" ? "✅" : "⚠️"} {y.name}</p>
               <p className="mt-2 text-sm leading-relaxed text-ink/90"><Tx>{y.description}</Tx></p>
+              {yogaActivation(y.key, chart).length > 0 && (
+                <div className="mt-3 rounded-xl border border-white/10 p-3">
+                  <p className="text-xs font-semibold text-amber-200">⏳ {si ? (y.type === "good" ? "යෝගය ප්‍රතිඵල දෙන කාලය" : "දෝෂය ක්‍රියාත්මක වන කාලය — පිළියම් වඩාත් වැදගත් කාලය") : (y.type === "good" ? "When this yoga gives results" : "When this dosha is active — the most important time for remedies")}</p>
+                  <ul className="mt-1.5 space-y-1 text-xs">
+                    {yogaActivation(y.key, chart).map((x) => (
+                      <li key={x.start.toISOString()}>
+                        <b className="font-display text-base text-amber-100">{x.start.getFullYear()}</b> · {fmtDate(x.start)} → {fmtDate(x.end)} · {planet(x.md)}–{planet(x.ad)} {si ? "කාලය" : "period"} · {si ? "වයස" : "age"} {Math.floor(x.age)}{x.strong ? " ★" : ""}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {y.type === "challenging" && doshaSteps(y.key, chart, si).length > 0 && (
                 <div className="mt-3 rounded-xl bg-amber-300/10 p-3">
                   <p className="text-xs font-semibold text-amber-200">🪔 {si ? "පිළියම් — පියවරෙන් පියවර" : "Remedies — step by step"}</p>
