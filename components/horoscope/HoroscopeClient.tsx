@@ -24,6 +24,7 @@ import PdfButton from "@/components/PdfButton";
 import TenYearForecast from "@/components/TenYearForecast";
 import ForeignSettlement from "@/components/ForeignSettlement";
 import NakshatraPanel from "@/components/NakshatraPanel";
+import MonthlyCards from "@/components/MonthlyCards";
 import LifeEvents from "@/components/LifeEvents";
 import PlanetStrength from "@/components/PlanetStrength";
 import { chartKarmaPlanets, saturnTransitNote } from "@/lib/astro/remedies";
@@ -133,7 +134,7 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
 
   const nav = [
     ["chart", t("chart.rasi")], ["facts", t("tab.overview")], ["planets", t("tab.planets")], ["reading", t("tab.reading")],
-    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["nakshatra", "⭐ නැකත"], ["events", "🎯 කවදාද"], ["foreign", "✈️ PR / Abroad"], ["forecast", "🔭 10 Years"], ["remedies", "🪔 Remedies"],
+    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["monthly", "📅 මාසික"], ["nakshatra", "⭐ නැකත"], ["events", "🎯 කවදාද"], ["foreign", "✈️ PR / Abroad"], ["forecast", "🔭 10 Years"], ["remedies", "🪔 Remedies"],
   ];
 
   return (
@@ -389,6 +390,8 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
         </div>
       </Section>
 
+      <MonthlyCards chart={chart} />
+
       <NakshatraPanel chart={chart} />
 
       <LifeEvents chart={chart} />
@@ -398,6 +401,7 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
       <TenYearForecast chart={chart} />
 
       <Remedies
+        chart={chart}
         planets={chartKarmaPlanets(chart).map((k) => (si ? { id: k.id, reasons: karmaReasonsSi(chart, k.id) } : k))}
         note={si ? (trSi.running ? "සාඩේ සති ක්‍රියාත්මකයි — සෙනසුරු පිළියම් දැන් විශේෂයෙන් වැදගත්." : null) : saturnTransitNote(chart, tr.transits.Saturn.sign)}
       />

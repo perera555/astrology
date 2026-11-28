@@ -1,5 +1,5 @@
 // Jyotisha service worker v2 — installable app that works fully offline after the first visit.
-const CACHE = "jyotisha-v2";
+const CACHE = "jyotisha-v3";
 const PAGES = [
   "/", "/horoscope", "/nadi", "/future", "/yogi", "/palm", "/face", "/tarot", "/western", "/american",
   "/eastern", "/pakistan", "/mayan", "/combined", "/updates", "/manifest.webmanifest", "/pwa-icon/192", "/pwa-icon/512",
@@ -68,7 +68,7 @@ self.addEventListener("fetch", (e) => {
   }
 
   // Build assets & icons: cache first (they never change for a given URL)
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/pwa-icon/") || url.pathname === "/apple-icon") {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/pwa-icon/") || url.pathname.startsWith("/tarot/") || url.pathname === "/apple-icon") {
     e.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }

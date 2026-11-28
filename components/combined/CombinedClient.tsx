@@ -162,7 +162,7 @@ export default function CombinedClient() {
             })()}
           </section>
 
-          <Remedies planets={[{ id: r.weakest, reasons: [si ? "සියලු ක්‍රම අනුව ඔබේ දුර්වලම ග්‍රහයා" : "your weakest planet across the analysis"] }]} />
+          <Remedies chart={r.chart} planets={[{ id: r.weakest, reasons: [si ? "සියලු ක්‍රම අනුව ඔබේ දුර්වලම ග්‍රහයා" : "your weakest planet across the analysis"] }]} />
         </div>
       )}
     </div>

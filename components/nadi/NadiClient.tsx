@@ -165,7 +165,7 @@ export default function NadiClient() {
               </article>
             ))}
           </div>
-          <Remedies planets={chartKarmaPlanets(chart).map((k) => (si ? { id: k.id, reasons: karmaReasonsSi(chart, k.id) } : k))} intro="Nadi texts say the Shanti Kandam reveals past-life karma and its remedies. These are the planets carrying karma in your leaf, with the traditional pariharam and the life changes that ease them." />
+          <Remedies chart={chart} planets={chartKarmaPlanets(chart).map((k) => (si ? { id: k.id, reasons: karmaReasonsSi(chart, k.id) } : k))} intro="Nadi texts say the Shanti Kandam reveals past-life karma and its remedies. These are the planets carrying karma in your leaf, with the traditional pariharam and the life changes that ease them." />
           <p className="text-center text-xs text-muted">
             {T("This Nadi-method reading applies Bhrigu Nandi Nadi rules and the traditional Kandam structure to your birth chart. Original Nadi leaf readings are performed by Nadi readers from palm-leaf manuscripts.", "මෙම නාඩි ක්‍රම කියවීම භෘගු නන්දි නාඩි නීති සහ සාම්ප්‍රදායික කාණ්ඩ ව්‍යුහය ඔබේ කේන්දරයට යොදයි. මුල් නාඩි කොළ කියවීම් නාඩි කියන්නන් විසින් තල් කොළ පොත්වලින් සිදු කරනු ලැබේ.")}
           </p>

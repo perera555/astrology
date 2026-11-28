@@ -24,17 +24,20 @@ const SUIT_STYLE: Record<Suit, { from: string; to: string; ink: string }> = {
 };
 
 export function CardFace({ card, reversed, si = false }: Drawn & { si?: boolean }) {
-  const s = SUIT_STYLE[card.suit];
-  const name = si ? cardSi(card).name : card.name;
-  const top = card.suit === "Major" ? ROMAN[card.number] : si ? name.split(" ").slice(-1)[0] : card.name.split(" ")[0];
+  // Real Rider–Waite–Smith (1909, public domain) card art
   return (
-    <div className="flex h-full w-full flex-col items-center justify-between border-2 p-2 text-center" style={{ background: `radial-gradient(circle at 50% 35%, ${s.from}, ${s.to})`, borderColor: s.ink + "99", color: s.ink, borderRadius: "0.9rem", transform: reversed ? "rotate(180deg)" : undefined }}>
-      <span className="font-display text-[0.7rem] tracking-widest">{top}</span>
-      <div className="relative grid flex-1 place-items-center">
-        <div className="absolute inset-2 rounded-full opacity-30" style={{ background: `conic-gradient(from 0deg, transparent, ${s.ink}, transparent 30%)` }} />
-        <span className="relative text-4xl drop-shadow-[0_0_12px_currentColor] md:text-5xl">{card.symbol}</span>
-      </div>
-      <span className="text-[0.62rem] font-semibold leading-tight md:text-[0.7rem]">{name}</span>
+    <div className="relative h-full w-full overflow-hidden rounded-[0.6rem] bg-[#f4ecd8] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)] ring-1 ring-amber-200/40">
+      <img
+        src={`/tarot/${card.id}.jpg`}
+        alt={card.name}
+        loading="lazy"
+        draggable={false}
+        className="h-full w-full object-cover"
+        style={{ transform: reversed ? "rotate(180deg)" : undefined }}
+      />
+      {si && (
+        <span className="absolute inset-x-0 bottom-0 bg-black/70 px-1 py-0.5 text-center text-[0.6rem] font-semibold leading-tight text-amber-100">{cardSi(card).name}</span>
+      )}
     </div>
   );
 }
