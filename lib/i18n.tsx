@@ -26,6 +26,7 @@ const D = {
   "nav.yogi": ["Yogi Reading", "යෝගී අනාවැකි", "யோகி பலன்"],
   "nav.combined": ["All Together", "සියල්ල එක්ව", "அனைத்தும் ஒன்றாக"],
   "nav.american": ["American", "ඇමරිකානු", "அமெரிக்க"],
+  "nav.nimitta": ["Nimitta", "නිමිති", "நிமித்தம்"],
   "hero.tag": ["Sri Lankan · Vedic · Nadi · Tarot", "ශ්‍රී ලාංකේය · වෛදික · නාඩි · ටැරෝ", "இலங்கை · வேத · நாடி · டாரட்"],
   "hero.title1": ["Your Destiny,", "ඔබේ ඉරණම,", "உங்கள் விதி,"],
   "hero.title2": ["Written in the Stars", "තරු අතර ලියැවී ඇත", "நட்சத்திரங்களில் எழுதப்பட்டது"],

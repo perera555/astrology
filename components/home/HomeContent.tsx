@@ -32,6 +32,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
     ],
   },
   {
+    href: "/nimiththa", icon: "🔮", key: "nav.nimitta", color: "from-purple-400/30 to-indigo-800/10",
+    text: [
+      "Nimitta — the Sri Lankan way of reading a question from the omen of the moment: Prashna lagna, star, tithi, weekday and your chosen number.",
+      "නිමිති බැලීම — ප්‍රශ්නය අසන මොහොතේ නිමිත්ත අනුව පිළිතුරු දෙන ශ්‍රී ලාංකේය ක්‍රමය: ප්‍රශ්න ලග්නය, නැකත, තිථිය, වාරය සහ ඔබ තෝරන අංකය.",
+      "நிமித்தம் — கேள்வி கேட்கும் தருணத்தின் சகுனத்திலிருந்து பதில் காணும் இலங்கை முறை.",
+    ],
+  },
+  {
     href: "/yogi", icon: "🧘", key: "nav.yogi", color: "from-amber-300/30 to-violet-800/10",
     text: [
       "How meditating yogis see the future — meditate for one minute and the yogi reads your moment: the answer, when, and what to do.",

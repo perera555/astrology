@@ -1,0 +1,133 @@
+"use client";
+import { useState } from "react";
+import { SriLankanChart } from "@/components/Charts";
+import PdfButton from "@/components/PdfButton";
+import Remedies from "@/components/Remedies";
+import { YogiLoading } from "@/components/Yogi";
+import { PLANET_IDS } from "@/lib/astro/constants";
+import { PRASHNA_TOPICS } from "@/lib/astro/prashna";
+import { readNimitta } from "@/lib/astro/nimitta";
+import { useLang } from "@/lib/i18n";
+import { SL_DISTRICTS, SL_TOWNS } from "@/lib/places/srilanka";
+import { UI_SI_MAP } from "@/lib/si/misc";
+import { trackEvent } from "@/lib/track";
+
+type Place = { place: string; lat: number; lon: number; timezone: string };
+
+export default function NimittaClient() {
+  const { lang, sign } = useLang();
+  const si = lang === "si";
+  const T = (en: string, s: string) => (si ? s : en);
+  const L = (p: [string, string]) => p[si ? 1 : 0];
+  const [topic, setTopic] = useState("job");
+  const [question, setQuestion] = useState("");
+  const [num, setNum] = useState("");
+  const [district, setDistrict] = useState("Colombo");
+  const [place, setPlace] = useState<Place | null>(null);
+  const [geo, setGeo] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [r, setR] = useState<ReturnType<typeof readNimitta> | null>(null);
+
+  function myLocation() {
+    if (!navigator.geolocation) return setGeo(T("Location not available.", "ස්ථානය ලබා ගත නොහැක."));
+    setGeo(T("Finding your location…", "ඔබේ ස්ථානය සොයමින්…"));
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { setPlace({ place: T("My current location", "මගේ වර්තමාන ස්ථානය"), lat: pos.coords.latitude, lon: pos.coords.longitude, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }); setGeo("✓"); },
+      () => setGeo(T("Could not get location — choose a town.", "ස්ථානය ලබා ගත නොහැකි විය — නගරයක් තෝරන්න.")),
+    );
+  }
+
+  function read() {
+    if (!place) return;
+    setBusy(true);
+    setR(null);
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-10">
+      <div className="mb-8 text-center">
+        <p className="text-5xl float">🔮</p>
+        <h1 className="mt-3 font-display text-4xl gold-text md:text-5xl">{T("Nimitta — Omen of the Moment", "නිමිති බැලීම — නිමිති ශාස්ත්‍රය")}</h1>
+        <p className="mx-auto mt-3 max-w-3xl text-muted">{T("The way a Sri Lankan astrologer reads a question: from the exact moment it is asked — the Prashna lagna, the star and tithi of that moment, the weekday, and the number you choose (Arudha). No birth details are needed.", "ශ්‍රී ලාංකේය ජ්‍යොතිෂවේදියෙකු ප්‍රශ්නයක් කියවන ආකාරය: ප්‍රශ්නය අසන නිශ්චිත මොහොත අනුව — ප්‍රශ්න ලග්නය, එම මොහොතේ නැකත සහ තිථිය, වාරය සහ ඔබ තෝරන අංකය (ආරූඪය). උපන් විස්තර අවශ්‍ය නැත.")}</p>
+      </div>
+
+      <div className="glass space-y-5 p-6">
+        <div>
+          <p className="label">① {T("What is your question about?", "ඔබේ ප්‍රශ්නය කුමක් ගැනද?")}</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            {PRASHNA_TOPICS.map((x) => (
+              <button key={x.id} onClick={() => setTopic(x.id)} className={`rounded-xl border px-3 py-3 text-sm ${topic === x.id ? "border-amber-300 bg-amber-300/15" : "border-white/10 hover:border-white/30"}`}>
+                <span className="text-xl">{x.icon}</span><br />{si ? UI_SI_MAP[x.name] ?? x.name : x.name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <label className="label">② {T("Say your question in your mind (or write it)", "ඔබේ ප්‍රශ්නය සිතින් කියන්න (හෝ ලියන්න)")}</label>
+          <input className="input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={T("e.g. Will I get the job?", "උදා: මට රැකියාව ලැබේද?")} />
+        </div>
+        <div>
+          <label className="label">③ {T("Think of your question and say a number from 1 to 108 (optional)", "ප්‍රශ්නය සිතා 1 සිට 108 දක්වා අංකයක් කියන්න (අත්‍යවශ්‍ය නැත)")}</label>
+          <input className="input max-w-40" inputMode="numeric" value={num} onChange={(e) => setNum(e.target.value.replace(/\D/g, "").slice(0, 3))} placeholder="1–108" />
+        </div>
+        <div>
+          <p className="label">④ {T("Where are you right now?", "ඔබ දැන් සිටින්නේ කොහේද?")}</p>
+          <div className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+            <select className="input" value={district} onChange={(e) => setDistrict(e.target.value)}>
+              {SL_DISTRICTS.map((d) => <option key={d.name} value={d.name}>{d.name} · {d.si}</option>)}
+            </select>
+            <select className="input" value="" onChange={(e) => { const x = SL_TOWNS.find((t) => t.district === district && t.name === e.target.value); if (x) setPlace({ place: `${x.name}, Sri Lanka`, lat: x.lat, lon: x.lon, timezone: "Asia/Colombo" }); }}>
+              <option value="">{T("Choose town…", "නගරය තෝරන්න…")}</option>
+              {SL_TOWNS.filter((x) => x.district === district).sort((a, b) => a.name.localeCompare(b.name)).map((x) => <option key={x.name}>{x.name}</option>)}
+            </select>
+            <button className="btn-ghost text-sm" onClick={myLocation}>📍 {T("My location (any country)", "මගේ ස්ථානය (ඕනෑම රටක)")}</button>
+          </div>
+          <p className="mt-1 text-xs text-muted">{place ? `✓ ${place.place}` : T("Not chosen yet", "තවම තෝරා නැත")} {geo && `· ${geo}`}</p>
+        </div>
+        <button className="btn-gold" disabled={!place || busy} onClick={read}>🔮 {T("Read the omen of this moment", "මෙම මොහොතේ නිමිත්ත බලන්න")}</button>
+      </div>
+
+      {busy && place && (
+        <YogiLoading si={si} ms={2500} onDone={() => {
+          const n = Number(num);
+          setR(readNimitta(topic, place, n >= 1 && n <= 108 ? n : null));
+          setBusy(false);
+          trackEvent("horoscope");
+          setTimeout(() => document.getElementById("nimitta-report")?.scrollIntoView({ behavior: "smooth" }), 100);
+        }} />
+      )}
+
+      {r && (
+        <div id="nimitta-report" className="mt-10 space-y-6">
+          <div className="glass flex flex-wrap items-center justify-between gap-4 p-6">
+            <div>
+              <p className="text-sm text-muted">{r.topic.icon} {si ? UI_SI_MAP[r.topic.name] ?? r.topic.name : r.topic.name}{question && ` — “${question}”`}</p>
+              <p className={`font-display text-6xl ${r.verdict === "YES" ? "text-emerald-300" : r.verdict === "NO" ? "text-rose-300" : "text-amber-300"}`}>
+                {si ? { YES: "ඔව්", NO: "නැත", DELAYED: "ප්‍රමාද වී" }[r.verdict] : r.verdict}
+              </p>
+              <p className="mt-1 text-sm">{T("When", "කවදාද")}: {si ? ({ "soon — within weeks": "ඉක්මනින් — සති කිහිපයක් ඇතුළත", "slowly — after some months": "සෙමින් — මාස කිහිපයකට පසු", "in stages — within a few months": "අදියර වශයෙන් — මාස කිහිපයක් ඇතුළත" } as Record<string, string>)[r.timing] ?? r.timing : r.timing}</p>
+            </div>
+            <PdfButton targetId="nimitta-report" filename={si ? "නිමිති බැලීම" : "nimitta reading"} />
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-[1fr_260px]">
+            <ol className="space-y-3">
+              {r.steps.map((s, i) => (
+                <li key={i} className={`glass p-4 ${s.good > 0 ? "border-emerald-400/40" : s.good < 0 ? "border-rose-400/40" : ""}`}>
+                  <p className="font-semibold">{s.good > 0 ? "✅" : s.good < 0 ? "⚠️" : "➖"} {i + 1}. {L(s.title)}</p>
+                  <p className="mt-1 text-sm text-muted">{L(s.detail)}</p>
+                </li>
+              ))}
+            </ol>
+            <div>
+              <SriLankanChart lagnaSign={r.chart.lagna.sign} items={PLANET_IDS.map((id) => ({ id, sign: r.chart.planets[id].sign, retro: r.chart.planets[id].retrograde }))} />
+              <p className="mt-1 text-center text-xs text-muted">{T("Prashna lagna", "ප්‍රශ්න ලග්නය")}: {sign(r.chart.lagna.sign)} · {r.chart.utc.toLocaleString(si ? "si-LK" : "en-GB", { timeZone: r.chart.input.timezone })}</p>
+            </div>
+          </div>
+
+          <Remedies chart={r.chart} planets={[{ id: r.houseLord, reasons: [si ? "ඔබ ඇසූ කාරණයේ අධිපති" : "lord of the matter you asked about"] }, ...(r.lagnaLord !== r.houseLord ? [{ id: r.lagnaLord, reasons: [si ? "ප්‍රශ්න ලග්නාධිපති (ප්‍රශ්නය අසන ඔබ)" : "lord of the Prashna lagna (you, the asker)"] }] : [])]} />
+        </div>
+      )}
+    </div>
+  );
+}
