@@ -7,7 +7,7 @@ import Tilt from "@/components/Tilt";
 import Tx from "@/components/Tx";
 import { computeChart, type BirthInput } from "@/lib/astro/engine";
 import ForeignSettlement from "@/components/ForeignSettlement";
-import TenYearForecast from "@/components/TenYearForecast";
+import PakistanYears from "./PakistanYears";
 import { BURJ, MANAZIL, NUMBER_INFO, computePakistani, nameNumber } from "@/lib/pakistan/data";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
@@ -18,6 +18,7 @@ export default function PakistanClient() {
   const [editing, setEditing] = useState(true);
   const [ready, setReady] = useState(false);
   const [urduName, setUrduName] = useState("");
+  const { lang: pkLang } = useLang();
   useEffect(() => {
     const s = loadSavedBirth();
     if (s) { setInput(s); setEditing(false); }
@@ -98,6 +99,8 @@ export default function PakistanClient() {
               </div>
             </section>
 
+
+            {input && <PakistanYears input={input} si={pkLang === "si"} />}
 
             <Remedies
               planets={[

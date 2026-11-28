@@ -9,10 +9,11 @@ import { computeChart, type BirthInput } from "@/lib/astro/engine";
 import ForeignSettlement from "@/components/ForeignSettlement";
 import { DAY_SIGNS, TONES, mayanBirth } from "@/lib/mayan/data";
 import { useLang } from "@/lib/i18n";
+import MayanYears from "./MayanYears";
 import { trackEvent } from "@/lib/track";
 
 export default function MayanClient() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [input, setInput] = useState<BirthInput | null>(null);
   const [editing, setEditing] = useState(true);
   const [ready, setReady] = useState(false);
@@ -61,23 +62,7 @@ export default function MayanClient() {
                 <div key={k} className="glass p-4"><p className="text-xs text-muted">{k}</p><p className="mt-1 font-semibold text-amber-100">{v}</p></div>
               ))}
             </div>
-            <section>
-              <h2 className="mb-4 font-display text-2xl text-amber-100">🔭 Next 10 years — your Tzolk'in birthday tone</h2>
-              <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-5">
-                {Array.from({ length: 10 }, (_, i) => {
-                  const y = new Date().getFullYear() + i;
-                  const b = mayanBirth(`${y}-${input.date.slice(5)}`);
-                  return (
-                    <div key={y} className="glass p-4">
-                      <p className="font-display text-lg text-amber-100">{y}</p>
-                      <p className="text-sm">{DAY_SIGNS[b.sign].emoji} {b.tone} {DAY_SIGNS[b.sign].name}</p>
-                      <p className="mt-1 text-xs text-muted"><Tx>{TONES[b.tone - 1]}</Tx></p>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="mt-2 text-xs text-muted"><Tx>The energy of the Tzolk'in day on your birthday each year colours the theme of that year.</Tx></p>
-            </section>
+            <MayanYears birthDate={input.date} si={lang === "si"} />
             <Remedies planets={[{ id: S.planet, reasons: [`the energy of your day sign ${S.name}`] }]} />
           </div>
         );
