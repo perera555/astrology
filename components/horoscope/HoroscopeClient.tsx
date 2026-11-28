@@ -8,6 +8,7 @@ import { HOUSES, NAKSHATRAS, PLANETS, PLANET_IDS, SIGNS, WEEKDAYS } from "@/lib/
 import { chartFromPositions, computeChart, formatDeg, lordOfHouse, type BirthInput, type Chart } from "@/lib/astro/engine";
 import type { PlanetId } from "@/lib/astro/constants";
 import { searchSL } from "@/lib/places/srilanka";
+import { sriLankanTime } from "@/lib/astro/sltime";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
 import Tx from "@/components/Tx";
@@ -52,6 +53,23 @@ export function ChartPair({ chart }: { chart: Chart }) {
         <div className="glass p-4"><C lagnaSign={chart.lagna.navamsaSign} items={nav} title={t("chart.navamsa")} /></div>
       </div>
       <p className="mt-3 text-xs text-muted">Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · ᴿ retrograde. Sri Lankan style: Lagna is the top house, houses run anti-clockwise; numbers are sign numbers (1 = Mesha).</p>
+    </div>
+  );
+}
+
+export function SLTimePanel({ chart }: { chart: Chart }) {
+  const s = useMemo(() => sriLankanTime(chart), [chart]);
+  const p = chart.panchanga;
+  return (
+    <div className="glass p-5">
+      <p className="font-display text-lg text-amber-100">☸ ඉන්දියානු / බෞද්ධ කාලය · Indian & Buddhist time</p>
+      <div className="mt-3 grid grid-cols-2 gap-3 text-sm md:grid-cols-5">
+        <div><p className="text-xs text-muted">බුද්ධ වර්ෂ (Buddha Varsha)</p><p className="text-lg font-semibold text-amber-100">{s.buddhaVarsha}</p></div>
+        <div><p className="text-xs text-muted">චන්ද්‍ර මාසය (Lunar month)</p><p className="text-lg font-semibold text-amber-100">{s.monthSi} මස</p><p className="text-xs text-muted">{s.monthEn} · {s.monthSkt}</p></div>
+        <div><p className="text-xs text-muted">පක්ෂය · තිථිය</p><p className="font-semibold text-amber-100">{p.paksha === "Shukla" ? "පුර පක්ෂය" : "අව පක්ෂය"}</p><p className="text-xs text-muted">{p.tithi}</p></div>
+        <div><p className="text-xs text-muted">හිරු උදාව (Sunrise)</p><p className="text-lg font-semibold text-amber-100">{s.sunriseLocal}</p></div>
+        <div><p className="text-xs text-muted">ඉෂ්ට කාලය — හිරු උදාවේ සිට</p><p className="text-lg font-semibold text-amber-100">පැය {s.ghati} යි විනාඩි {s.vighati}</p><p className="text-xs text-muted">{s.ghati} ghati {s.vighati} vighati (1 පැය = මිනිත්තු 24)</p></div>
+      </div>
     </div>
   );
 }
@@ -109,6 +127,8 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
           ))}
         </div>
       </div>
+
+      <SLTimePanel chart={chart} />
 
       <Section id="chart" title={`${t("chart.rasi")} & ${t("chart.navamsa")}`} icon="🪐">
         <ChartPair chart={chart} />

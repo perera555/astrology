@@ -3,12 +3,15 @@ import { useEffect, useState } from "react";
 import type { jsPDF as JsPDF } from "jspdf";
 import { waitForTranslations } from "@/components/Tx";
 
-/** Renders the element into an A4 PDF, shows a page-by-page preview, then lets the user download it. */
+/**
+ * Renders the element into an A4 PDF section by section (so very long readings never exceed the
+ * browser's canvas size limit), shows a page preview, then lets the user download it.
+ */
 export default function PdfButton({ targetId, filename, className = "btn-gold text-sm" }: { targetId: string; filename: string; className?: string }) {
   const [busy, setBusy] = useState(false);
   const [pages, setPages] = useState<string[] | null>(null);
   const [pdf, setPdf] = useState<JsPDF | null>(null);
-  const name = `${filename.replace(/[^\w\- ]+/g, "").trim() || "reading"}.pdf`;
+  const name = `${filename.replace(/[^\p{L}\p{N}\- ]+/gu, "").trim() || "reading"}.pdf`;
 
   useEffect(() => {
     if (!pages) return;
@@ -29,38 +32,75 @@ export default function PdfButton({ targetId, filename, className = "btn-gold te
       await waitForTranslations();
       const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import("html2canvas-pro"), import("jspdf")]);
       el.classList.add("pdf-mode");
-      const canvas = await html2canvas(el, {
-        scale: Math.min(2, window.devicePixelRatio || 1.5),
-        backgroundColor: "#07051a",
-        useCORS: true,
-        ignoreElements: (n) => n.classList?.contains("no-print"),
-        windowWidth: Math.max(el.scrollWidth, 1100),
-      });
-      el.classList.remove("pdf-mode");
+      await new Promise((r) => setTimeout(r, 100));
+
+      // Capture each visible top-level block separately
+      const blocks = (Array.from(el.children) as HTMLElement[]).filter((c) => !c.classList.contains("no-print") && c.offsetHeight > 0);
+      const targets = blocks.length ? blocks : [el];
+      const PAGE_W = 210, PAGE_H = 297, M = 8, GAP = 4;
+      const contentW = PAGE_W - M * 2;
+      const contentH = PAGE_H - M * 2 - 6;
+
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const pageW = doc.internal.pageSize.getWidth();
-      const pageH = doc.internal.pageSize.getHeight();
-      const margin = 8;
-      const imgW = pageW - margin * 2;
-      const pxPerMm = canvas.width / imgW;
-      const sliceH = Math.floor((pageH - margin * 2 - 6) * pxPerMm);
-      const previews: string[] = [];
-      for (let y = 0, page = 0; y < canvas.height; y += sliceH, page++) {
-        const h = Math.min(sliceH, canvas.height - y);
-        const slice = document.createElement("canvas");
-        slice.width = canvas.width;
-        slice.height = h;
-        slice.getContext("2d")!.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
-        const data = slice.toDataURL("image/jpeg", 0.9);
-        previews.push(data);
-        if (page > 0) doc.addPage();
-        doc.setFillColor(7, 5, 26);
-        doc.rect(0, 0, pageW, pageH, "F");
-        doc.addImage(data, "JPEG", margin, margin, imgW, h / pxPerMm);
-        doc.setFontSize(8);
-        doc.setTextColor(165, 159, 208);
-        doc.text(`Jyotisha · page ${page + 1}`, pageW / 2, pageH - 4, { align: "center" });
+      // Draw onto page-sized canvases so we can show previews too
+      const PX_PER_MM = 6; // ~150 dpi
+      const newPage = () => {
+        const c = document.createElement("canvas");
+        c.width = PAGE_W * PX_PER_MM;
+        c.height = PAGE_H * PX_PER_MM;
+        const ctx = c.getContext("2d")!;
+        ctx.fillStyle = "#07051a";
+        ctx.fillRect(0, 0, c.width, c.height);
+        return { c, ctx };
+      };
+      const pageCanvases: HTMLCanvasElement[] = [];
+      let page = newPage();
+      let y = M;
+
+      for (const block of targets) {
+        const scale = Math.min(2, 14000 / Math.max(1, block.offsetHeight), 4000 / Math.max(1, block.offsetWidth));
+        const canvas = await html2canvas(block, {
+          scale,
+          backgroundColor: null,
+          useCORS: true,
+          ignoreElements: (n) => n.classList?.contains("no-print"),
+        });
+        const mmPerPx = contentW / canvas.width;
+        let srcY = 0;
+        while (srcY < canvas.height) {
+          const room = M + contentH - y;
+          if (room < 15) {
+            pageCanvases.push(page.c);
+            page = newPage();
+            y = M;
+            continue;
+          }
+          const sliceH = Math.min(canvas.height - srcY, Math.floor(room / mmPerPx));
+          page.ctx.drawImage(canvas, 0, srcY, canvas.width, sliceH, M * PX_PER_MM, y * PX_PER_MM, contentW * PX_PER_MM, sliceH * mmPerPx * PX_PER_MM);
+          srcY += sliceH;
+          y += sliceH * mmPerPx + GAP;
+          if (srcY < canvas.height) {
+            pageCanvases.push(page.c);
+            page = newPage();
+            y = M;
+          }
+        }
       }
+      pageCanvases.push(page.c);
+      el.classList.remove("pdf-mode");
+
+      const previews: string[] = [];
+      pageCanvases.forEach((c, i) => {
+        const ctx = c.getContext("2d")!;
+        ctx.fillStyle = "#a59fd0";
+        ctx.font = `${3 * PX_PER_MM}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText(`Jyotisha · ${i + 1} / ${pageCanvases.length}`, c.width / 2, c.height - 2 * PX_PER_MM);
+        const data = c.toDataURL("image/jpeg", 0.88);
+        previews.push(data);
+        if (i > 0) doc.addPage();
+        doc.addImage(data, "JPEG", 0, 0, PAGE_W, PAGE_H);
+      });
       setPdf(doc);
       setPages(previews);
     } catch (e) {
@@ -89,9 +129,8 @@ export default function PdfButton({ targetId, filename, className = "btn-gold te
           <div className="flex-1 overflow-y-auto px-4 py-6">
             <div className="mx-auto flex max-w-3xl flex-col gap-6">
               {pages.map((src, i) => (
-                <div key={i} className="overflow-hidden rounded-lg bg-[#07051a] shadow-2xl ring-1 ring-white/10">
+                <div key={i} className="overflow-hidden rounded-lg shadow-2xl ring-1 ring-white/10">
                   <img src={src} alt={`Page ${i + 1}`} className="w-full" />
-                  <p className="py-1 text-center text-xs text-muted">Page {i + 1}</p>
                 </div>
               ))}
             </div>

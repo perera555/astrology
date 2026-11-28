@@ -12,6 +12,7 @@ import { trackEvent } from "@/lib/track";
 import Remedies from "@/components/Remedies";
 import PdfButton from "@/components/PdfButton";
 import TenYearForecast from "@/components/TenYearForecast";
+import { SLTimePanel } from "@/components/horoscope/HoroscopeClient";
 import ForeignSettlement from "@/components/ForeignSettlement";
 import { chartKarmaPlanets } from "@/lib/astro/remedies";
 
@@ -86,6 +87,8 @@ export default function NadiClient() {
             </div>
             <SriLankanChart lagnaSign={chart.lagna.sign} items={PLANET_IDS.map((id) => ({ id, sign: chart.planets[id].sign, retro: chart.planets[id].retrograde }))} />
           </div>
+
+          <SLTimePanel chart={chart} />
 
           {/* Thumb impression (optional) */}
           <details className="glass p-6 no-print">

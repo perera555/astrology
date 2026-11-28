@@ -152,7 +152,8 @@ body::before {
 
 /* PDF capture: render glass cards opaque (html2canvas does not support backdrop blur) */
 .pdf-mode .glass { background: #140f3a; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.pdf-mode .fade-up { animation: none; }
+.pdf-mode, .pdf-mode * { animation: none !important; transition: none !important; }
+.pdf-mode .fade-up { opacity: 1 !important; transform: none !important; }
 .pdf-mode .sticky { position: static; }
 
 @media print {
