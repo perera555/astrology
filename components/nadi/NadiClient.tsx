@@ -45,7 +45,7 @@ export default function NadiClient() {
   const chart = useMemo(() => (input ? computeChart(input) : null), [input]);
   const kandams = useMemo(() => (chart ? (si ? buildNadiReadingSi(chart) : buildNadiReading(chart)) : []), [chart, si]);
   const tp = NADI_TOPICS.find((x) => x.id === topic)!;
-  const periods = useMemo(() => (chart && tp.periodPlanets(chart).length ? favourablePeriods(chart, [...new Set(tp.periodPlanets(chart))]) : []), [chart, tp]);
+  const periods = useMemo(() => (chart && tp.periodPlanets(chart).length ? favourablePeriods(chart, [...new Set(tp.periodPlanets(chart))], 0, 110).filter((x) => x.end.getTime() > Date.now() - 2 * 365 * 86400000).slice(0, 12) : []), [chart, tp]);
   const isLady = input?.gender === "female";
   const pattern = THUMB_PATTERNS.find((p) => p.id === thumb);
 

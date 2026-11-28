@@ -56,12 +56,17 @@ export function foreignReading(chart: Chart, si = false) {
   const add = (pts: number, en: string, sin: string) => { score += pts; factors.push({ good: pts > 0, text: si ? sin : en }); };
   const P = (id: PlanetId) => (si ? PL_SI[id] : id);
 
+  if (p[l12].house === 1) add(1.5, `The 12th lord ${l12} sits in the lagna — classical sign of living in a foreign land.`, `12 වන අධිපති ${P(l12)} ලග්නයේ — විදේශ රටක ජීවත් වීමේ සම්භාව්‍ය ලකුණකි.`);
   if ([12, 9, 7, 3].includes(p[l12].house)) add(2, `The 12th lord ${l12} sits in the ${ord(p[l12].house)} house — a classic sign of living abroad.`, `12 වන අධිපති ${P(l12)} ${p[l12].house} වන භාවයේ — විදේශයක ජීවත් වීමේ සම්භාව්‍ය ලකුණකි.`);
   if ([12, 9, 7, 4].includes(p.Rahu.house)) add(2, `Rahu in the ${ord(p.Rahu.house)} house strongly connects you to foreign lands.`, `${p.Rahu.house} වන භාවයේ රාහු ඔබව විදේශ රටවලට ප්‍රබලව සම්බන්ධ කරයි.`);
   if (p.Moon.house === 12 || houseFrom(p.Moon.sign, p.Rahu.sign) === 1) add(1.5, "The Moon is linked to the 12th house or Rahu — the mind is drawn to foreign places.", "චන්ද්‍රයා 12 වන භාවයට හෝ රාහුට සම්බන්ධයි — මනස විදේශ ස්ථාන දෙසට ඇදී යයි.");
   if ([12, 6, 8].includes(p[l4].house)) add(2, `The 4th lord ${l4} (homeland) is in the ${ord(p[l4].house)} house — residence away from the birthplace (PR indication).`, `4 වන අධිපති ${P(l4)} (මව්බිම) ${p[l4].house} වන භාවයේ — උපන් බිමෙන් ඈත පදිංචිය (PR ලකුණ).`);
   const malefics4 = (["Saturn", "Rahu", "Ketu", "Mars"] as PlanetId[]).filter((id) => p[id].house === 4);
   if (malefics4.length) add(1.5, `${malefics4.join(", ")} in the 4th house loosens ties with the homeland.`, `4 වන භාවයේ ${malefics4.map(P).join(", ")} මව්බිම සමඟ බැඳීම් ලිහිල් කරයි.`);
+  if (p[l4].sign === p.Rahu.sign || p[l4].sign === p.Ketu.sign) add(1.5, `The 4th lord ${l4} is joined with ${p[l4].sign === p.Rahu.sign ? "Rahu" : "Ketu"} — the homeland ties are cut; settlement abroad.`, `4 වන අධිපති ${P(l4)} ${p[l4].sign === p.Rahu.sign ? "රාහු" : "කේතු"} සමඟ — මව්බිම සමඟ බැඳීම් බිඳී විදේශ පදිංචිය.`);
+  if (malefics4.length >= 2) add(1, "Two or more malefics in the 4th house — a strong sign of leaving the homeland.", "4 වන භාවයේ පාප ග්‍රහයින් දෙදෙනෙක් හෝ වැඩි — මව්බිම හැර යාමේ ප්‍රබල ලකුණකි.");
+  if (L % 3 === 0) add(1, "Movable (chara) lagna — a life of movement and change of residence.", "චර ලග්නය — චලනයේ සහ පදිංචිය වෙනස් වීමේ ජීවිතයක්.");
+  if (p.Moon.sign % 3 === 0) add(0.5, "Moon in a movable sign — the mind seeks new places.", "චර රාශියක සඳු — මනස නව ස්ථාන සොයයි.");
   if (p[l9].house === 12 || p[l12].house === 9) add(1.5, "An exchange between the 9th and 12th houses gives long journeys and settlement abroad.", "9 සහ 12 භාව අතර සම්බන්ධය දිගු ගමන් සහ විදේශ පදිංචිය ලබා දෙයි.");
   if (p[l7].house === 12 || p.Venus.house === 12) add(1, "The 7th lord / Venus in the 12th — the spouse or marriage may take you abroad.", "7 වන අධිපති / සිකුරු 12 වන භාවයේ — සහකරු/සහකාරිය හෝ විවාහය ඔබව විදේශගත කළ හැක.");
   const movable = Object.values(p).filter((x) => x.sign % 3 === 0).length;
@@ -70,8 +75,8 @@ export function foreignReading(chart: Chart, si = false) {
   if (score === 0) add(-1, "No strong foreign-settlement combinations — travel is more likely to be short-term.", "ප්‍රබල විදේශ පදිංචි යෝග නැත — ගමන් කෙටි කාලීන වීමට ඉඩ වැඩියි.");
 
   const verdict = si
-    ? score >= 5 ? "PR / ස්ථිර විදේශ පදිංචියට ප්‍රබල අවස්ථාවක්" : score >= 3 ? "විදේශයක වැඩ කිරීමට හෝ ජීවත් වීමට හොඳ අවස්ථාවක්" : score >= 1 ? "විදේශ ගමන් ඇති විය හැක; ස්ථිර පදිංචියට උත්සාහය අවශ්‍යයි" : "බොහෝ දුරට කෙටි ගමන්; ඔබ නිවස අසලම රැඳී සිටීමට ඉඩ වැඩියි"
-    : score >= 5 ? "Strong chance of PR / permanent settlement abroad" : score >= 3 ? "Good chance of working or living abroad" : score >= 1 ? "Foreign travel likely; permanent settlement needs effort" : "Mostly short trips; you are likely to stay close to home";
+    ? score >= 6 ? "PR / ස්ථිර විදේශ පදිංචියට ප්‍රබල අවස්ථාවක්" : score >= 3 ? "විදේශයක වැඩ කිරීමට හෝ ජීවත් වීමට හොඳ අවස්ථාවක්" : score >= 1 ? "විදේශ ගමන් ඇති විය හැක; ස්ථිර පදිංචියට උත්සාහය අවශ්‍යයි" : "බොහෝ දුරට කෙටි ගමන්; ඔබ නිවස අසලම රැඳී සිටීමට ඉඩ වැඩියි"
+    : score >= 6 ? "Strong chance of PR / permanent settlement abroad" : score >= 3 ? "Good chance of working or living abroad" : score >= 1 ? "Foreign travel likely; permanent settlement needs effort" : "Mostly short trips; you are likely to stay close to home";
 
   const dir12 = signDirection((L + 11) % 12);
   const dir9 = signDirection((L + 8) % 12);
@@ -82,7 +87,11 @@ export function foreignReading(chart: Chart, si = false) {
   if (dir9 !== dir12 && dir9 !== lordDir) countries.push(si ? `${DIR_SI[dir9]} දිශාව (9 වන භාවය, දිගු ගමන්): ${DIR_COUNTRIES_SI[dir9]}.` : `Direction ${dir9} (9th house, long journeys): ${DIRECTION_COUNTRIES[dir9]}.`);
   if (PLANET_COUNTRIES[strongest]) countries.push(si ? `ප්‍රධාන ග්‍රහයා ${PL_SI[strongest]} වන අතර එය ${PLANET_COUNTRIES_SI[strongest]} සඳහා වාසිදායකයි.` : `${strongest} is the key planet, favouring ${PLANET_COUNTRIES[strongest]}.`);
 
-  const periods = favourablePeriods(chart, [...new Set<PlanetId>(["Rahu", l12, l9, l4])], 16, 70);
+  const periods = favourablePeriods(chart, [...new Set<PlanetId>(["Rahu", "Saturn", l12, l9, l4])], 16, 95).filter((x) => x.strong || x.end > new Date());
+  const upcoming = periods.filter((x) => x.end > new Date()).slice(0, 8);
+  const pastStrong = periods.filter((x) => x.end <= new Date()).slice(-4);
+  periods.length = 0;
+  periods.push(...pastStrong, ...upcoming);
   const now = new Date();
   const next = periods.find((x) => x.end > now);
   // Rank individual countries
@@ -99,7 +108,8 @@ export function foreignReading(chart: Chart, si = false) {
   const bestReason = si
     ? `12 වන භාවයේ ${DIR_SI[dir12]} දිශාව සහ ප්‍රධාන ග්‍රහයා ${PL_SI[strongest]} යන දෙකම මෙම රටට වඩාත්ම ගැළපේ.`
     : `Both the ${dir12} direction of your 12th house and your key planet ${strongest} point most strongly to this country.`;
-  return { score, verdict, factors, countries, periods, next, direction: dir12, best: name(best), bestReason, others: ranked.slice(1, 7).map(name) };
+  const significators = [...new Set<PlanetId>(["Rahu", "Saturn", l12, l9, l4])];
+  return { significators, score, verdict, factors, countries, periods, next, direction: dir12, best: name(best), bestReason, others: ranked.slice(1, 7).map(name) };
 }
 
 const DIR_LIST: Record<Direction, string[]> = {

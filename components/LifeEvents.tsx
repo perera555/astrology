@@ -5,6 +5,8 @@ import { lordOfHouse, localToUtc, nakshatraOf, siderealLongitude, type Chart } f
 import { favourablePeriods } from "@/lib/astro/nadi";
 import { detectYogas } from "@/lib/astro/readings";
 import { useLang } from "@/lib/i18n";
+import * as Astronomy from "astronomy-engine";
+import { fineWindows } from "@/lib/astro/dashaFine";
 import { foreignReading } from "@/lib/astro/foreign";
 import { explainPeriod } from "@/lib/si/nadi";
 import { planetStrength } from "@/components/PlanetStrength";
@@ -29,10 +31,9 @@ export default function LifeEvents({ chart }: { chart: Chart }) {
       { icon: "🏠", en: "House / land", si: "නිවස / ඉඩම", planets: [H(4), "Mars"] },
       { icon: "🚗", en: "Vehicle", si: "වාහනය", planets: ["Venus", H(4)] },
       { icon: "👶", en: "Children", si: "දරුවන්", planets: ["Jupiter", H(5)] },
-      { icon: "✈️", en: "Going abroad", si: "විදේශගත වීම", planets: ["Rahu", H(12), H(9)] },
       { icon: "💰", en: "Wealth increase", si: "ධනය වැඩි වීම", planets: ["Jupiter", H(2), H(11)] },
       { icon: "🎓", en: "Education success", si: "අධ්‍යාපන සාර්ථකත්වය", planets: ["Mercury", H(4), H(5)] },
-      { icon: "🛂", en: "PR / permanent residence abroad", si: "PR / විදේශයක ස්ථිර පදිංචිය", planets: ["Rahu", H(12), H(4), "Saturn"] },
+      { icon: "✈️", en: "Work & live abroad / PR", si: "විදේශ රැකියාව / පදිංචිය (PR)", planets: ["Rahu", "Saturn", H(12), H(9), H(4)] },
       { icon: "📈", en: "Investment & business growth", si: "ආයෝජන සහ ව්‍යාපාර වර්ධනය", planets: ["Jupiter", "Mercury", H(2), H(11), H(5)] },
       { icon: "🎰", en: "Lottery / sudden luck", si: "ලොතරැයි / හදිසි වාසනාව", planets: ["Rahu", H(5), H(8), H(11)] },
     ];
@@ -42,7 +43,8 @@ export default function LifeEvents({ chart }: { chart: Chart }) {
       const periods = favourablePeriods(chart, ps, 0, 100).filter((x) => x.end > now);
       const strong = periods.filter((x) => x.strong);
       const picks = [...strong, ...periods.filter((x) => !x.strong)].sort((a, b) => a.start.getTime() - b.start.getTime()).slice(0, 2);
-      return { ...e, picks };
+      const fine = fineWindows(chart, ps, 24).filter((w) => w.hits >= 2).slice(0, 2);
+      return { ...e, picks, fine };
     });
   }, [chart, L, fem]);
 
@@ -74,18 +76,38 @@ export default function LifeEvents({ chart }: { chart: Chart }) {
     if ([2, 11].includes(p.Venus.house)) add(1, "Venus in a wealth house — comforts and money.", "සිකුරු ධන භාවයක — සැප සහ මුදල්.");
     if (detectYogas(chart).some((y) => y.name === "Dhana Yoga" && y.present)) add(1.5, "Dhana yoga present.", "ධන යෝගය ඇත.");
     if (!why.length) add(0, "No strong sudden-wealth combinations — wealth comes mainly through steady work.", "ප්‍රබල හදිසි ධන යෝග නැත — ධනය ප්‍රධාන වශයෙන් ස්ථාවර වෙහෙස මහන්සියෙන් ලැබේ.");
-    const pct = Math.max(10, Math.min(90, 20 + s * 9));
     const nums = [...new Set([NUM[NAKSHATRAS[p.Moon.nakshatra].lord], NUM[lordOfHouse(L, 1)], reduce(Number(chart.input.date.slice(8, 10))), NUM[l11]])];
     const tz = chart.input.timezone;
-    const days: Date[] = [];
+    const ORDER: PlanetId[] = ["Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter", "Mars"];
+    const WEEK: PlanetId[] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+    const obs = new Astronomy.Observer(chart.input.lat, chart.input.lon, 0);
+    const tf = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit" });
+    const days: { date: Date; hours: string[] }[] = [];
     for (let i = 0; i < 30 && days.length < 6; i++) {
       const d = new Date(Date.now() + i * 86400000);
       const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
       const at = localToUtc(ymd, "08:00", tz);
       const t = (((nakshatraOf(siderealLongitude("Moon", at)) - p.Moon.nakshatra + 27) % 27) % 9);
-      if ([1, 5, 8].includes(t)) days.push(at);
+      if (![1, 5, 8].includes(t)) continue;
+      const midnight = localToUtc(ymd, "00:00", tz);
+      const rise = Astronomy.SearchRiseSet(Astronomy.Body.Sun, obs, +1, midnight, 1)?.date;
+      const set = rise ? Astronomy.SearchRiseSet(Astronomy.Body.Sun, obs, -1, rise, 1)?.date : undefined;
+      const hours: string[] = [];
+      if (rise && set) {
+        const len = (set.getTime() - rise.getTime()) / 12;
+        const [y, m, dd] = ymd.split("-").map(Number);
+        const start = ORDER.indexOf(WEEK[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]);
+        for (let k = 0; k < 12; k++) {
+          const lord = ORDER[(start + k) % 7];
+          if (lord === "Jupiter" || lord === "Venus") {
+            const a = new Date(rise.getTime() + k * len), b = new Date(rise.getTime() + (k + 1) * len);
+            hours.push(`${tf.format(a)}–${tf.format(b)} (${si ? (lord === "Jupiter" ? "ගුරු හෝරාව" : "සිකුරු හෝරාව") : lord + " hora"})`);
+          }
+        }
+      }
+      days.push({ date: at, hours });
     }
-    return { pct, why, nums, days };
+    return { why, nums, days };
   }, [chart, L, p, si]);
 
   return (
@@ -95,11 +117,23 @@ export default function LifeEvents({ chart }: { chart: Chart }) {
         {events.map((e) => (
           <div key={e.en} className={`glass p-5 ${e.icon === "🎰" ? "ring-1 ring-amber-300/60" : ""}`}>
             <p className="font-semibold text-amber-100">{e.icon} {si ? e.si : e.en}</p>
-            {e.icon === "🛂" && <p className="mt-1 text-sm">🏆 {si ? "සුදුසුම රට" : "Best country"}: <b className="text-amber-200">{foreign.best}</b> <span className="text-xs text-muted">({foreign.others.slice(0, 3).join(", ")})</span></p>}
+            {e.icon === "✈️" && <p className="mt-1 text-sm">🏆 {si ? "සුදුසුම රට" : "Best country"}: <b className="text-amber-200">{foreign.best}</b> <span className="text-xs text-muted">({foreign.others.slice(0, 3).join(", ")})</span></p>}
             {e.icon === "📈" && (
               <div className="mt-1 text-sm">
                 <p className="text-xs text-muted">{si ? "ඔබට ගැළපෙන ආයෝජන (පිළිවෙළින්)" : "Investments that suit you (in order)"}</p>
                 <ol className="mt-1 list-decimal pl-5 text-xs">{invest.map((x) => <li key={x}>{x}</li>)}</ol>
+              </div>
+            )}
+            {e.fine.length > 0 && (
+              <div className="mt-2 rounded-lg bg-amber-300/10 p-2 text-xs">
+                <p className="font-semibold text-amber-200">📍 {T("Nearest (month level)", "ළඟම කාලය (මාස අනුව)")}</p>
+                {e.fine.map((w) => (
+                  <p key={w.start.toISOString()} className="mt-1">
+                    <b>{w.start.toLocaleDateString(si ? "si-LK" : "en-GB", { day: "numeric", month: "short", year: "numeric" })} → {w.end.toLocaleDateString(si ? "si-LK" : "en-GB", { day: "numeric", month: "short", year: "numeric" })}</b>
+                    <span className="text-muted"> · {planet(w.md)}–{planet(w.ad)}–{planet(w.pd)}</span>
+                    {w.start.getTime() < Date.now() ? <span className="text-emerald-300"> · {T("running now", "දැන් ක්‍රියාත්මකයි")}</span> : null}
+                  </p>
+                ))}
               </div>
             )}
             {e.picks.length ? (
@@ -124,19 +158,19 @@ export default function LifeEvents({ chart }: { chart: Chart }) {
 
       <div className="glass mt-5 border border-amber-300/40 p-6">
         <p className="font-display text-xl text-amber-100">🎰 {T("Lottery & sudden luck", "ලොතරැයි සහ හදිසි වාසනාව")}</p>
-        <div className="mt-3 flex items-center gap-3">
-          <div className="h-2 flex-1 rounded-full bg-white/10"><div className="h-2 rounded-full bg-amber-300" style={{ width: `${luck.pct}%` }} /></div>
-          <span className="font-semibold text-amber-200">{luck.pct}%</span>
-        </div>
         <ul className="mt-3 space-y-1 text-sm">{luck.why.map((w) => <li key={w}>✦ {w}</li>)}</ul>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <p className="text-xs text-muted">{T("Your lucky numbers", "ඔබේ වාසනාවන්ත අංක")}</p>
+            <p className="text-xs text-muted">{T("Your lucky numbers (planet numbers of your nakshatra lord, lagna lord, birth day and 11th lord)", "ඔබේ වාසනාවන්ත අංක (නැකත් අධිපති, ලග්නාධිපති, උපන් දිනය සහ 11 වන අධිපතිගේ ග්‍රහ අංක)")}</p>
             <p className="mt-1 flex flex-wrap gap-2">{luck.nums.map((n) => <span key={n} className="grid h-10 w-10 place-items-center rounded-full bg-amber-300 font-display text-lg text-[#1b1236]">{n}</span>)}</p>
           </div>
           <div>
-            <p className="text-xs text-muted">{T("Lucky days in the next 30 days", "ඉදිරි දින 30 තුළ වාසනාවන්ත දින")}</p>
-            <p className="mt-1 text-sm">{luck.days.map((d) => d.toLocaleDateString(si ? "si-LK" : "en-GB", { weekday: "short", day: "numeric", month: "short" })).join(" · ") || "—"}</p>
+            <p className="text-xs text-muted">{T("Lucky days & hours in the next 30 days (Tara Bala + hora)", "ඉදිරි දින 30 තුළ වාසනාවන්ත දින සහ වේලාවන් (තාරා බලය + හෝරාව)")}</p>
+            <ul className="mt-1 space-y-1 text-sm">
+              {luck.days.length ? luck.days.map((d) => (
+                <li key={d.date.toISOString()}><b>{d.date.toLocaleDateString(si ? "si-LK" : "en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</b>{d.hours.length ? <span className="block text-xs text-muted">{d.hours.join(" · ")}</span> : null}</li>
+              )) : <li>—</li>}
+            </ul>
           </div>
         </div>
         <p className="mt-4 text-xs text-muted">{T("Lottery results are random — astrology shows favourable times, not guaranteed wins. Play only for fun, with money you can afford to lose.", "ලොතරැයි ප්‍රතිඵල අහඹුයි — ජ්‍යොතිෂය පෙන්වන්නේ වාසිදායක කාල මිස සහතික ජයග්‍රහණ නොවේ. විනෝදය සඳහා පමණක්, අහිමි වුවත් ප්‍රශ්නයක් නැති මුදලකින් පමණක් ක්‍රීඩා කරන්න.")}</p>

@@ -123,7 +123,7 @@ export function favourablePeriods(chart: Chart, planets: PlanetId[], fromAge = 1
       if (hit) out.push({ md: md.lord, ad: ad.lord, start: ad.start, end: ad.end, age, strong: set.has(md.lord) && set.has(ad.lord) });
     }
   }
-  return out.filter((p) => set.has(p.ad)).slice(0, 12);
+  return out.filter((p) => set.has(p.ad));
 }
 
 export interface Kandam {
