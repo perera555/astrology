@@ -1,10 +1,19 @@
 "use client";
 import { useMemo, useState } from "react";
 import PdfButton from "@/components/PdfButton";
+import BirthForm from "@/components/BirthForm";
+import { planetStrength } from "@/components/PlanetStrength";
+import { computeChart } from "@/lib/astro/engine";
+import type { PlanetId } from "@/lib/astro/constants";
+
+// Classical planet → chakra and planet → aura colour links
+const CHAKRA_PLANET: Record<string, PlanetId> = { root: "Saturn", sacral: "Jupiter", solar: "Mars", heart: "Venus", throat: "Mercury", third: "Moon", crown: "Ketu" };
+const PLANET_COLOR: Record<PlanetId, AuraColor> = { Sun: "gold", Moon: "white", Mars: "red", Mercury: "green", Jupiter: "yellow", Venus: "pink", Saturn: "indigo", Rahu: "violet", Ketu: "violet" };
+const ELEMENT_COLOR: AuraColor[] = ["red", "green", "yellow", "blue"]; // fire, earth, air, water by sign % 4
 import { useLang } from "@/lib/i18n";
 import { AURA, BYOSEN_STEPS, CHAKRAS, CLEANSE, QUIZ, SEE_STEPS, birthAura, scoreQuiz, yearAuras, type AuraColor } from "@/lib/aura";
 
-type Tab = "guide" | "japan" | "india" | "western" | "result";
+type Tab = "guide" | "auto" | "japan" | "india" | "western" | "result";
 
 export default function AuraClient() {
   const { lang } = useLang();
@@ -17,6 +26,21 @@ export default function AuraClient() {
   const [rate, setRate] = useState<Record<string, number[]>>(Object.fromEntries(CHAKRAS.map((c) => [c.id, [0, 0]])));
   const [felt, setFelt] = useState<Record<string, boolean>>({});
   const [seen, setSeen] = useState<AuraColor | "">("");
+  const [auto, setAuto] = useState<{ planet: PlanetId; planetColor: AuraColor; lagnaColor: AuraColor; name: string } | null>(null);
+  const runAuto = (b: Parameters<typeof computeChart>[0]) => {
+    const chart = computeChart(b);
+    const ps = planetStrength(chart);
+    const sc = Object.fromEntries(ps.map((x) => [x.id, x.score])) as Record<PlanetId, number>;
+    // chakra levels from the strength of each chakra's planet (1–5)
+    const lv = (id: string) => Math.max(1, Math.min(5, Math.round(1 + (sc[CHAKRA_PLANET[id]] / 100) * 4)));
+    setRate(Object.fromEntries(CHAKRAS.map((c) => [c.id, [lv(c.id), lv(c.id)]])));
+    setFelt(Object.fromEntries(CHAKRAS.map((c) => [c.id, sc[CHAKRA_PLANET[c.id]] < 40])));
+    setDob(b.date);
+    const top = [...ps].filter((x) => x.id !== "Rahu" && x.id !== "Ketu").sort((a, b2) => b2.score - a.score)[0].id;
+    setAuto({ planet: top, planetColor: PLANET_COLOR[top], lagnaColor: ELEMENT_COLOR[chart.lagna.sign % 4], name: b.name });
+    setTab("result");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const quiz = useMemo(() => scoreQuiz(answers), [answers]);
   const quizDone = answers.filter((a) => a !== null).length;
@@ -33,10 +57,11 @@ export default function AuraClient() {
   quiz.slice(0, 2).forEach((q, i) => vote(q.c, i === 0 ? 3 : 1.5));
   if (chakraDone) [...chakra].sort((a, b) => b.avg - a.avg).slice(0, 1).forEach((c) => vote(c.color, 2));
   if (seen) vote(seen, 2);
+  if (auto) { vote(auto.planetColor, 3); vote(auto.lagnaColor, 2); }
   const combined = (Object.entries(votes) as [AuraColor, number][]).sort((a, b) => b[1] - a[1]);
   const main = combined[0]?.[0];
 
-  const TABS: [Tab, string, string][] = [["guide", "📘 How to check", "📘 පරීක්ෂා කරන ආකාරය"], ["japan", "🇯🇵 Japan", "🇯🇵 ජපානය"], ["india", "🇮🇳 India", "🇮🇳 ඉන්දියාව"], ["western", "🌍 Western", "🌍 බටහිර"], ["result", "✨ My aura result", "✨ මගේ ඕරා ප්‍රතිඵලය"]];
+  const TABS: [Tab, string, string][] = [["guide", "📘 How to check", "📘 පරීක්ෂා කරන ආකාරය"], ["auto", "⚡ Automatic (no questions)", "⚡ ස්වයංක්‍රීය (ප්‍රශ්න නැත)"], ["japan", "🇯🇵 Japan", "🇯🇵 ජපානය"], ["india", "🇮🇳 India", "🇮🇳 ඉන්දියාව"], ["western", "🌍 Western", "🌍 බටහිර"], ["result", "✨ My aura result", "✨ මගේ ඕරා ප්‍රතිඵලය"]];
   const Swatch = ({ c, size = "h-10 w-10" }: { c: AuraColor; size?: string }) => <span className={`inline-block shrink-0 rounded-full ${size}`} style={{ background: `radial-gradient(circle, ${AURA[c].hex} 0%, ${AURA[c].hex}55 60%, transparent 75%)`, boxShadow: `0 0 24px ${AURA[c].hex}` }} />;
   const Next = ({ to, label }: { to: Tab; label: string }) => <button className="btn-gold mt-6" onClick={() => { setTab(to); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{label} →</button>;
 
@@ -61,9 +86,29 @@ export default function AuraClient() {
             <div className="rounded-xl border border-white/10 p-4"><b>🇮🇳 {T("India", "ඉන්දියාව")}</b><p className="mt-1 text-sm">{T("The seven chakras — each with its own colour. Here: a 14-question chakra check.", "චක්‍ර හත — එක් එක් චක්‍රයට වෙනම වර්ණයක්. මෙහි: ප්‍රශ්න 14ක චක්‍ර පරීක්ෂාව.")}</p></div>
             <div className="rounded-xl border border-white/10 p-4"><b>🌍 {T("Western", "බටහිර")}</b><p className="mt-1 text-sm">{T("Aura-colour reading, birth-date colour and learning to see the aura. Here: a 10-question test and a seeing exercise.", "ඕරා වර්ණ කියවීම, උපන් දින වර්ණය සහ ඕරාව දැකීමට ඉගෙනීම. මෙහි: ප්‍රශ්න 10ක පරීක්ෂණයක් සහ දැකීමේ අභ්‍යාසයක්.")}</p></div>
           </div>
-          <p className="font-semibold text-emerald-200">{T("Follow the tabs in order: Japan → India → Western → My aura result. Each takes 2–5 minutes.", "ටැබ් අනුපිළිවෙළින් කරන්න: ජපානය → ඉන්දියාව → බටහිර → මගේ ඕරා ප්‍රතිඵලය. එක් එක් එකට විනාඩි 2–5ක් ගත වේ.")}</p>
+          <div className="rounded-xl border border-amber-300/40 bg-amber-300/10 p-4">
+            <p className="font-semibold text-amber-100">⚡ {T("Don't want to answer questions?", "ප්‍රශ්නවලට පිළිතුරු දීමට අවශ්‍ය නැද්ද?")}</p>
+            <p className="mt-1 text-sm">{T("Use the Automatic tab: enter only the birth date, time and place — the app fills in every answer from the horoscope.", "ස්වයංක්‍රීය ටැබය භාවිතා කරන්න: උපන් දිනය, වේලාව සහ ස්ථානය පමණක් ඇතුළත් කරන්න — යෙදුම හඳහනෙන් සියලු පිළිතුරු ස්වයංක්‍රීයව පුරවයි.")}</p>
+            <button className="btn-gold mt-3" onClick={() => setTab("auto")}>⚡ {T("Automatic aura", "ස්වයංක්‍රීය ඕරාව")} →</button>
+          </div>
+          <p className="font-semibold text-emerald-200">{T("Or do it yourself — follow the tabs in order: Japan → India → Western → My aura result. Each takes 2–5 minutes.", "ටැබ් අනුපිළිවෙළින් කරන්න: ජපානය → ඉන්දියාව → බටහිර → මගේ ඕරා ප්‍රතිඵලය. එක් එක් එකට විනාඩි 2–5ක් ගත වේ.")}</p>
           <p className="text-xs text-muted">{T("Aura reading is a spiritual and traditional practice, not a medical test. Nothing is saved.", "ඕරා කියවීම අධ්‍යාත්මික සහ සාම්ප්‍රදායික පුරුද්දකි, වෛද්‍ය පරීක්ෂණයක් නොවේ. කිසිවක් සුරකින්නේ නැත.")}</p>
           <Next to="japan" label={T("Start with Japan", "ජපානයෙන් අරඹන්න")} />
+        </section>
+      )}
+
+      {tab === "auto" && (
+        <section className="space-y-4">
+          <div className="glass p-6 text-sm leading-relaxed">
+            <p className="font-display text-xl text-amber-100">⚡ {T("Automatic aura — from your horoscope", "ස්වයංක්‍රීය ඕරාව — ඔබේ හඳහනෙන්")}</p>
+            <p className="mt-2">{T("No questions and no equipment. The app calculates your chart and fills everything in:", "ප්‍රශ්න නැත, උපකරණ නැත. යෙදුම ඔබේ කේන්දරය ගණනය කර සියල්ල පුරවයි:")}</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>{T("Each chakra's level from the strength of its planet (Root–Saturn, Sacral–Jupiter, Solar plexus–Mars, Heart–Venus, Throat–Mercury, Third eye–Moon, Crown–Ketu).", "එක් එක් චක්‍රයේ මට්ටම එහි ග්‍රහයාගේ බලයෙන් (මූලාධාර–සෙනසුරු, ස්වාධිෂ්ඨාන–ගුරු, මණිපූර–කුජ, අනාහත–සිකුරු, විශුද්ධ–බුධ, ආඥා–සඳු, සහස්‍රාර–කේතු).")}</li>
+              <li>{T("Weak planets mark the places where the Byosen scan would feel blocked energy.", "දුර්වල ග්‍රහයින් බියෝසෙන් පරීක්ෂාවේදී ශක්තිය අවහිර වූ තැන් ලෙස සලකුණු වේ.")}</li>
+              <li>{T("Aura colour from your strongest planet, your lagna element and your birth date.", "ඕරා වර්ණය ඔබේ බලවත්ම ග්‍රහයා, ලග්නයේ මූලද්‍රව්‍යය සහ උපන් දිනයෙන්.")}</li>
+            </ul>
+          </div>
+          <BirthForm submitLabel={T("Get my aura automatically", "මගේ ඕරාව ස්වයංක්‍රීයව ලබා ගන්න")} onSubmit={runAuto} />
         </section>
       )}
 
@@ -177,6 +222,7 @@ export default function AuraClient() {
               <section className="glass p-6 text-sm">
                 <p className="font-semibold text-amber-100">{T("How each method voted", "එක් එක් ක්‍රමය දුන් ප්‍රතිඵලය")}</p>
                 <ul className="mt-2 space-y-1">
+                  {auto && <li>⚡ {T("From the horoscope", "හඳහනෙන්")}: {T("strongest planet", "බලවත්ම ග්‍රහයා")} {auto.planet} → {L(AURA[auto.planetColor].name)}; {T("lagna element", "ලග්න මූලද්‍රව්‍යය")} → {L(AURA[auto.lagnaColor].name)}</li>}
                   {ba && <li>🌍 {T("Birth date", "උපන් දිනය")}: {L(AURA[ba.color].name)}</li>}
                   {quiz[0] && <li>🌍 {T("Colour test", "වර්ණ පරීක්ෂණය")}: {quiz.slice(0, 3).map((q) => `${L(AURA[q.c].name)} ${q.pct}%`).join(", ")}</li>}
                   {chakraDone && <li>🇮🇳 {T("Strongest chakra", "බලවත්ම චක්‍රය")}: {L([...chakra].sort((a, b) => b.avg - a.avg)[0].name)}</li>}
