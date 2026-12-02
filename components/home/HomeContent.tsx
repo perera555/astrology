@@ -40,6 +40,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
     ],
   },
   {
+    href: "/aura", icon: "🌈", key: "nav.aura", color: "from-fuchsia-400/30 to-sky-800/10",
+    text: [
+      "Aura reading without equipment — Japanese Reiki Byosen scan, Indian chakra check and Western aura-colour test, with your aura colour for 10 years.",
+      "උපකරණ නැතිව ඕරා කියවීම — ජපන් රේකි බියෝසෙන් පරීක්ෂාව, ඉන්දියානු චක්‍ර පරීක්ෂාව සහ බටහිර ඕරා වර්ණ පරීක්ෂණය, වසර 10 ඕරා වර්ණ සමඟ.",
+      "உபகரணம் இல்லாமல் ஒளிவட்டம் பார்த்தல் — ஜப்பான், இந்தியா, மேற்கு முறைகள்.",
+    ],
+  },
+  {
     href: "/numerology", icon: "🔢", key: "nav.numerology", color: "from-cyan-400/30 to-blue-800/10",
     text: [
       "Numerology: Moolanka, Bhagyanka, name number, Lo Shu grid, past karma in numbers, life pinnacles, 10-year and monthly future, and merit by number.",
