@@ -9,6 +9,7 @@ const LINKS: { href: string; key: DictKey; icon: string }[] = [
   { href: "/combined", key: "nav.combined", icon: "🔱" },
   { href: "/horoscope", key: "nav.horoscope", icon: "🪐" },
   { href: "/kerala", key: "nav.kerala", icon: "🌴" },
+  { href: "/jaimini", key: "nav.jaimini", icon: "🔱" },
   { href: "/nadi", key: "nav.nadi", icon: "📜" },
   { href: "/nimiththa", key: "nav.nimitta", icon: "🔮" },
   { href: "/karma", key: "nav.karma", icon: "☸️" },
