@@ -39,6 +39,7 @@ const GROUPS: { key: DictKey; icon: string; links: NavLink[] }[] = [
       { href: "/eastern", key: "nav.eastern", icon: "🐉" },
       { href: "/ziwei", key: "nav.ziwei", icon: "🟣" },
       { href: "/tuvi", key: "nav.tuvi", icon: "🇻🇳" },
+      { href: "/saju", key: "nav.saju", icon: "🇰🇷" },
     ],
   },
   {
