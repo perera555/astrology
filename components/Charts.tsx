@@ -23,7 +23,7 @@ const NI_POLYS: [number, number][][] = [
   [[300, 0], [225, 75], [150, 0]],
 ];
 /** Download the chart SVG as .svg or a 2x-resolution .png (all client-side). */
-function ChartDownload({ svgRef, name }: { svgRef: React.RefObject<SVGSVGElement | null>; name: string }) {
+export function ChartDownload({ svgRef, name }: { svgRef: React.RefObject<SVGSVGElement | null>; name: string }) {
   const serialize = () => {
     const svg = svgRef.current;
     if (!svg) return null;

@@ -35,12 +35,18 @@ const GROUPS: { key: DictKey; icon: string; links: NavLink[] }[] = [
     ],
   },
   {
+    key: "grp.eastasia", icon: "🏮", links: [
+      { href: "/eastern", key: "nav.eastern", icon: "🐉" },
+      { href: "/ziwei", key: "nav.ziwei", icon: "🟣" },
+      { href: "/tuvi", key: "nav.tuvi", icon: "🇻🇳" },
+    ],
+  },
+  {
     key: "grp.world", icon: "🌍", links: [
       { href: "/tarot", key: "nav.tarot", icon: "🃏" },
       { href: "/western", key: "nav.western", icon: "🏛" },
       { href: "/ptolemy", key: "nav.ptolemy", icon: "📖" },
       { href: "/american", key: "nav.american", icon: "🇺🇸" },
-      { href: "/eastern", key: "nav.eastern", icon: "🐉" },
       { href: "/pakistan", key: "nav.pakistan", icon: "☪️" },
       { href: "/mayan", key: "nav.mayan", icon: "🗿" },
     ],
