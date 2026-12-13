@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { YogiFigure } from "@/components/Yogi";
 import PdfButton from "@/components/PdfButton";
+import Tx from "@/components/Tx";
 import Remedies from "@/components/Remedies";
 import { NAKSHATRAS, REMEDIES } from "@/lib/astro/constants";
 import { PRASHNA_TOPICS, judgePrashna } from "@/lib/astro/prashna";
@@ -125,6 +126,14 @@ export default function YogiClient() {
               <p><b className="text-amber-200">{T("What to do:", "කළ යුතු දේ:")}</b> {si ? `${PL_SI[result.houseLord]} ග්‍රහයා ශක්තිමත් කරන්න — ${REMEDY_SI[result.houseLord].day} දිනවල “${MANTRA_SI[result.houseLord]}” මන්ත්‍රය 108 වරක් ජප කරන්න, දිනපතා භාවනා කර කුසල් කරන්න.` : `Strengthen ${result.houseLord} — chant “${REMEDIES[result.houseLord].mantra}” 108 times on ${REMEDIES[result.houseLord].day}s, meditate daily and do good deeds.`}</p>
               <p className="text-sm text-muted">{T(`Moment lord: ${nk.lord} · your matter's lord: ${result.houseLord}`, `මොහොතේ අධිපති: ${planet(nk.lord)} · ඔබේ කාරණයේ අධිපති: ${planet(result.houseLord)}`)}</p>
             </div>
+          </div>
+          <div className="glass p-6">
+            <p className="font-display text-lg text-amber-100">🔍 {T("Why — the signs the yogi saw", "ඇයි — යෝගී තුමා දුටු ලකුණු")}</p>
+            <ul className="mt-2 space-y-1 text-sm">
+              {result.reasons.map((r) => (
+                <li key={r.text} className={r.good ? "text-emerald-200" : "text-rose-200"}>{r.good ? "✓" : "✗"} {si && r.si ? r.si : <Tx>{r.text}</Tx>}</li>
+              ))}
+            </ul>
           </div>
           <Remedies planets={[{ id: result.houseLord, reasons: [si ? "ඔබ ඇසූ කාරණයේ අධිපති" : "lord of the matter you asked about"] }, { id: nk.lord, reasons: [si ? "මෙම මොහොතේ නැකත් අධිපති" : "lord of this moment's nakshatra"] }].filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)} />
         </section>

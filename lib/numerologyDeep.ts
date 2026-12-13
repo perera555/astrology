@@ -81,8 +81,8 @@ export const HEALTH: Record<number, T2> = {
   7: ["skin, digestion, mental worry", "සම, ජීර්ණය, මානසික කනස්සල්ල"], 8: ["bones, teeth, joints, chronic pain", "අස්ථි, දත්, සන්ධි, නිදන්ගත වේදනා"], 9: ["fevers, blood, injuries, inflammation", "උණ, රුධිරය, තුවාල, දැවිල්ල"],
 };
 
-export function deepNumerology(date: string, name: string, now = new Date()) {
-  const base = fullNumerology(date, name, now);
+export function deepNumerology(date: string, name: string, now = new Date(), back = 0) {
+  const base = fullNumerology(date, name, now, back);
   const letters = name.toUpperCase().replace(/[^A-Z]/g, "").split("");
   const sumOf = (arr: string[]) => arr.reduce((a, c) => a + (PYTH[c] ?? 0), 0);
   const has = letters.length > 0;

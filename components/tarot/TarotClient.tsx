@@ -7,6 +7,7 @@ import { DECK, ROMAN, SPREADS, SUIT_INFO, fullCardReading, randomReversed, shuff
 import { SPREAD_SI, UI_SI, cardSi, fullCardReadingSi, positionSi, summarySi } from "@/lib/tarot/si";
 import { goalReading } from "@/lib/tarot/goal";
 import AdvancedTarot from "./AdvancedTarot";
+import TarotYearCards from "./TarotYearCards";
 import type { PlanetId } from "@/lib/astro/constants";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
@@ -359,6 +360,7 @@ export default function TarotClient() {
           )}
         </div>
       )}
+      <TarotYearCards si={si} />
     </div>
   );
 }

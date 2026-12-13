@@ -82,7 +82,8 @@ export const CHALLENGE: Record<number, T2> = {
   7: ["isolation and distrust", "හුදෙකලාව සහ අවිශ්වාසය"], 8: ["greed or fear about money", "මුදල් පිළිබඳ කෑදරකම හෝ බිය"],
 };
 
-export function fullNumerology(date: string, name: string, now = new Date()) {
+/** `back` adds that many past years before the current personal year (20-year view: back = 10). */
+export function fullNumerology(date: string, name: string, now = new Date(), back = 0) {
   const [y, m, d] = date.split("-").map(Number);
   const moolanka = reduce9(d);
   const allDigits = date.replace(/\D/g, "").split("").map(Number);
@@ -125,7 +126,8 @@ export function fullNumerology(date: string, name: string, now = new Date()) {
   const py = (yr: number) => reduce9(reduce9(m) + reduce9(d) + reduce9(sumDigits(yr)));
   // the numerology year starts on the birthday
   const curYear = now.getMonth() + 1 > m || (now.getMonth() + 1 === m && now.getDate() >= d) ? now.getFullYear() : now.getFullYear() - 1;
-  const years = Array.from({ length: 10 }, (_, i) => { const yr = curYear + i; const n = py(yr); return { year: yr, n, en: PERSONAL_YEAR[n], si: PERSONAL_YEAR_SI[n] }; });
+  const firstYear = Math.max(y, curYear - back);
+  const years = Array.from({ length: curYear + 10 - firstYear }, (_, i) => { const yr = firstYear + i; const n = py(yr); return { year: yr, n, en: PERSONAL_YEAR[n], si: PERSONAL_YEAR_SI[n], past: yr < curYear, current: yr === curYear }; });
   const months = Array.from({ length: 12 }, (_, i) => {
     const dt = new Date(now.getFullYear(), now.getMonth() + i, 1);
     const yr = dt.getMonth() + 1 > m || (dt.getMonth() + 1 === m) ? dt.getFullYear() : dt.getFullYear() - 1;

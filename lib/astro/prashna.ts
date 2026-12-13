@@ -3,6 +3,8 @@ import { PLANETS, type PlanetId } from "./constants";
 import { computeChart, houseFrom, lordOfHouse, type Chart } from "./engine";
 import { ord } from "./readings";
 import { DIRECTION_COUNTRIES, signDirection } from "./foreign";
+import { shadbala } from "./shadbala";
+import { ashtakavarga } from "./ashtakavarga";
 
 export const PRASHNA_TOPICS: { id: string; name: string; icon: string; house: number; karaka: PlanetId }[] = [
   { id: "marriage", name: "Marriage & love", icon: "💍", house: 7, karaka: "Venus" },
@@ -31,9 +33,9 @@ export function judgePrashna(topicId: string, place: { place: string; lat: numbe
   const L = chart.lagna.sign;
   const lagnaLord = lordOfHouse(L, 1);
   const houseLord = lordOfHouse(L, topic.house);
-  const reasons: { good: boolean; text: string }[] = [];
+  const reasons: { good: boolean; text: string; si?: string }[] = [];
   let score = 0;
-  const add = (pts: number, text: string) => { score += pts; reasons.push({ good: pts > 0, text }); };
+  const add = (pts: number, text: string, si?: string) => { score += pts; reasons.push({ good: pts > 0, text, si }); };
 
   const ll = p[lagnaLord];
   if (GOOD.includes(ll.house)) add(1, `The lagna lord ${lagnaLord} (the questioner) is well placed in the ${ord(ll.house)} house.`);
@@ -62,6 +64,20 @@ export function judgePrashna(topicId: string, place: { place: string; lat: numbe
     if (BENEFICS.includes(o.id)) add(0.75, `${o.id} sits in the house of the matter — supportive.`);
     else if (o.id !== "Sun") add(-0.75, `${o.id} sits in the house of the matter — struggle before success.`);
   });
+
+  // Shadbala of the deciding planets (lagna lord = questioner, house lord = matter)
+  const sb = shadbala(chart);
+  const strength = (pl: PlanetId) => sb.find((r) => r.id === pl);
+  for (const [who, whoSi, pl] of [["questioner's lord", "ප්‍රශ්න කරන්නාගේ අධිපති", lagnaLord], ["matter's lord", "කාරණයේ අධිපති", houseLord]] as const) {
+    const r = strength(pl);
+    if (!r) continue;
+    if (r.ratio >= 1.2) add(0.75, `Shadbala: ${pl} (${who}) is strong — ${r.rupas.toFixed(1)} rupas, ${Math.round(r.ratio * 100)}% of the required strength.`, `ෂඩ්බලය: ${PLANETS[pl].sinhala} (${whoSi}) ශක්තිමත් — රූප ${r.rupas.toFixed(1)}, අවශ්‍ය බලයෙන් ${Math.round(r.ratio * 100)}%.`);
+    else if (r.ratio < 0.9) add(-0.75, `Shadbala: ${pl} (${who}) is weak — ${r.rupas.toFixed(1)} rupas, only ${Math.round(r.ratio * 100)}% of the required strength.`, `ෂඩ්බලය: ${PLANETS[pl].sinhala} (${whoSi}) දුර්වලයි — රූප ${r.rupas.toFixed(1)}, අවශ්‍ය බලයෙන් ${Math.round(r.ratio * 100)}% පමණි.`);
+  }
+  // Ashtakavarga points of the house of the matter
+  const sav = ashtakavarga(chart).sav[(L + topic.house - 1) % 12];
+  if (sav >= 28) add(0.5, `Ashtakavarga: the ${ord(topic.house)} house has ${sav} points (above 28) — the matter is well supported.`, `අෂ්ටකවර්ගය: ${topic.house} වන භාවයට ලකුණු ${sav}ක් (28ට වැඩි) — කාරණයට හොඳ සහායක්.`);
+  else if (sav < 25) add(-0.5, `Ashtakavarga: the ${ord(topic.house)} house has only ${sav} points (below 25) — weak support.`, `අෂ්ටකවර්ගය: ${topic.house} වන භාවයට ලකුණු ${sav}ක් පමණි (25ට අඩු) — සහාය දුර්වලයි.`);
 
   if (topic.id === "foreign") {
     const dir = signDirection((L + 11) % 12);

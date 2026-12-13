@@ -19,7 +19,7 @@ import { trackEvent } from "@/lib/track";
 type Place = { place: string; lat: number; lon: number; timezone: string };
 
 export default function NimittaClient() {
-  const { lang, sign } = useLang();
+  const { lang, sign, nak } = useLang();
   const si = lang === "si";
   const T = (en: string, s: string) => (si ? s : en);
   const L = (p: [string, string]) => p[si ? 1 : 0];
@@ -177,6 +177,13 @@ export default function NimittaClient() {
             <div>
               <SriLankanChart lagnaSign={r.chart.lagna.sign} items={PLANET_IDS.map((id) => ({ id, sign: r.chart.planets[id].sign, retro: r.chart.planets[id].retrograde }))} />
               <p className="mt-1 text-center text-xs text-muted">{T("Prashna lagna", "ප්‍රශ්න ලග්නය")}: {sign(r.chart.lagna.sign)} · {r.chart.utc.toLocaleString(si ? "si-LK" : "en-GB", { timeZone: r.chart.input.timezone })}</p>
+              <div className="mt-3 rounded-xl border border-amber-300/20 bg-amber-300/5 p-3 text-xs">
+                <p className="mb-1 font-semibold text-amber-200">☸ {T("Panchanga of this moment", "මෙම මොහොතේ පංචාංගය")}</p>
+                <p>{T("Tithi", "තිථිය")}: <b>{si ? `${r.chart.panchanga.paksha === "Shukla" ? "පුර" : "අව"} පක්ෂය · ${r.chart.panchanga.tithi.replace(/^(Shukla|Krishna) /, "")}` : r.chart.panchanga.tithi}</b></p>
+                <p>{T("Nakshatra", "නැකත")}: <b>{nak(r.chart.planets.Moon.nakshatra)}</b> · {T("pada", "පාදය")} {r.chart.planets.Moon.pada}</p>
+                <p>{T("Yoga", "යෝගය")}: <b>{r.chart.panchanga.yoga}</b>{["Vyatipata", "Vaidhriti"].includes(r.chart.panchanga.yoga) && <span className="text-rose-300"> — {T("inauspicious yoga", "අසුබ යෝගයක්")}</span>}</p>
+                <p>{T("Karana", "කරණය")}: <b>{r.chart.panchanga.karana}</b>{r.chart.panchanga.karana === "Vishti" && <span className="text-rose-300"> — {T("Vishti (Bhadra): avoid starting things", "විෂ්ටි (භද්‍රා): කටයුතු ආරම්භ නොකරන්න")}</span>}</p>
+              </div>
             </div>
           </div>
 

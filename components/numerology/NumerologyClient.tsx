@@ -16,7 +16,8 @@ export default function NumerologyClient() {
   const [dob, setDob] = useState("");
   const [name, setName] = useState("");
   const [go, setGo] = useState(false);
-  const r = go && dob ? deepNumerology(dob, name) : null;
+  const [twenty, setTwenty] = useState(false);
+  const r = go && dob ? deepNumerology(dob, name, new Date(), twenty ? 10 : 0) : null;
   const dfmt = (d: Date) => d.toLocaleDateString(si ? "si-LK" : "en-GB", { year: "numeric", month: "long", day: "numeric" });
   const mshort = (d: Date) => d.toLocaleDateString(si ? "si-LK" : "en-GB", { month: "short", year: "numeric" });
   const cm = (n: number | null) => (n ? L(CORE_MEAN[n] ?? CORE_MEAN[n % 9 || 9]) : "");
@@ -129,11 +130,15 @@ export default function NumerologyClient() {
             })}
           </Card>
 
-          <Card n="6" title={T("Next 10 years — year by year", "ඉදිරි වසර 10 — වසරින් වසර")}>
+          <Card n="6" title={twenty ? T("20 years — past 10 + next 10", "වසර 20 — පසුගිය 10 + ඉදිරි 10") : T("Next 10 years — year by year", "ඉදිරි වසර 10 — වසරින් වසර")}>
+            <div className="no-print flex gap-2 text-sm">
+              <button type="button" onClick={() => setTwenty(false)} className={`rounded-full px-3 py-1.5 ${!twenty ? "bg-amber-300 text-black" : "bg-white/5"}`}>{T("Next 10", "ඉදිරි 10")}</button>
+              <button type="button" onClick={() => setTwenty(true)} className={`rounded-full px-3 py-1.5 ${twenty ? "bg-amber-300 text-black" : "bg-white/5"}`}>{T("20 years (past 10 + next 10)", "වසර 20 (පසුගිය 10 + ඉදිරි 10)")}</button>
+            </div>
             <div className="grid gap-2 sm:grid-cols-2">
-              {r.years.map((y, i) => (
-                <div key={y.year} className={`rounded-xl border px-4 py-3 text-sm ${i === 0 ? "border-amber-300 bg-amber-300/10" : "border-white/10"}`}>
-                  <p className="font-semibold text-amber-100">{y.year}–{y.year + 1} · {T("personal year", "පෞද්ගලික වසර")} {y.n}</p>
+              {r.years.map((y) => (
+                <div key={y.year} className={`rounded-xl border px-4 py-3 text-sm ${y.current ? "border-amber-300 bg-amber-300/10" : y.past ? "border-sky-300/30 bg-sky-300/5" : "border-white/10"}`}>
+                  <p className="font-semibold text-amber-100">{y.year}–{y.year + 1} · {T("personal year", "පෞද්ගලික වසර")} {y.n}{y.past && <span className="ml-2 text-xs text-sky-200">{T("past", "අතීතය")}</span>}</p>
                   <p className="text-xs text-amber-200/80">📅 {dfmt(y.from)} → {dfmt(y.to)}</p>
                   <p className="mt-1">{si ? y.si : y.en}</p>
                   {y.best.length > 0 && <p className="mt-1 text-xs text-emerald-200">⭐ {T("Best months", "හොඳම මාස")}: {y.best.map(mshort).join(", ")}</p>}

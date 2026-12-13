@@ -16,7 +16,7 @@ type Place = { place: string; lat: number; lon: number; timezone: string };
 const COLOMBO: Place = { place: "Colombo, Sri Lanka", lat: 6.9271, lon: 79.8612, timezone: "Asia/Colombo" };
 
 export default function FutureClient() {
-  const { t, sign } = useLang();
+  const { t, sign, lang } = useLang();
   const [topic, setTopic] = useState("job");
   const [question, setQuestion] = useState("");
   const [place, setPlace] = useState<Place>(COLOMBO);
@@ -100,7 +100,7 @@ export default function FutureClient() {
             <p className="text-lg leading-relaxed"><Tx>{result.summary}</Tx></p>
             <div className="grid gap-6 md:grid-cols-[1fr_280px]">
               <ul className="space-y-2 text-sm">
-                {result.reasons.map((r) => <li key={r.text}>{r.good ? "✅" : "⚠️"} <Tx>{r.text}</Tx></li>)}
+                {result.reasons.map((r) => <li key={r.text}>{r.good ? "✅" : "⚠️"} {lang === "si" && r.si ? r.si : <Tx>{r.text}</Tx>}</li>)}
               </ul>
               <div>
                 <SriLankanChart lagnaSign={result.chart.lagna.sign} items={PLANET_IDS.map((id) => ({ id, sign: result.chart.planets[id].sign, retro: result.chart.planets[id].retrograde }))} />

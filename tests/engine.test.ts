@@ -10,6 +10,8 @@ import { pakistaniYears } from "../lib/pakistan/yearly";
 import { lifeAnalysis } from "../lib/astro/lifeAnalysis";
 import { VARGAS, vargaSign } from "../lib/astro/varga";
 import { AV_PLANETS, ashtakavarga } from "../lib/astro/ashtakavarga";
+import { drishti, shadbala } from "../lib/astro/shadbala";
+import { greerChain } from "../components/tarot/TarotYearCards";
 import { chovvaCount, papaCount, porutham } from "../lib/astro/porutham";
 
 const SAMPLE = { name: "Test", date: "1985-03-18", time: "02:35", place: "Eheliyagoda", lat: 6.85, lon: 80.27, timezone: "Asia/Colombo", gender: "male" } as const;
@@ -166,6 +168,40 @@ describe("Ashtakavarga checksums (BPHS)", () => {
   });
 });
 
+describe("Shadbala (BPHS)", () => {
+  const c = computeChart(SAMPLE as never);
+  const rows = shadbala(c);
+  const get = (p: string) => rows.find((r) => r.id === p)!;
+  it("uchcha bala: exalted Venus ≈ 60, debilitated Mercury ≈ 0", () => {
+    expect(get("Venus").parts.uchcha).toBeGreaterThan(59);
+    expect(get("Mercury").parts.uchcha).toBeLessThan(5);
+  });
+  it("pre-sunrise Monday birth uses Sunday as the Vedic weekday (vara = Sun)", () => {
+    expect(get("Sun").parts.vara).toBe(45);
+    expect(rows.filter((r) => r.parts.vara > 0)).toHaveLength(1);
+  });
+  it("night birth, last third: tribhaga to Mars (and Jupiter always)", () => {
+    expect(get("Mars").parts.tribhaga).toBe(60);
+    expect(get("Jupiter").parts.tribhaga).toBe(60);
+    expect(get("Sun").parts.tribhaga).toBe(0);
+  });
+  it("components stay in classical ranges", () => {
+    for (const r of rows) {
+      expect(r.parts.uchcha).toBeLessThanOrEqual(60);
+      expect(r.dig).toBeLessThanOrEqual(60);
+      expect(r.parts.saptavargaja).toBeLessThanOrEqual(315);
+      expect(r.chesta).toBeLessThanOrEqual(120);
+    }
+  });
+  it("drishti curve: full aspect at 180°, none at 0°, specials", () => {
+    expect(drishti("Sun", 180)).toBe(60);
+    expect(drishti("Sun", 10)).toBe(0);
+    expect(drishti("Mars", 90)).toBe(60);
+    expect(drishti("Jupiter", 120)).toBe(60);
+    expect(drishti("Saturn", 60)).toBe(60);
+  });
+});
+
 describe("Porutham (marriage matching)", () => {
   const a = computeChart(SAMPLE as never);
   it("same chart on both sides: same Rajju fails, Dinam count is 1", () => {
@@ -180,6 +216,29 @@ describe("Porutham (marriage matching)", () => {
     expect(chovvaCount(a)).toBeGreaterThanOrEqual(0);
     expect(chovvaCount(a)).toBeLessThanOrEqual(3);
     expect(papaCount(a)).toBeLessThanOrEqual(12);
+  });
+});
+
+describe("20-year ranges and tarot year cards", () => {
+  it("Greer birth cards: 3 + 18 + 1985 = 2006 → 8 (Strength); 19 → 10 → 1", () => {
+    expect(greerChain(3 + 18 + 1985)).toEqual([8]);
+    expect(greerChain(19)).toEqual([19, 10, 1]);
+    expect(greerChain(1 + 1 + 1997)).toEqual([10, 1]); // 1999 → 28 → 10 → 1
+  });
+  it("22 becomes The Fool (0)", () => {
+    expect(greerChain(22)).toEqual([0]);
+  });
+  it("Pakistani 20-year view covers past 10 + this + next 10", () => {
+    const r = pakistaniYears(SAMPLE as never, 21, new Date("2026-12-13"), 10);
+    expect(r.years).toHaveLength(21);
+    expect(r.years[0].year).toBe(2016);
+    expect(r.years.find((y) => y.current)?.year).toBe(2026);
+  });
+  it("Numerology 20-year view starts 10 years back", () => {
+    const n = fullNumerology("1985-03-18", "", new Date("2026-12-13"), 10);
+    expect(n.years[0].year).toBe(2016);
+    expect(n.years).toHaveLength(20);
+    expect(n.years.find((y) => y.current)?.year).toBe(2026);
   });
 });
 

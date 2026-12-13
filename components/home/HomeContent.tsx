@@ -48,6 +48,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
     ],
   },
   {
+    href: "/kerala", icon: "🌴", key: "nav.kerala", color: "from-lime-400/30 to-green-900/10",
+    text: [
+      "Kerala Jyothisham — Malayalam chart, Kollavarsham, Shadbala, Ashtakavarga, Dasha Sandhi and Kerala parihara.",
+      "කේරළ ජ්‍යොතිෂය — මලයාලම් කේන්ද්‍රය, කොල්ලම් වර්ෂය, ෂඩ්බලය, අෂ්ටකවර්ගය, දශා සන්ධිය සහ කේරළ පරිහාර.",
+      "கேரள ஜோதிடம் — மலையாள ஜாதகம், ஷட்பலம், அஷ்டகவர்க்கம், பரிகாரம்.",
+    ],
+  },
+  {
     href: "/muhurtham", icon: "🗓️", key: "nav.muhurtham", color: "from-emerald-400/30 to-teal-900/10",
     text: [
       "Muhurtham — good days for marriage, house-warming and new work, from the sunrise panchanga and your birth star.",

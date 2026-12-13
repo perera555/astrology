@@ -38,7 +38,8 @@ export const ADAD_YEAR: Record<number, T2> = {
 };
 const reduce = (n: number) => { while (n > 9) n = String(n).split("").reduce((a, b) => a + Number(b), 0); return n || 9; };
 
-export function pakistaniYears(input: BirthInput, count = 10, now = new Date()) {
+/** `back` = how many years before the current one to start (20-year view: back 10, count 21). */
+export function pakistaniYears(input: BirthInput, count = 10, now = new Date(), back = 0) {
   const utc = localToUtc(input.date, input.time, input.timezone);
   const obs = new Astronomy.Observer(input.lat, input.lon, 0);
   const eq = Astronomy.Equator(Astronomy.Body.Sun, utc, obs, true, true);
@@ -61,10 +62,12 @@ export function pakistaniYears(input: BirthInput, count = 10, now = new Date()) 
   const [by, bm, bd] = input.date.split("-").map(Number);
   const hijri = (d: Date) => new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { year: "numeric" }).format(d).replace(/\D/g, "");
   const thisBday = new Date(now.getFullYear(), bm - 1, bd);
-  const startYear = now >= thisBday ? now.getFullYear() : now.getFullYear() - 1;
+  const curYear = now >= thisBday ? now.getFullYear() : now.getFullYear() - 1;
+  const startYear = Math.max(by, curYear - back);
   const life = reduce(String(by).split("").concat(String(bm).split(""), String(bd).split("")).reduce((a, b) => a + Number(b), 0));
   const out = [];
-  for (let i = 0; i < count; i++) {
+  const n = count - (startYear - (curYear - back));
+  for (let i = 0; i < n; i++) {
     const y = startYear + i;
     const from = new Date(y, bm - 1, bd), to = new Date(y + 1, bm - 1, bd - 1);
     const mid = from.getTime() + (to.getTime() - from.getTime()) / 2;
@@ -72,7 +75,7 @@ export function pakistaniYears(input: BirthInput, count = 10, now = new Date()) 
     const main = periods.find((p) => p.start <= mid && p.end > mid)!;
     const changes = active.filter((p) => p.start > from.getTime()).map((p) => ({ date: new Date(p.start), lord: p.lord, sub: p.sub }));
     const adad = reduce(life + reduce(y));
-    out.push({ year: y, age: y - by, from, to, lord: main.lord, sub: main.sub, changes, hijri: `${hijri(from)}–${hijri(to)}`, adad });
+    out.push({ current: y === curYear, past: y < curYear, year: y, age: y - by, from, to, lord: main.lord, sub: main.sub, changes, hijri: `${hijri(from)}–${hijri(to)}`, adad });
   }
   return { day, years: out };
 }
