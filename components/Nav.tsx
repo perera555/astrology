@@ -29,6 +29,7 @@ const GROUPS: { key: DictKey; icon: string; links: NavLink[] }[] = [
       { href: "/kerala", key: "nav.kerala", icon: "🌴" },
       { href: "/jaimini", key: "nav.jaimini", icon: "🔱" },
       { href: "/tajika", key: "nav.tajika", icon: "📅" },
+      { href: "/kp", key: "nav.kp", icon: "⭐" },
       { href: "/porutham", key: "nav.porutham", icon: "💞" },
       { href: "/muhurtham", key: "nav.muhurtham", icon: "🗓️" },
     ],

@@ -161,9 +161,10 @@ export default function CosmicScene({ className = "" }: { className?: string }) 
     ro.observe(el);
 
     let raf = 0;
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
     const tick = () => {
-      const t = clock.getElapsedTime();
+      timer.update();
+      const t = timer.getElapsed();
       const k = reduce ? 0 : 1;
       planets.forEach((p) => {
         p.pivot.rotation.y += 0.004 * p.speed * k;
