@@ -9,6 +9,7 @@ import { mayanBirth } from "../lib/mayan/data";
 import { pakistaniYears } from "../lib/pakistan/yearly";
 import { lifeAnalysis } from "../lib/astro/lifeAnalysis";
 import { VARGAS, vargaSign } from "../lib/astro/varga";
+import { AV_PLANETS, ashtakavarga } from "../lib/astro/ashtakavarga";
 import { chovvaCount, papaCount, porutham } from "../lib/astro/porutham";
 
 const SAMPLE = { name: "Test", date: "1985-03-18", time: "02:35", place: "Eheliyagoda", lat: 6.85, lon: 80.27, timezone: "Asia/Colombo", gender: "male" } as const;
@@ -149,6 +150,19 @@ describe("divisional charts (Parashara)", () => {
       expect(s).toBeGreaterThanOrEqual(0);
       expect(s).toBeLessThan(12);
     }
+  });
+});
+
+describe("Ashtakavarga checksums (BPHS)", () => {
+  const c = computeChart(SAMPLE as never);
+  const av = ashtakavarga(c);
+  const TOTAL = { Sun: 48, Moon: 49, Mars: 39, Mercury: 54, Jupiter: 56, Venus: 52, Saturn: 39 };
+  it("each planet's BAV total is fixed", () => {
+    for (const p of AV_PLANETS) expect(av.bav[p].reduce((a, b) => a + b, 0)).toBe(TOTAL[p]);
+  });
+  it("Sarvashtakavarga totals 337 and no sign exceeds 8 per planet", () => {
+    expect(av.sav.reduce((a, b) => a + b, 0)).toBe(337);
+    for (const p of AV_PLANETS) for (const v of av.bav[p]) expect(v).toBeLessThanOrEqual(8);
   });
 });
 

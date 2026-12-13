@@ -2,13 +2,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { NAKSHATRAS, PLANETS, SIGNS, type PlanetId } from "./astro/constants";
 
-export type Lang = "en" | "si" | "sl" | "ta";
+export type Lang = "en" | "si" | "sl" | "ta" | "ml";
 export const DEFAULT_LANG: Lang = "si";
 export const LANGS: { id: Lang; label: string }[] = [
   { id: "si", label: "සිංහල" },
   { id: "en", label: "English" },
   { id: "sl", label: "Singlish" },
   { id: "ta", label: "தமிழ்" },
+  { id: "ml", label: "മലയാളം" },
 ];
 
 const D = {
@@ -94,7 +95,21 @@ const D = {
 } as const satisfies Record<string, readonly [string, string, string]>;
 
 export type DictKey = keyof typeof D;
-const IDX: Record<Lang, number> = { en: 0, si: 1, sl: 0, ta: 2 };
+const IDX: Record<Lang, number> = { en: 0, si: 1, sl: 0, ta: 2, ml: 0 };
+
+// Malayalam — UI labels (others fall back to English; long texts are auto-translated). Pending native review.
+const ML: Partial<Record<DictKey, string>> = {
+  "nav.horoscope": "ജാതകം", "nav.nadi": "നാഡി", "nav.palm": "ഹസ്തരേഖ", "nav.tarot": "ടാരോ", "nav.updates": "അറിയിപ്പുകൾ",
+  "nav.western": "പാശ്ചാത്യം", "nav.eastern": "ചൈനീസ്", "nav.pakistan": "പാകിസ്ഥാനി", "nav.mayan": "മായൻ", "nav.future": "പ്രശ്നം",
+  "nav.face": "മുഖലക്ഷണം", "nav.yogi": "യോഗി", "nav.combined": "എല്ലാം ഒരുമിച്ച്", "nav.american": "അമേരിക്കൻ", "nav.nimitta": "നിമിത്തം",
+  "nav.numerology": "സംഖ്യാശാസ്ത്രം", "nav.ptolemy": "ടോളമി", "nav.aura": "പ്രഭാവലയം", "nav.porutham": "വിവാഹപ്പൊരുത്തം",
+  "nav.remedies": "പരിഹാരങ്ങൾ", "nav.karma": "പൂർവ്വജന്മ കർമ്മം",
+  "lagna": "ലഗ്നം", "moonSign": "കൂറ് (ചന്ദ്രരാശി)", "nakshatra": "നക്ഷത്രം",
+  "chart.rasi": "രാശിചക്രം", "chart.navamsa": "നവാംശം", "chart.style": "ചക്ര രീതി",
+};
+const SIGN_ML = ["മേടം", "ഇടവം", "മിഥുനം", "കർക്കടകം", "ചിങ്ങം", "കന്നി", "തുലാം", "വൃശ്ചികം", "ധനു", "മകരം", "കുംഭം", "മീനം"];
+const PLANET_ML: Record<PlanetId, string> = { Sun: "സൂര്യൻ", Moon: "ചന്ദ്രൻ", Mars: "ചൊവ്വ", Mercury: "ബുധൻ", Jupiter: "വ്യാഴം", Venus: "ശുക്രൻ", Saturn: "ശനി", Rahu: "രാഹു", Ketu: "കേതു" };
+const NK_ML = ["അശ്വതി", "ഭരണി", "കാർത്തിക", "രോഹിണി", "മകയിരം", "തിരുവാതിര", "പുണർതം", "പൂയം", "ആയില്യം", "മകം", "പൂരം", "ഉത്രം", "അത്തം", "ചിത്തിര", "ചോതി", "വിശാഖം", "അനിഴം", "തൃക്കേട്ട", "മൂലം", "പൂരാടം", "ഉത്രാടം", "തിരുവോണം", "അവിട്ടം", "ചതയം", "പൂരുരുട്ടാതി", "ഉത്രട്ടാതി", "രേവതി"];
 
 // Singlish — Sinhala written in English letters
 const SL: Partial<Record<DictKey, string>> = {
@@ -157,10 +172,10 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const value: Ctx = {
     lang,
     setLang,
-    t: (k) => (lang === "sl" ? (SL[k] ?? D[k][0]) : D[k][IDX[lang]]),
-    sign: (i) => (lang === "si" ? SIGNS[i].sinhala : lang === "ta" ? SIGN_TA[i] : lang === "sl" ? SIGN_SL[i] : `${SIGNS[i].sanskrit} (${SIGNS[i].name})`),
-    planet: (id) => (lang === "si" ? PLANET_SI[id] : lang === "ta" ? PLANET_TA[id] : lang === "sl" ? PLANET_SL[id] : id),
-    nak: (i) => (lang === "si" ? NAKSHATRAS[i].sinhala : lang === "ta" ? NK_TA[i] : lang === "sl" ? NK_SL[i] : NAKSHATRAS[i].name),
+    t: (k) => (lang === "sl" ? (SL[k] ?? D[k][0]) : lang === "ml" ? (ML[k] ?? D[k][0]) : D[k][IDX[lang]]),
+    sign: (i) => (lang === "si" ? SIGNS[i].sinhala : lang === "ta" ? SIGN_TA[i] : lang === "ml" ? SIGN_ML[i] : lang === "sl" ? SIGN_SL[i] : `${SIGNS[i].sanskrit} (${SIGNS[i].name})`),
+    planet: (id) => (lang === "si" ? PLANET_SI[id] : lang === "ta" ? PLANET_TA[id] : lang === "ml" ? PLANET_ML[id] : lang === "sl" ? PLANET_SL[id] : id),
+    nak: (i) => (lang === "si" ? NAKSHATRAS[i].sinhala : lang === "ta" ? NK_TA[i] : lang === "ml" ? NK_ML[i] : lang === "sl" ? NK_SL[i] : NAKSHATRAS[i].name),
   };
   return <LangContext value={value}>{children}</LangContext>;
 }

@@ -6,6 +6,7 @@ const LANG_NAMES: Record<string, string> = {
   si: "Sinhala (සිංහල) in Sinhala script",
   sl: "Singlish — the Sinhala language written in English/Latin letters, the casual way Sri Lankans type on phones (e.g. 'Oyage handahana anuwa, oya hari dhairya sampanna kenek')",
   ta: "Tamil (தமிழ்) in Tamil script",
+  ml: "Malayalam (മലയാളം) in Malayalam script, using the astrology terms used in Kerala (e.g. ജാതകം, ദശ, പൊരുത്തം)",
 };
 const MAX_TEXTS = 40;
 const MAX_LEN = 2500;

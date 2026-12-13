@@ -16,7 +16,7 @@
   --color-gold2: var(--gold-2);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --font-sans: var(--font-inter), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-sinhala), var(--font-tamil), var(--font-malayalam), system-ui, sans-serif;
   --font-display: var(--font-cinzel), serif;
 }
 

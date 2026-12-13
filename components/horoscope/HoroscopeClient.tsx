@@ -23,6 +23,7 @@ import Tx from "@/components/Tx";
 import Remedies from "@/components/Remedies";
 import LifeAnalysis from "@/components/LifeAnalysis";
 import BhavaPanel from "@/components/BhavaPanel";
+import AshtakavargaPanel from "@/components/AshtakavargaPanel";
 import PdfButton from "@/components/PdfButton";
 import TenYearForecast from "@/components/TenYearForecast";
 import ForeignSettlement from "@/components/ForeignSettlement";
@@ -147,7 +148,7 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
 
   const nav = [
     ["chart", t("chart.rasi")], ["facts", t("tab.overview")], ["planets", t("tab.planets")], ["reading", t("tab.reading")],
-    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["monthly", "📅 මාසික"], ["nakshatra", "⭐ නැකත"], ["events", "🎯 කවදාද"], ["foreign", "✈️ PR / Abroad"], ["life", "🧭 Life 20"], ["forecast", "🔭 10/20 Years"], ["remedies", "🪔 Remedies"],
+    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["monthly", "📅 මාසික"], ["nakshatra", "⭐ නැකත"], ["events", "🎯 කවදාද"], ["foreign", "✈️ PR / Abroad"], ["life", "🧭 Life 20"], ["ashtaka", "🔢 Ashtakavarga"], ["forecast", "🔭 10/20 Years"], ["remedies", "🪔 Remedies"],
   ];
 
   return (
@@ -412,6 +413,8 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
       <ForeignSettlement chart={chart} />
 
       <LifeAnalysis chart={chart} />
+
+      <AshtakavargaPanel chart={chart} />
 
       <TenYearForecast chart={chart} />
 
