@@ -9,8 +9,8 @@
 import * as Astronomy from "astronomy-engine";
 
 const DAY = 86400000;
-export type LunarZone = "CN" | "KR" | "VN";
-const ZONE_OFFSET: Record<LunarZone, number> = { CN: 8, KR: 9, VN: 7 };
+export type LunarZone = "CN" | "KR" | "VN" | "JP";
+const ZONE_OFFSET: Record<LunarZone, number> = { CN: 8, KR: 9, VN: 7, JP: 9 };
 
 /** Reference offset (hours) in force for the zone at a UTC instant. */
 function offsetAt(zone: LunarZone, t: Date) {
@@ -21,6 +21,7 @@ function offsetAt(zone: LunarZone, t: Date) {
     if (y < 1912 || (y >= 1954 && y < 1962)) return 8.5;
     return 9;
   }
+  if (zone === "JP" && y < 1888) return 135.75 / 15; // Kyoto local mean time before JST
   if (zone === "VN" && y < 1968) return 8; // Vietnam adopted a UTC+7 calendar in 1968
   return ZONE_OFFSET[zone];
 }
