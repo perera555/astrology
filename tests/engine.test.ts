@@ -8,6 +8,7 @@ import { fullNumerology } from "../lib/numerology";
 import { mayanBirth } from "../lib/mayan/data";
 import { pakistaniYears } from "../lib/pakistan/yearly";
 import { lifeAnalysis } from "../lib/astro/lifeAnalysis";
+import { VARGAS, vargaSign } from "../lib/astro/varga";
 import { chovvaCount, papaCount, porutham } from "../lib/astro/porutham";
 
 const SAMPLE = { name: "Test", date: "1985-03-18", time: "02:35", place: "Eheliyagoda", lat: 6.85, lon: 80.27, timezone: "Asia/Colombo", gender: "male" } as const;
@@ -120,6 +121,33 @@ describe("life analysis (20 areas)", () => {
     for (const r of rows) for (const p of r.periods) {
       expect(p.end.getTime()).toBeGreaterThan(lo);
       expect(p.start.getTime()).toBeLessThan(hi);
+    }
+  });
+});
+
+describe("divisional charts (Parashara)", () => {
+  it("D9 agrees with the engine's navamsa everywhere", () => {
+    for (let l = 0; l < 360; l += 0.37) expect(vargaSign(l, "D9")).toBe(navamsaOf(l));
+  });
+  it("D2 Hora: odd sign first half Leo, even sign first half Cancer", () => {
+    expect(vargaSign(5, "D2")).toBe(4); // Aries 5°
+    expect(vargaSign(20, "D2")).toBe(3); // Aries 20°
+    expect(vargaSign(35, "D2")).toBe(3); // Taurus 5°
+    expect(vargaSign(50, "D2")).toBe(4); // Taurus 20°
+  });
+  it("D3, D10, D30, D60 boundaries", () => {
+    expect(vargaSign(15, "D3")).toBe(4); // Aries 2nd decanate → Leo
+    expect(vargaSign(25, "D3")).toBe(8); // → Sagittarius
+    expect(vargaSign(31, "D10")).toBe(9); // Taurus (even) 1st dasamsa → 9th from Taurus = Capricorn
+    expect(vargaSign(7, "D30")).toBe(10); // Aries 7° → Saturn → Aquarius
+    expect(vargaSign(37, "D30")).toBe(5); // Taurus 7° → Mercury → Virgo
+    expect(vargaSign(29.9, "D60")).toBe(11); // last shashtiamsa of Aries → Pisces
+  });
+  it("every varga returns a valid sign", () => {
+    for (const v of VARGAS) for (let l = 0; l < 360; l += 1.3) {
+      const s = vargaSign(l, v.id);
+      expect(s).toBeGreaterThanOrEqual(0);
+      expect(s).toBeLessThan(12);
     }
   });
 });

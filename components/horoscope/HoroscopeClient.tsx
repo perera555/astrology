@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { YogiLoading } from "@/components/Yogi";
 import BirthForm, { loadSavedBirth } from "@/components/BirthForm";
+import { VARGAS, vargaSign, type VargaId } from "@/lib/astro/varga";
 import { KeralaChart, SriLankanChart, SouthIndianChart, type ChartItem } from "@/components/Charts";
 import { DASHA_TEXT, PLANET_IN_HOUSE, currentDasha, detectYogas, ord, personalitySummary, transitReport } from "@/lib/astro/readings";
 import { HOUSES, NAKSHATRAS, PLANETS, PLANET_IDS, SIGNS, WEEKDAYS } from "@/lib/astro/constants";
@@ -21,6 +22,7 @@ import { trackEvent } from "@/lib/track";
 import Tx from "@/components/Tx";
 import Remedies from "@/components/Remedies";
 import LifeAnalysis from "@/components/LifeAnalysis";
+import BhavaPanel from "@/components/BhavaPanel";
 import PdfButton from "@/components/PdfButton";
 import TenYearForecast from "@/components/TenYearForecast";
 import ForeignSettlement from "@/components/ForeignSettlement";
@@ -65,10 +67,13 @@ function NavamsaNote({ chart }: { chart: Chart }) {
 }
 
 export function ChartPair({ chart }: { chart: Chart }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [style, setStyle] = useState<"sl" | "si" | "kl">("sl");
   const rasi: ChartItem[] = PLANET_IDS.map((id) => ({ id, sign: chart.planets[id].sign, retro: chart.planets[id].retrograde }));
-  const nav: ChartItem[] = PLANET_IDS.map((id) => ({ id, sign: chart.planets[id].navamsaSign }));
+  const [varga, setVarga] = useState<VargaId>("D9");
+  const vInfo = VARGAS.find((v) => v.id === varga)!;
+  const nav: ChartItem[] = PLANET_IDS.map((id) => ({ id, sign: vargaSign(chart.planets[id].longitude, varga) }));
+  const vLagna = vargaSign(chart.lagna.longitude, varga);
   const C = style === "sl" ? SriLankanChart : style === "kl" ? KeralaChart : SouthIndianChart;
   return (
     <div>
@@ -82,9 +87,16 @@ export function ChartPair({ chart }: { chart: Chart }) {
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <div className="glass p-4"><C lagnaSign={chart.lagna.sign} items={rasi} title={t("chart.rasi")} /></div>
-        <div className="glass p-4"><C lagnaSign={chart.lagna.navamsaSign} items={nav} title={t("chart.navamsa")} /></div>
+        <div className="glass p-4"><C lagnaSign={vLagna} items={nav} title={varga === "D9" ? t("chart.navamsa") : `${varga} ${vInfo.name[lang === "si" ? 1 : 0]}`} />
+          <div className="no-print mt-3 flex flex-wrap justify-center gap-1">
+            {VARGAS.filter((v) => v.id !== "D1").map((v) => (
+              <button key={v.id} type="button" onClick={() => setVarga(v.id)} title={v.topic[lang === "si" ? 1 : 0]} className={`rounded-full px-2 py-0.5 text-xs ${varga === v.id ? "bg-amber-300 text-[#1b1236]" : "border border-white/15 text-muted"}`}>{v.id}</button>
+            ))}
+          </div>
+          <p className="mt-1 text-center text-xs text-muted">{vInfo.topic[lang === "si" ? 1 : 0]}</p></div>
       </div>
       <NavamsaNote chart={chart} />
+      <BhavaPanel chart={chart} />
       <p className="mt-3 text-xs text-muted">Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra Rahu · Ke Ketu · ᴿ retrograde. Sri Lankan style: Lagna is the top house, houses run anti-clockwise; numbers are sign numbers (1 = Mesha).</p>
     </div>
   );
