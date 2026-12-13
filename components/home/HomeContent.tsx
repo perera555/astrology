@@ -40,6 +40,22 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
     ],
   },
   {
+    href: "/porutham", icon: "💞", key: "nav.porutham", color: "from-pink-400/30 to-rose-900/10",
+    text: [
+      "Marriage matching — Kerala Dasa Porutham (10 checks), Rajju, Vedha, Chovva Dosham and Papasamyam from both birth charts.",
+      "විවාහ ගැළපීම — කේරළ දශ පොරුත්තම් (පරීක්ෂා 10), රජ්ජු, වේධ, කුජ දෝෂ සහ පාපසාම්‍යය.",
+      "திருமணப் பொருத்தம் — பத்து பொருத்தங்கள், ரஜ்ஜு, வேதை, செவ்வாய் தோஷம்.",
+    ],
+  },
+  {
+    href: "/remedies", icon: "🪔", key: "nav.remedies", color: "from-orange-400/30 to-rose-800/10",
+    text: [
+      "Remedies from your own chart — Sri Lankan, Kerala parihara and universal life changes, with the timing that matters now.",
+      "ඔබේම හඳහනෙන් පිළියම් — ශ්‍රී ලාංකේය, කේරළ පරිහාර සහ පොදු ජීවන වෙනස්කම්, දැන් වැදගත් කාලය සමඟ.",
+      "உங்கள் ஜாதகத்திலிருந்து பரிகாரங்கள் — இலங்கை, கேரளா மற்றும் பொது முறைகள்.",
+    ],
+  },
+  {
     href: "/aura", icon: "🌈", key: "nav.aura", color: "from-fuchsia-400/30 to-sky-800/10",
     text: [
       "Aura reading without equipment — Japanese Reiki Byosen scan, Indian chakra check and Western aura-colour test, with your aura colour for 10 years.",

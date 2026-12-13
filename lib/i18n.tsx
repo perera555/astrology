@@ -30,6 +30,8 @@ const D = {
   "nav.numerology": ["Numerology", "අංක විද්‍යාව", "எண் கணிதம்"],
   "nav.ptolemy": ["Ptolemy", "ටොලමි", "தாலமி"],
   "nav.aura": ["Aura", "ඕරාව", "ஒளிவட்டம்"],
+  "nav.porutham": ["Marriage Match", "විවාහ ගැළපීම", "திருமணப் பொருத்தம்"],
+  "nav.remedies": ["Remedies", "පිළියම්", "பரிகாரம்"],
   "nav.karma": ["Past Karma", "පෙර කර්ම", "முன்ஜென்ம கர்மா"],
   "hero.tag": ["Sri Lankan · Vedic · Nadi · Tarot", "ශ්‍රී ලාංකේය · වෛදික · නාඩි · ටැරෝ", "இலங்கை · வேத · நாடி · டாரட்"],
   "hero.title1": ["Your Destiny,", "ඔබේ ඉරණම,", "உங்கள் விதி,"],

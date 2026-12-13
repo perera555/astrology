@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { YogiLoading } from "@/components/Yogi";
 import BirthForm, { loadSavedBirth } from "@/components/BirthForm";
-import { SriLankanChart, SouthIndianChart, type ChartItem } from "@/components/Charts";
+import { KeralaChart, SriLankanChart, SouthIndianChart, type ChartItem } from "@/components/Charts";
 import { DASHA_TEXT, PLANET_IN_HOUSE, currentDasha, detectYogas, ord, personalitySummary, transitReport } from "@/lib/astro/readings";
 import { HOUSES, NAKSHATRAS, PLANETS, PLANET_IDS, SIGNS, WEEKDAYS } from "@/lib/astro/constants";
 import { chartFromPositions, computeChart, formatDeg, lordOfHouse, type BirthInput, type Chart } from "@/lib/astro/engine";
@@ -20,6 +20,7 @@ import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
 import Tx from "@/components/Tx";
 import Remedies from "@/components/Remedies";
+import LifeAnalysis from "@/components/LifeAnalysis";
 import PdfButton from "@/components/PdfButton";
 import TenYearForecast from "@/components/TenYearForecast";
 import ForeignSettlement from "@/components/ForeignSettlement";
@@ -65,17 +66,17 @@ function NavamsaNote({ chart }: { chart: Chart }) {
 
 export function ChartPair({ chart }: { chart: Chart }) {
   const { t } = useLang();
-  const [style, setStyle] = useState<"sl" | "si">("sl");
+  const [style, setStyle] = useState<"sl" | "si" | "kl">("sl");
   const rasi: ChartItem[] = PLANET_IDS.map((id) => ({ id, sign: chart.planets[id].sign, retro: chart.planets[id].retrograde }));
   const nav: ChartItem[] = PLANET_IDS.map((id) => ({ id, sign: chart.planets[id].navamsaSign }));
-  const C = style === "sl" ? SriLankanChart : SouthIndianChart;
+  const C = style === "sl" ? SriLankanChart : style === "kl" ? KeralaChart : SouthIndianChart;
   return (
     <div>
       <div className="no-print mb-4 flex items-center gap-2 text-sm">
         <span className="text-muted">{t("chart.style")}:</span>
-        {(["sl", "si"] as const).map((s) => (
+        {(["sl", "si", "kl"] as const).map((s) => (
           <button key={s} onClick={() => setStyle(s)} className={`rounded-full px-3 py-1 ${style === s ? "bg-amber-300 text-[#1b1236]" : "border border-white/15 text-muted"}`}>
-            {t(s === "sl" ? "chart.sl" : "chart.si")}
+            {s === "kl" ? "Kerala (കേരളം)" : t(s === "sl" ? "chart.sl" : "chart.si")}
           </button>
         ))}
       </div>
@@ -134,7 +135,7 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
 
   const nav = [
     ["chart", t("chart.rasi")], ["facts", t("tab.overview")], ["planets", t("tab.planets")], ["reading", t("tab.reading")],
-    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["monthly", "📅 මාසික"], ["nakshatra", "⭐ නැකත"], ["events", "🎯 කවදාද"], ["foreign", "✈️ PR / Abroad"], ["forecast", "🔭 10 Years"], ["remedies", "🪔 Remedies"],
+    ["houses", "12 Houses"], ["yogas", t("tab.yogas")], ["dasha", t("tab.dasha")], ["transit", t("tab.transit")], ["monthly", "📅 මාසික"], ["nakshatra", "⭐ නැකත"], ["events", "🎯 කවදාද"], ["foreign", "✈️ PR / Abroad"], ["life", "🧭 Life 20"], ["forecast", "🔭 10/20 Years"], ["remedies", "🪔 Remedies"],
   ];
 
   return (
@@ -397,6 +398,8 @@ export function HoroscopeReport({ chart, onEdit }: { chart: Chart; onEdit: () =>
       <LifeEvents chart={chart} />
 
       <ForeignSettlement chart={chart} />
+
+      <LifeAnalysis chart={chart} />
 
       <TenYearForecast chart={chart} />
 
