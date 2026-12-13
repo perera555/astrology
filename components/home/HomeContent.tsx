@@ -48,6 +48,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
     ],
   },
   {
+    href: "/muhurtham", icon: "🗓️", key: "nav.muhurtham", color: "from-emerald-400/30 to-teal-900/10",
+    text: [
+      "Muhurtham — good days for marriage, house-warming and new work, from the sunrise panchanga and your birth star.",
+      "මුහුර්තය — විවාහය, ගෘහ ප්‍රවේශය සහ නව කටයුතු සඳහා සුබ දින, හිරු උදාවේ පංචාංගය සහ ඔබේ උපන් නැකත අනුව.",
+      "முகூர்த்தம் — திருமணம், கிரகப்பிரவேசம், புதிய தொழிலுக்கு நல்ல நாட்கள்.",
+    ],
+  },
+  {
     href: "/remedies", icon: "🪔", key: "nav.remedies", color: "from-orange-400/30 to-rose-800/10",
     text: [
       "Remedies from your own chart — Sri Lankan, Kerala parihara and universal life changes, with the timing that matters now.",

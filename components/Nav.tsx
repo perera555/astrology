@@ -13,6 +13,7 @@ const LINKS: { href: string; key: DictKey; icon: string }[] = [
   { href: "/karma", key: "nav.karma", icon: "☸️" },
   { href: "/remedies", key: "nav.remedies", icon: "🪔" },
   { href: "/porutham", key: "nav.porutham", icon: "💞" },
+  { href: "/muhurtham", key: "nav.muhurtham", icon: "🗓️" },
   { href: "/numerology", key: "nav.numerology", icon: "🔢" },
   { href: "/aura", key: "nav.aura", icon: "🌈" },
   { href: "/future", key: "nav.future", icon: "❓" },

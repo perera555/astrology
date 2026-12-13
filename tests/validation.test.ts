@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { computeChart, lahiriAyanamsa, siderealLongitude } from "../lib/astro/engine";
 import { midheaven, sripatiBhava } from "../lib/astro/bhava";
+import { findMuhurtham } from "../lib/astro/muhurtham";
 
 const tropical = (id: Parameters<typeof siderealLongitude>[0], iso: string) => {
   const d = new Date(iso);
@@ -50,6 +51,22 @@ describe("Sripati bhava", () => {
   });
   it("Rahu and Ketu sit in opposite bhavas", () => {
     expect(((b.placement.Rahu - b.placement.Ketu + 12) % 12)).toBe(6);
+  });
+});
+
+describe("Muhurtham (sunrise panchanga)", () => {
+  const c = computeChart({ name: "T", date: "1985-03-18", time: "02:35", place: "Colombo", lat: 6.93, lon: 79.85, timezone: "Asia/Colombo", gender: "male" });
+  const days = findMuhurtham(c, "marriage", new Date("2024-04-07T12:00:00Z"), 5);
+  it("returns consecutive local dates with sunrise around 06:00 Colombo time", () => {
+    expect(days.map((d) => d.date)).toEqual(["2024-04-08", "2024-04-09", "2024-04-10", "2024-04-11", "2024-04-12"]);
+    for (const d of days) {
+      const h = Number(d.sunrise.toLocaleString("en-GB", { timeZone: "Asia/Colombo", hour: "2-digit", hour12: false }));
+      expect(h).toBe(6);
+    }
+  });
+  it("8 Apr 2024 is a Monday near the new moon (tithi 29 or 30)", () => {
+    expect(days[0].weekday).toBe(1);
+    expect([29, 30]).toContain(days[0].tithi);
   });
 });
 
