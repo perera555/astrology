@@ -40,7 +40,10 @@ async function secret() {
   cachedSecret = s;
   return s;
 }
-const DEFAULT_PIN = process.env.ADMIN_PIN || "4582";
+// The first (owner) PIN must come from the ADMIN_PIN environment variable in production.
+// Only local development falls back to a temporary development PIN.
+const DEFAULT_PIN = process.env.ADMIN_PIN || (process.env.NODE_ENV === "production" ? null : "4582");
+export const ownerPinConfigured = () => DEFAULT_PIN !== null;
 
 const hashPin = (pin: string, salt: string) => scryptSync(pin, salt, 32).toString("hex");
 export const toPublic = ({ salt: _s, pinHash: _h, ...rest }: Admin): PublicAdmin => rest;
@@ -48,6 +51,7 @@ export const toPublic = ({ salt: _s, pinHash: _h, ...rest }: Admin): PublicAdmin
 export async function getAdmins(): Promise<Admin[]> {
   let admins = await getJSON<Admin[]>("admins", []);
   if (admins.length === 0) {
+    if (!DEFAULT_PIN) return []; // production without ADMIN_PIN: nobody can log in until it is set
     const salt = randomBytes(16).toString("hex");
     admins = [
       { id: randomUUID(), name: "Main Admin", role: "owner", salt, pinHash: hashPin(DEFAULT_PIN, salt), createdAt: new Date().toISOString(), createdBy: "system" },
@@ -63,8 +67,16 @@ function pinMatches(a: Admin, pin: string) {
   return h.length === s.length && timingSafeEqual(h, s);
 }
 
+/** PIN accepted at login (existing PINs may be 4 digits). */
 export function validPin(pin: unknown): pin is string {
-  return typeof pin === "string" && /^\d{4,8}$/.test(pin);
+  return typeof pin === "string" && /^\d{4,12}$/.test(pin);
+}
+/** PIN required when creating or changing a PIN: at least 6 digits, not trivial. */
+export function strongPin(pin: unknown): pin is string {
+  if (typeof pin !== "string" || !/^\d{6,12}$/.test(pin)) return false;
+  if (/^(\d)\1+$/.test(pin)) return false; // 111111
+  const asc = "0123456789012", desc = "9876543210987";
+  return !asc.includes(pin) && !desc.includes(pin); // 123456, 987654
 }
 
 export async function createAdmin(name: string, pin: string, createdBy: string) {

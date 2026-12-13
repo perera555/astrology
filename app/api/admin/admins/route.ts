@@ -1,4 +1,4 @@
-import { createAdmin, currentAdmin, deleteAdmin, getAdmins, toPublic, unauthorized, validPin } from "@/lib/server/admin";
+import { createAdmin, currentAdmin, deleteAdmin, getAdmins, toPublic, unauthorized, strongPin } from "@/lib/server/admin";
 
 export async function GET() {
   const admin = await currentAdmin();
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   if (!admin) return unauthorized();
   const { name, pin } = await request.json().catch(() => ({}));
   if (typeof name !== "string" || !name.trim()) return Response.json({ error: "Name is required" }, { status: 400 });
-  if (!validPin(pin)) return Response.json({ error: "PIN must be 4–8 digits" }, { status: 400 });
+  if (!strongPin(pin)) return Response.json({ error: "PIN must be 6–12 digits and not simple (like 111111 or 123456)" }, { status: 400 });
   try {
     const created = await createAdmin(name, pin, admin.name);
     return Response.json({ admin: toPublic(created) });

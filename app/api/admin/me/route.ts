@@ -1,4 +1,4 @@
-import { changePin, currentAdmin, toPublic, unauthorized, validPin } from "@/lib/server/admin";
+import { changePin, currentAdmin, toPublic, unauthorized, strongPin } from "@/lib/server/admin";
 import { storeMode } from "@/lib/server/store";
 
 export async function GET() {
@@ -12,7 +12,7 @@ export async function PATCH(request: Request) {
   const admin = await currentAdmin();
   if (!admin) return unauthorized();
   const { pin } = await request.json().catch(() => ({}));
-  if (!validPin(pin)) return Response.json({ error: "PIN must be 4–8 digits" }, { status: 400 });
+  if (!strongPin(pin)) return Response.json({ error: "PIN must be 6–12 digits and not simple (like 111111 or 123456)" }, { status: 400 });
   try {
     await changePin(admin.id, pin);
     return Response.json({ ok: true });

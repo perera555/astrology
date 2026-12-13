@@ -22,7 +22,7 @@ Planet positions come from `astronomy-engine` and use the sidereal (Lahiri) ayan
 
 ## Admin
 
-- The first admin is **Main Admin**, created automatically with PIN `4582`. You can also set `ADMIN_PIN` before the first login.
+- The first admin is **Main Admin**. Its PIN comes from the `ADMIN_PIN` environment variable — required in production (set it in Vercel → Settings → Environment Variables). Local development uses a temporary development PIN.
 - **Change the PIN after the first login** (Admin → Settings). This repository is public.
 - Admins can add other admins. Each admin needs a unique 4–8 digit PIN.
 
@@ -32,7 +32,7 @@ Planet positions come from `astronomy-engine` and use the sidereal (Lahiri) ayan
 |---|---|
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | **Required on Vercel** to save admins, updates and stats permanently. Add *Upstash for Redis* from Vercel → Storage → Marketplace, and it sets these for you. Without them, data is stored in `.data/store.json`, which only works locally. |
 | `ANTHROPIC_API_KEY` | Automatic Sinhala, Singlish and Tamil translation of the readings, and automatic palm-photo analysis. Without it, readings stay in English and palm options are chosen by hand. |
-| `ADMIN_PIN` | Optional. The first admin's PIN (default `4582`). |
+| `ADMIN_PIN` | **Required in production.** The first (owner) admin PIN, 6–12 digits. |
 | `ADMIN_SESSION_SECRET` | Optional. If not set, a random secret is generated and stored. |
 
 ## Development

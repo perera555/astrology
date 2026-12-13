@@ -33,7 +33,7 @@ function PinPad({ onLogin }: { onLogin: (a: Admin) => void }) {
   const press = (k: string) => {
     if (k === "⌫") return setPin(pin.slice(0, -1));
     if (k === "✓") return submit();
-    if (pin.length < 8) setPin(pin + k);
+    if (pin.length < 12) setPin(pin + k);
   };
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -273,9 +273,9 @@ export default function AdminClient() {
             <p className="font-display text-xl text-amber-100">Add a new admin</p>
             <div><label className="label">Name</label><input className="input" value={newAdmin.name} onChange={(e) => setNewAdmin({ ...newAdmin, name: e.target.value })} placeholder="e.g. Nimal" /></div>
             <div>
-              <label className="label">PIN for the new admin (4–8 digits, must be unique)</label>
+              <label className="label">PIN for the new admin (6–12 digits, not simple like 123456, must be unique)</label>
               <div className="flex gap-2">
-                <input className="input font-display text-2xl tracking-[0.5em]" inputMode="numeric" maxLength={8} value={newAdmin.pin} onChange={(e) => setNewAdmin({ ...newAdmin, pin: e.target.value.replace(/\D/g, "") })} placeholder="0000" />
+                <input className="input font-display text-2xl tracking-[0.5em]" inputMode="numeric" maxLength={12} value={newAdmin.pin} onChange={(e) => setNewAdmin({ ...newAdmin, pin: e.target.value.replace(/\D/g, "") })} placeholder="000000" />
                 <button type="button" className="btn-ghost shrink-0 text-sm" onClick={() => {
                   const r = new Uint32Array(1);
                   crypto.getRandomValues(r);
@@ -284,7 +284,7 @@ export default function AdminClient() {
               </div>
               <p className="mt-1 text-xs text-muted">The PIN is shown so you can give it to the new admin. Use a different PIN for each admin.</p>
             </div>
-            <button className="btn-gold" disabled={!newAdmin.name.trim() || newAdmin.pin.length < 4} onClick={async () => {
+            <button className="btn-gold" disabled={!newAdmin.name.trim() || newAdmin.pin.length < 6} onClick={async () => {
               const r = await guard(api("/api/admin/admins", "POST", newAdmin));
               if (r) { setCreated({ ...newAdmin }); flash(true, `Admin ${newAdmin.name} added`); setNewAdmin({ name: "", pin: "" }); load(); }
             }}>Add admin</button>
@@ -322,7 +322,7 @@ export default function AdminClient() {
       {tab === "settings" && (
         <div className="mt-6 max-w-md glass space-y-4 p-6">
           <p className="font-display text-xl text-amber-100">Change my PIN</p>
-          <input className="input tracking-[0.5em]" inputMode="numeric" maxLength={8} value={newPin} onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))} placeholder="New PIN" />
+          <input className="input tracking-[0.5em]" inputMode="numeric" maxLength={12} value={newPin} onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))} placeholder="New PIN" />
           <button className="btn-gold" disabled={newPin.length < 4} onClick={async () => {
             const r = await guard(api("/api/admin/me", "PATCH", { pin: newPin }));
             if (r) { flash(true, "PIN changed"); setNewPin(""); }
