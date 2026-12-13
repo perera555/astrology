@@ -7,7 +7,7 @@ import InstallApp from "@/components/InstallApp";
 
 type NavLink = { href: string; key: DictKey; icon: string };
 // Menu grouped by tradition, so each system has its own clear place.
-const GROUPS: { key: DictKey; icon: string; links: NavLink[] }[] = [
+export const GROUPS: { key: DictKey; icon: string; links: NavLink[] }[] = [
   {
     key: "grp.lanka", icon: "🇱🇰", links: [
       { href: "/combined", key: "nav.combined", icon: "🔱" },

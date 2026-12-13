@@ -5,6 +5,7 @@ import CosmicScene from "@/components/CosmicScene";
 import Tilt from "@/components/Tilt";
 import LatestUpdates from "@/components/LatestUpdates";
 import InstallApp from "@/components/InstallApp";
+import { GROUPS } from "@/components/Nav";
 
 const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, string, string]; color: string }[] = [
   {
@@ -183,6 +184,70 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "அமெரிக்காவின் மாயன் சோல்கின் — உங்கள் நாள் சின்னம், தொனி, ஹாப் தேதி மற்றும் ஆண்டு பலன்கள்.",
     ],
   },
+  {
+    href: "/jaimini", icon: "🔱", key: "nav.jaimini", color: "from-orange-400/30 to-red-900/10",
+    text: [
+      "Jaimini astrology — chara karakas (Atmakaraka and the soul's purpose), arudha padas, sign aspects and Chara Dasha periods.",
+      "ජෛමිනි ජ්‍යොතිෂය — චර කාරක (ආත්මකාරක), ආරූඪ පද, රාශි දෘෂ්ටි සහ චර දශා කාල.",
+      "ஜைமினி ஜோதிடம் — சர காரகர்கள், ஆரூட பதங்கள், ராசி திருஷ்டி, சர தசை.",
+    ],
+  },
+  {
+    href: "/tajika", icon: "📅", key: "nav.tajika", color: "from-yellow-400/30 to-orange-900/10",
+    text: [
+      "Tajika Varshaphal — your annual horoscope from the solar return: Muntha, year lords, Tajika aspects, Sahams and Mudda Dasha.",
+      "තාජික වර්ෂඵල — සූර්ය ප්‍රත්‍යාගමනයෙන් වාර්ෂික කේන්දරය: මුන්තා, වසරේ අධිපතීන්, සහම් සහ මුද්දා දශාව.",
+      "தாஜிக வருஷபலன் — ஆண்டு ஜாதகம், முந்தா, சகம்கள், முத்தா தசை.",
+    ],
+  },
+  {
+    href: "/kp", icon: "⭐", key: "nav.kp", color: "from-sky-400/30 to-indigo-900/10",
+    text: [
+      "KP (Krishnamurti Paddhati) — Placidus cusps, star-lord and sub-lord of every planet and house, significators and ruling planets for yes/no timing.",
+      "කේ.පී. — ප්ලැසිඩස් භාව, සෑම ග්‍රහයෙකුගේම නක්ෂත්‍ර හා උප අධිපති, සංකේතක සහ පාලක ග්‍රහයින්.",
+      "கே.பி. — பிளாசிடஸ் பாவங்கள், நட்சத்திர மற்றும் உப அதிபதிகள், காரகர்கள்.",
+    ],
+  },
+  {
+    href: "/ziwei", icon: "🟣", key: "nav.ziwei", color: "from-purple-500/30 to-fuchsia-900/10",
+    text: [
+      "Zi Wei Dou Shu (Chinese Purple Star) — 12-palace chart from your lunar birth date: 14 major stars, Four Transformations, 10-year decades and the annual palace.",
+      "සි වෙයි දෝ ෂූ (චීන දම් තරුව) — චන්ද්‍ර උපන් දිනයෙන් භාව 12 කේන්දරය: ප්‍රධාන තරු 14, සිව් පරිවර්තන, දශක සහ වාර්ෂික භාවය.",
+      "சி வெய் டூ ஷு — 12 பாவ சீன ஜாதகம், 14 முக்கிய நட்சத்திரங்கள்.",
+    ],
+  },
+  {
+    href: "/tuvi", icon: "🇻🇳", key: "nav.tuvi", color: "from-red-500/30 to-yellow-800/10",
+    text: [
+      "Tử Vi Đẩu Số (Vietnamese Purple Star) — lá số from the Vietnamese lunar calendar with Vietnamese star names, Tràng Sinh cycle and đại hạn.",
+      "ටූ වී (වියට්නාම දම් තරුව) — වියට්නාම චන්ද්‍ර දින දර්ශනයෙන් කේන්දරය, වියට්නාම තරු නම් සහ දශක.",
+      "து வி (வியட்நாம்) — வியட்நாம் சந்திர நாட்காட்டியில் ஜாதகம்.",
+    ],
+  },
+  {
+    href: "/saju", icon: "🇰🇷", key: "nav.saju", color: "from-blue-500/30 to-rose-800/10",
+    text: [
+      "Korean Saju (사주팔자) — four pillars with Ten Gods, hidden stems, 12 life stages, 10-year luck pillars (대운) and yearly pillars (세운).",
+      "කොරියානු සජු — දස දෙවිවරු, සැඟවුණු කඳන්, ජීවිත අවධි 12, අවුරුදු 10 වාසනා කුළුණු සහ වාර්ෂික කුළුණු සහිත කුළුණු හතර.",
+      "கொரிய சாஜு — நான்கு தூண்கள், பத்து தெய்வங்கள், 10 ஆண்டு அதிர்ஷ்ட தூண்கள்.",
+    ],
+  },
+  {
+    href: "/japan", icon: "⛩️", key: "nav.japan", color: "from-rose-400/30 to-red-900/10",
+    text: [
+      "Japanese Onmyōdō & Kyūsei (Nine Star Ki) — your natal star, the year's lucky and unlucky directions, ehō, rokuyō and day notes from the old calendar.",
+      "ජපන් ඔන්මියෝදෝ සහ කියුසෙයි — උපන් තරුව, වසරේ සුබ/අසුබ දිශා, ඒහෝ, රොකුයෝ සහ පැරණි දින දර්ශන සටහන්.",
+      "ஜப்பானிய ஒன்மியோடோ — ஒன்பது நட்சத்திரம், அதிர்ஷ்ட திசைகள், ரொகுயோ.",
+    ],
+  },
+  {
+    href: "/tibetan", icon: "🏔️", key: "nav.tibetan", color: "from-amber-500/30 to-red-950/10",
+    text: [
+      "Tibetan astrology — year animal and element, soul, life force, body and power elements, birth Mewa, obstacle years and your Tibetan calendar date.",
+      "ටිබෙට් ජ්‍යොතිෂය — වසරේ සත්වයා හා මූලද්‍රව්‍යය, ආත්මය, ජීවන බලය, ශරීරය සහ බලය, මේවා අංකය සහ බාධක වසර.",
+      "திபெத்திய ஜோதிடம் — ஆண்டு விலங்கு, மூலகங்கள், மேவா, தடை ஆண்டுகள்.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [
@@ -222,20 +287,25 @@ export default function HomeContent() {
       <section className="mx-auto max-w-7xl px-4">
         <LatestUpdates />
         <h2 className="mt-10 text-center font-display text-3xl md:text-4xl"><span className="gold-text">{t("home.explore")}</span></h2>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {SECTIONS.map((s) => (
-            <Link key={s.href} href={s.href} className="block">
-              <Tilt>
-                <div className={`glass relative h-full overflow-hidden bg-gradient-to-br p-6 ${s.color}`}>
-                  <div className="pop text-5xl drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]">{s.icon}</div>
-                  <h3 className="pop mt-4 font-display text-2xl text-amber-100">{t(s.key)}</h3>
-                  <p className="mt-3 text-sm text-muted">{s.text[L]}</p>
-                  <p className="mt-5 text-sm text-amber-200">{t("open")} →</p>
-                </div>
-              </Tilt>
-            </Link>
-          ))}
-        </div>
+        {GROUPS.map((g) => (
+          <div key={g.key} className="mt-12">
+            <h3 className="font-display text-2xl text-amber-200 md:text-3xl">{g.icon} {t(g.key)}</h3>
+            <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {g.links.map((l) => SECTIONS.find((s) => s.href === l.href)).filter((s) => s !== undefined).map((s) => (
+                <Link key={s.href} href={s.href} className="block">
+                  <Tilt>
+                    <div className={`glass relative h-full overflow-hidden bg-gradient-to-br p-6 ${s.color}`}>
+                      <div className="pop text-5xl drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]">{s.icon}</div>
+                      <h3 className="pop mt-4 font-display text-2xl text-amber-100">{t(s.key)}</h3>
+                      <p className="mt-3 text-sm text-muted">{s.text[L]}</p>
+                      <p className="mt-5 text-sm text-amber-200">{t("open")} →</p>
+                    </div>
+                  </Tilt>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
 
         <div className="mt-20 grid gap-6 md:grid-cols-3">
           {FEATURES.map(([i, title, d]) => (
