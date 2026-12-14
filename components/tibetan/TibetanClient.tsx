@@ -6,6 +6,8 @@ import { ChartDownload } from "@/components/Charts";
 import type { BirthInput } from "@/lib/astro/engine";
 import { ELEMENT_ROLE, MEWA, REL_TEXT, T_ANIMALS, T_ELEMENTS, tibetanChart, yearReading, type TibetanChart } from "@/lib/tibetan/engine";
 import { useLang } from "@/lib/i18n";
+import SystemReading from "@/components/SystemReading";
+import { tibetanReading } from "@/lib/readings/tibetan";
 
 const LOSHU = [4, 9, 2, 3, 5, 7, 8, 1, 6];
 const KEYS = ["la", "sog", "lu", "wangthang"] as const;
@@ -74,6 +76,7 @@ export default function TibetanClient() {
   const [year, setYear] = useState<number | null>(null);
   const c = useMemo(() => (input ? tibetanChart(input.date, input.gender) : null), [input]);
   const years = useMemo(() => (c && year ? Array.from({ length: 10 }, (_, i) => yearReading(c, year - 2 + i)) : []), [c, year]);
+  const reading = useMemo(() => (c ? tibetanReading(c, new Date().getFullYear()) : null), [c]);
   const el = (i: number) => `${T_ELEMENTS[i].en} ${T_ELEMENTS[i].bo}${si ? ` (${T_ELEMENTS[i].si})` : ""}`;
   const strongest = c ? KEYS.filter((k) => c[k] === c.sog) : [];
 
@@ -139,6 +142,8 @@ export default function TibetanClient() {
               ))}
             </div>
           </section>
+
+          {reading && <SystemReading r={reading} />}
 
           <section className="glass p-5 text-xs text-muted">
             <p className="font-semibold text-amber-200">{T("Method & background", "ක්‍රමය සහ පසුබිම")}</p>

@@ -7,6 +7,8 @@ import { STEM_ZH, BRANCH_ZH } from "@/lib/eastern/lunar";
 import type { BirthInput } from "@/lib/astro/engine";
 import { annualView, CHANGSHENG, HUA, JU_NAME, PALACES, STARS, STAR_TEXT, ziweiChart } from "@/lib/ziwei/engine";
 import { useLang } from "@/lib/i18n";
+import SystemReading from "@/components/SystemReading";
+import { ziweiReading } from "@/lib/readings/ziwei";
 
 const ANIMAL_CN = ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"];
 // Vietnamese zodiac: Buffalo instead of Ox, Cat instead of Rabbit.
@@ -24,6 +26,7 @@ export default function ZiweiClient({ variant }: { variant: "cn" | "vn" }) {
   const [sel, setSel] = useState<number | null>(null);
   const c = useMemo(() => (input ? ziweiChart(input, vn ? "VN" : "CN") : null), [input, vn]);
   const yv = useMemo(() => (c && year ? annualView(c, year) : null), [c, year]);
+  const reading = useMemo(() => (c ? ziweiReading(c, variant, new Date().getFullYear()) : null), [c, variant]);
   const starName = (id: string) => (vn ? `${STARS[id].vi}` : `${STARS[id].zh} ${STARS[id].py}`) + ` (${STARS[id].en})`;
   const palName = (i: number) => `${vn ? PALACES[i].vi : PALACES[i].zh} — ${si ? PALACES[i].si : PALACES[i].en}`;
   const yearLabel = (y: number, s: number, b: number) => (vn ? `${CAN_VN[s]} ${ANIMAL_VN[b]}` : `${STEM_ZH[s]}${BRANCH_ZH[b]} ${ANIMAL_CN[b]}`) + ` ${y}`;
@@ -143,6 +146,8 @@ export default function ZiweiClient({ variant }: { variant: "cn" | "vn" }) {
               <p className="text-xs text-muted">{T("Prosperity (祿) marks where the year brings gain, Obstacle (忌) where it brings trouble. Read the year palace together with the decade palace.", "සමෘද්ධිය (祿) වසර ලාභ ගෙනෙන තැනත්, බාධාව (忌) කරදර ගෙනෙන තැනත් පෙන්වයි.")}</p>
             </div>
           </section>
+
+          {reading && <SystemReading r={reading} />}
 
           <section className="glass p-5 text-xs text-muted">
             <p className="font-semibold text-amber-200">{T("Method", "ක්‍රමය")}</p>

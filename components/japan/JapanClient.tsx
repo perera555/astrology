@@ -9,6 +9,8 @@ import {
   dayNotes, eho, japaneseChart, yearBoard,
 } from "@/lib/japan/engine";
 import { useLang } from "@/lib/i18n";
+import SystemReading from "@/components/SystemReading";
+import { japanReading } from "@/lib/readings/japan";
 
 function BoardSvg({ yb, honmei }: { yb: ReturnType<typeof yearBoard>; honmei: number }) {
   const ref = useRef<SVGSVGElement>(null);
@@ -54,6 +56,7 @@ export default function JapanClient() {
   const c = useMemo(() => (input ? japaneseChart(input) : null), [input]);
   const yb = useMemo(() => (c && year ? yearBoard(year, c.honmei) : null), [c, year]);
   const td = useMemo(() => (today ? dayNotes(today) : null), [today]);
+  const reading = useMemo(() => (c && input ? japanReading(c, input.gender, Number(input.date.slice(0, 4)), new Date().getFullYear()) : null), [c, input]);
   const ehoY = year ? eho(year) : null;
   const eto = (s: number, b: number) => `${STEM_KANJI[s]}${BRANCH_KANJI[b]} (${STEM_JA[s]}・${BRANCH_JA[b]})`;
   const dirName = (d: string) => `${DIR_JA[d]} ${d}`;
@@ -118,6 +121,8 @@ export default function JapanClient() {
               <p>十二直 <b>{CHOKU[td.choku].kanji}</b> — {CHOKU[td.choku].en}</p>
             </section>
           )}
+
+          {reading && <SystemReading r={reading} />}
 
           <section className="glass p-5 text-xs text-muted">
             <p className="font-semibold text-amber-200">{T("Method & history", "ක්‍රමය සහ ඉතිහාසය")}</p>

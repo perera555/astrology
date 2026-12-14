@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import type { BirthInput } from "@/lib/astro/engine";
+import type { SystemReading } from "@/lib/readings/types";
+import { computeSaju } from "@/lib/saju/engine";
+import { sajuReading } from "@/lib/readings/saju";
+import { ziweiChart } from "@/lib/ziwei/engine";
+import { ziweiReading } from "@/lib/readings/ziwei";
+import { japaneseChart } from "@/lib/japan/engine";
+import { japanReading } from "@/lib/readings/japan";
+import { tibetanChart } from "@/lib/tibetan/engine";
+import { tibetanReading } from "@/lib/readings/tibetan";
+
+const people: BirthInput[] = [
+  { name: "A", gender: "male", date: "1990-06-15", time: "10:30", place: "Colombo", lat: 6.93, lon: 79.85, timezone: "Asia/Colombo" },
+  { name: "B", gender: "female", date: "1984-02-03", time: "23:40", place: "Seoul", lat: 37.57, lon: 126.98, timezone: "Asia/Seoul" },
+  { name: "C", gender: "female", date: "2001-11-30", time: "04:05", place: "Tokyo", lat: 35.68, lon: 139.69, timezone: "Asia/Tokyo" },
+];
+const NOW = 2026;
+
+function check(r: SystemReading) {
+  expect(r.overview.length).toBeGreaterThan(0);
+  expect(r.areas.length).toBeGreaterThanOrEqual(5);
+  for (const a of r.areas) {
+    expect(a.text.length).toBeGreaterThan(0);
+    for (const [en, si] of [...a.text, ...a.why]) {
+      expect(en.trim().length, `${r.id}/${a.area} en`).toBeGreaterThan(5);
+      expect(si.trim().length, `${r.id}/${a.area} si`).toBeGreaterThan(5);
+      expect(en).not.toMatch(/undefined|NaN/);
+      expect(si).not.toMatch(/undefined|NaN/);
+    }
+  }
+  expect(r.timing.length).toBe(21);
+  expect(r.timing.filter((t) => t.past).length).toBe(10);
+  expect(r.timing.filter((t) => t.current).length).toBe(1);
+  for (const t of r.timing) for (const s of [...t.when, ...t.text]) expect(s).not.toMatch(/undefined|NaN/);
+  expect(r.remedies.length).toBeGreaterThan(0);
+}
+
+describe("written readings", () => {
+  for (const p of people) {
+    it(`Saju ${p.name}`, () => check(sajuReading(computeSaju(p), p.gender, NOW)));
+    it(`Zi Wei ${p.name}`, () => check(ziweiReading(ziweiChart(p, "CN"), "cn", NOW)));
+    it(`Tu Vi ${p.name}`, () => check(ziweiReading(ziweiChart(p, "VN"), "vn", NOW)));
+    it(`Japan ${p.name}`, () => check(japanReading(japaneseChart(p), p.gender, Number(p.date.slice(0, 4)), NOW)));
+    it(`Tibetan ${p.name}`, () => check(tibetanReading(tibetanChart(p.date, p.gender), NOW)));
+  }
+});

@@ -9,6 +9,8 @@ import {
   branchEl, computeSaju, seun, stage, stemEl, strength, tenGod, type Pillar, type Saju,
 } from "@/lib/saju/engine";
 import { useLang } from "@/lib/i18n";
+import SystemReading from "@/components/SystemReading";
+import { sajuReading } from "@/lib/readings/saju";
 
 function PillarsSvg({ s, title }: { s: Saju; title: string }) {
   const ref = useRef<SVGSVGElement>(null);
@@ -64,6 +66,7 @@ export default function SajuClient() {
   const [year, setYear] = useState<number | null>(null);
   const s = useMemo(() => (input ? computeSaju(input, { lmt }) : null), [input, lmt]);
   const st = useMemo(() => (s ? strength(s) : null), [s]);
+  const reading = useMemo(() => (s && input ? sajuReading(s, input.gender, new Date().getFullYear()) : null), [s, input]);
   const years = useMemo(() => (s && year ? Array.from({ length: 10 }, (_, i) => seun(s, year - 2 + i)) : []), [s, year]);
   const gp = (p: Pillar) => `${STEM_HANJA[p.stem]}${BRANCH_HANJA[p.branch]} (${STEM_KO[p.stem]}${BRANCH_KO[p.branch]})`;
   const god = (i: number) => `${TEN_GODS[i].ko} ${TEN_GODS[i].hanja} — ${si ? TEN_GODS[i].si : TEN_GODS[i].en}`;
@@ -178,6 +181,8 @@ export default function SajuClient() {
               ))}
             </div>
           </section>
+
+          {reading && <SystemReading r={reading} />}
 
           <section className="glass p-5 text-xs text-muted">
             <p className="font-semibold text-amber-200">{T("Method", "ක්‍රමය")}</p>
