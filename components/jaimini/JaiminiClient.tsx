@@ -7,6 +7,8 @@ import { PLANETS, PLANET_IDS, SIGNS } from "@/lib/astro/constants";
 import { computeChart, type BirthInput } from "@/lib/astro/engine";
 import { KARAKAMSA_TEXT, jaimini, signAspects } from "@/lib/jaimini/engine";
 import { useLang } from "@/lib/i18n";
+import SystemReading from "@/components/SystemReading";
+import { jaiminiReading } from "@/lib/readings/jaimini";
 
 export default function JaiminiClient() {
   const { lang, planet } = useLang();
@@ -18,6 +20,7 @@ export default function JaiminiClient() {
   const j = useMemo(() => (chart ? jaimini(chart) : null), [chart]);
   const fmt = (d: Date) => d.toLocaleDateString(si ? "si-LK" : "en-GB", { year: "numeric", month: "short", day: "numeric" });
   const now = useMemo(() => (chart ? new Date() : null), [chart]);
+  const reading = useMemo(() => (chart && now ? jaiminiReading(chart, now) : null), [chart, now]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -103,6 +106,8 @@ export default function JaiminiClient() {
               })}
             </div>
           </section>
+
+          {reading && <SystemReading r={reading} />}
 
           <p className="text-center text-xs text-muted">{T("Scorpio and Aquarius have two lords (Mars/Ketu, Saturn/Rahu); the stronger is chosen by Jaimini's rules. Antardashas of Chara Dasha are not shown yet.", "වෘශ්චික සහ කුම්භ රාශිවලට අධිපතීන් දෙදෙනෙකි (කුජ/කේතු, ශනි/රාහු); ජෛමිනි නීති අනුව බලවත් අය තෝරා ඇත. චර දශාවේ අන්තර් දශා තවම පෙන්වා නැත.")}</p>
         </div>

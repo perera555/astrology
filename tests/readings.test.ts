@@ -9,6 +9,8 @@ import { japaneseChart } from "@/lib/japan/engine";
 import { japanReading } from "@/lib/readings/japan";
 import { tibetanChart } from "@/lib/tibetan/engine";
 import { tibetanReading } from "@/lib/readings/tibetan";
+import { computeChart } from "@/lib/astro/engine";
+import { jaiminiReading } from "@/lib/readings/jaimini";
 
 const people: BirthInput[] = [
   { name: "A", gender: "male", date: "1990-06-15", time: "10:30", place: "Colombo", lat: 6.93, lon: 79.85, timezone: "Asia/Colombo" },
@@ -17,7 +19,7 @@ const people: BirthInput[] = [
 ];
 const NOW = 2026;
 
-function check(r: SystemReading) {
+function check(r: SystemReading, periodTiming = false) {
   expect(r.overview.length).toBeGreaterThan(0);
   expect(r.areas.length).toBeGreaterThanOrEqual(5);
   for (const a of r.areas) {
@@ -29,9 +31,14 @@ function check(r: SystemReading) {
       expect(si).not.toMatch(/undefined|NaN/);
     }
   }
-  expect(r.timing.length).toBe(21);
-  expect(r.timing.filter((t) => t.past).length).toBe(10);
-  expect(r.timing.filter((t) => t.current).length).toBe(1);
+  if (periodTiming) {
+    expect(r.timing.length).toBeGreaterThan(0);
+    expect(r.timing.filter((t) => t.current).length).toBeLessThanOrEqual(1);
+  } else {
+    expect(r.timing.length).toBe(21);
+    expect(r.timing.filter((t) => t.past).length).toBe(10);
+    expect(r.timing.filter((t) => t.current).length).toBe(1);
+  }
   for (const t of r.timing) for (const s of [...t.when, ...t.text]) expect(s).not.toMatch(/undefined|NaN/);
   expect(r.remedies.length).toBeGreaterThan(0);
 }
@@ -42,6 +49,7 @@ describe("written readings", () => {
     it(`Zi Wei ${p.name}`, () => check(ziweiReading(ziweiChart(p, "CN"), "cn", NOW)));
     it(`Tu Vi ${p.name}`, () => check(ziweiReading(ziweiChart(p, "VN"), "vn", NOW)));
     it(`Japan ${p.name}`, () => check(japanReading(japaneseChart(p), p.gender, Number(p.date.slice(0, 4)), NOW)));
+    it(`Jaimini ${p.name}`, () => check(jaiminiReading(computeChart(p), new Date(Date.UTC(NOW, 5, 1))), true));
     it(`Tibetan ${p.name}`, () => check(tibetanReading(tibetanChart(p.date, p.gender), NOW)));
   }
 });
