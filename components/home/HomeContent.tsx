@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import { useLang, type DictKey } from "@/lib/i18n";
 import CosmicScene from "@/components/CosmicScene";
