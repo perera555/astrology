@@ -1,6 +1,6 @@
 import * as Astronomy from "astronomy-engine";
 import { DASHA_ORDER, DASHA_YEARS, NAKSHATRAS, PLANET_IDS, SIGNS, type PlanetId } from "../astro/constants";
-import { lahiriAyanamsa, localToUtc, siderealLongitude, type BirthInput } from "../astro/engine";
+import { buildDashas, lahiriAyanamsa, localToUtc, siderealLongitude, type BirthInput, type DashaPeriod } from "../astro/engine";
 
 /**
  * Krishnamurti Paddhati (KP) — Prof. K. S. Krishnamurti's stellar system.
@@ -94,6 +94,9 @@ export interface KpChart {
   cuspLords: ReturnType<typeof kpLords>[];
   significators: { house: number; levels: [PlanetId[], PlanetId[], PlanetId[], PlanetId[]] }[];
   planetHouses: Record<PlanetId, number[]>;
+  /** Vimshottari dasha from the Moon's KP longitude. */
+  dashas: DashaPeriod[];
+  utc: Date;
 }
 
 const houseOf = (cusps: number[], lon: number) => {
@@ -130,7 +133,7 @@ export function kpChart(input: BirthInput): KpChart {
     const inStar = (set: PlanetId[]) => PLANET_IDS.filter((p) => set.includes(planets[p].lords.star));
     return { house: h, levels: [inStar(occ), occ, inStar([lord]), [lord]] as [PlanetId[], PlanetId[], PlanetId[], PlanetId[]] };
   });
-  return { ayanamsa: ay, cusps, planets, cuspLords, significators, planetHouses };
+  return { ayanamsa: ay, cusps, planets, cuspLords, significators, planetHouses, dashas: buildDashas(planets.Moon.lon, utc), utc };
 }
 
 /** Ruling planets at a moment and place (used to confirm timing in KP). */

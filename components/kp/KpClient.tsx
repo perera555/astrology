@@ -7,6 +7,8 @@ import { PLANETS, PLANET_IDS, SIGNS, type PlanetId } from "@/lib/astro/constants
 import type { BirthInput } from "@/lib/astro/engine";
 import { kpChart, kpPromise, rulingPlanets } from "@/lib/kp/engine";
 import { useLang } from "@/lib/i18n";
+import SystemReading from "@/components/SystemReading";
+import { kpReading } from "@/lib/readings/kp";
 
 const dms = (lon: number) => {
   const d = lon % 30;
@@ -22,6 +24,8 @@ export default function KpClient() {
   const [input, setInput] = useState<BirthInput | null>(null);
   const k = useMemo(() => (input ? kpChart(input) : null), [input]);
   const promise = useMemo(() => (k ? kpPromise(k) : []), [k]);
+  const year = useMemo(() => (k ? new Date().getFullYear() : null), [k]);
+  const reading = useMemo(() => (k && year ? kpReading(k, year) : null), [k, year]);
   const rp = useMemo(() => (input ? rulingPlanets(new Date(), input.lat, input.lon, input.timezone) : null), [input]);
 
   return (
@@ -122,6 +126,7 @@ export default function KpClient() {
               </tbody>
             </table>
           </section>
+          {reading && <SystemReading r={reading} />}
           <p className="text-center text-xs text-muted">{T("KP ayanamsa per the Krishnamurti epoch value; mean node used for Rahu/Ketu. Small differences from other KP software are possible.", "කේ.පී. අයනාංශය ක්‍රිෂ්ණමූර්ති මූලික අගය අනුව; රාහු/කේතු සඳහා මධ්‍යම පාතය. අනෙක් කේ.පී. මෘදුකාංග සමඟ කුඩා වෙනස්කම් ඇති විය හැක.")}</p>
         </div>
       )}

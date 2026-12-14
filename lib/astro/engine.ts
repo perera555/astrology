@@ -151,7 +151,7 @@ function addYears(d: Date, years: number) {
   return new Date(d.getTime() + years * 365.2425 * 86400000);
 }
 
-function buildDashas(moonLon: number, birth: Date): DashaPeriod[] {
+export function buildDashas(moonLon: number, birth: Date): DashaPeriod[] {
   const span = 360 / 27;
   const nk = nakshatraOf(moonLon);
   const startLord = NAKSHATRAS[nk].lord;
