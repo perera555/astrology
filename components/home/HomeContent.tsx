@@ -304,6 +304,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "பாரசீக ஜோதிடம் — பாரசீக நாட்காட்டி, குரு-சனி பெரும் சேர்க்கை, நவ்ரூஸ் ஜாதகம்.",
     ],
   },
+  {
+    href: "/arabic", icon: "✨", key: "nav.arabic", color: "from-amber-500/30 to-emerald-950/10",
+    text: [
+      "Arabic astrology — al-Bīrūnī's Lot of Fortune and Lot of the Absent, and the fifteen Behenian fixed stars (Regulus, Spica, Algol, Aldebaran…) touching your chart.",
+      "අරාබි ජ්‍යොතිෂය — අල්-බිරූනිගේ භාග්‍ය හා නොපෙනෙන දේ පිළිබඳ ලක්ෂ්‍ය, සහ ඔබේ කේන්දරය ස්පර්ශ කරන බෙහෙනියන් ස්ථාවර තාරකා පහළොව.",
+      "அரபு ஜோதிடம் — அல்-பிரூனியின் புள்ளிகள், பெஹெனியன் நட்சத்திரங்கள்.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [

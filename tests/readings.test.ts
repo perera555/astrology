@@ -23,6 +23,8 @@ import { evolutionaryChart } from "@/lib/evolutionary/engine";
 import { evolutionaryReading } from "@/lib/readings/evolutionary";
 import { persianChart } from "@/lib/persian/engine";
 import { persianReading } from "@/lib/readings/persian";
+import { arabicChart } from "@/lib/arabic/engine";
+import { arabicReading } from "@/lib/readings/arabic";
 
 const people: BirthInput[] = [
   { name: "A", gender: "male", date: "1990-06-15", time: "10:30", place: "Colombo", lat: 6.93, lon: 79.85, timezone: "Asia/Colombo" },
@@ -68,6 +70,7 @@ describe("written readings", () => {
     it(`Uranian ${p.name}`, () => check(uranianReading(uranianChart(p), NOW)));
     it(`Evolutionary ${p.name}`, () => check(evolutionaryReading(evolutionaryChart(p), NOW)));
     it(`Persian ${p.name}`, () => check(persianReading(persianChart(p), NOW)));
+    it(`Arabic ${p.name}`, () => check(arabicReading(arabicChart(p), NOW)));
     it(`Tibetan ${p.name}`, () => check(tibetanReading(tibetanChart(p.date, p.gender), NOW)));
   }
 });
