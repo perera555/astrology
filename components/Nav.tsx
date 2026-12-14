@@ -64,6 +64,7 @@ export const GROUPS: { key: DictKey; icon: string; links: NavLink[] }[] = [
   {
     key: "grp.ancient", icon: "🏺", links: [
       { href: "/babylonian", key: "nav.babylonian", icon: "🏛️" },
+      { href: "/egyptian", key: "nav.egyptian", icon: "𓂀" },
     ],
   },
   {

@@ -328,6 +328,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "பாபிலோனிய ஜோதிடம் — உலகின் பழமையான ஜாதகங்கள், அக்காடிய ராசிப் பெயர்கள், கிரகணங்கள்.",
     ],
   },
+  {
+    href: "/egyptian", icon: "𓂀", key: "nav.egyptian", color: "from-indigo-600/30 to-amber-900/10",
+    text: [
+      "Egyptian decans — the 36 star-groups of Egyptian star-clocks: your rising 'hour-star' and the decan of every planet, with Egyptian and Greek names and planetary rulers.",
+      "ඊජිප්තු දශාංශ — ඊජිප්තු තාරකා-ඔරලෝසුවල තාරකා කණ්ඩායම් 36: ඔබේ උදා 'හෝරා-තාරකාව' හා ඊජිප්තු හා ග්‍රීක නම් සහිත සෑම ග්‍රහයෙකුගේම දශාංශය.",
+      "எகிப்திய தசாம்சங்கள் — 36 நட்சத்திரக் குழுக்கள், உதய 'ஹோரை நட்சத்திரம்'.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [
