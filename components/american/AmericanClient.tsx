@@ -10,8 +10,10 @@ import { W_BODY_SI } from "@/lib/si/western";
 import type { WBody } from "@/lib/western/engine";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
+import SystemReading from "@/components/SystemReading";
+import { americanReading } from "@/lib/readings/american";
 
-type Tab = "sun" | "natal" | "transits" | "prog" | "syn";
+type Tab = "reading" | "sun" | "natal" | "transits" | "prog" | "syn";
 
 export default function AmericanClient() {
   const { lang } = useLang();
@@ -38,13 +40,15 @@ export default function AmericanClient() {
   const sun = useMemo(() => (sunDate ? sunSignForecast(sunDate) : null), [sunDate]);
   const tr = useMemo(() => (input && tab === "transits" ? transits(input) : []), [input, tab]);
   const pr = useMemo(() => (input && tab === "prog" ? progressions(input) : null), [input, tab]);
+  const reading = useMemo(() => (input && tab === "reading" ? americanReading(input, new Date()) : null), [input, tab]);
   const syn = useMemo(() => (input && partner ? synastry(input, partner) : null), [input, partner]);
 
   const TABS: [Tab, string, string][] = [
+    ["reading", "📜 Full reading", "📜 සම්පූර්ණ පලාපල"],
     ["sun", "☀️ Sun sign", "☀️ සූර්ය රාශිය"], ["natal", "🌌 Natal chart", "🌌 උපන් කේන්දරය"], ["transits", "🔄 Transits", "🔄 ගෝචර"],
     ["prog", "📈 Progressions", "📈 ප්‍රගමන"], ["syn", "💞 Synastry & composite", "💞 ගැළපීම සහ සංයුක්ත"],
   ];
-  const needsBirth = tab === "transits" || tab === "prog" || tab === "syn";
+  const needsBirth = tab === "reading" || tab === "transits" || tab === "prog" || tab === "syn";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -102,6 +106,13 @@ export default function AmericanClient() {
 
       {needsBirth && ready && (editing || !input) && (
         <BirthForm submitLabel={T("Calculate", "ගණනය කරන්න")} onSubmit={(b) => { setInput(b); setEditing(false); trackEvent("horoscope"); }} />
+      )}
+
+      {tab === "reading" && input && !editing && reading && (
+        <section id="am-report" className="space-y-4">
+          <div className="no-print flex flex-wrap justify-end gap-2"><PdfButton targetId="am-report" filename={si ? "ඇමරිකානු පලාපල" : "american reading"} /><button className="btn-ghost text-sm" onClick={() => setEditing(true)}>✎ {T("Edit", "වෙනස් කරන්න")}</button></div>
+          <SystemReading r={reading} />
+        </section>
       )}
 
       {tab === "transits" && input && !editing && (

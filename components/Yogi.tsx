@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 /** Animated meditating yogi (lotus pose) with aura and glowing chakras. */
 export function YogiFigure({ size = 220 }: { size?: number }) {
@@ -52,11 +52,15 @@ export function YogiFigure({ size = 220 }: { size?: number }) {
 /** Short "the yogi is looking into your future" screen shown while a reading is prepared. */
 export function YogiLoading({ si, onDone, ms = 2600 }: { si: boolean; onDone: () => void; ms?: number }) {
   const [dots, setDots] = useState("");
+  // Keep the latest callback without restarting the timer: parents that re-render often (e.g. a live clock
+  // ticking every second) pass a new function each render, which used to reset the timer so it never fired.
+  const done = useRef(onDone);
+  useEffect(() => { done.current = onDone; }, [onDone]);
   useEffect(() => {
     const id = setInterval(() => setDots((d) => (d.length >= 3 ? "" : d + ".")), 400);
-    const t = setTimeout(onDone, ms);
+    const t = setTimeout(() => done.current(), ms);
     return () => { clearInterval(id); clearTimeout(t); };
-  }, [onDone, ms]);
+  }, [ms]);
   return (
     <div className="glass fade-up mx-auto my-10 max-w-lg p-8 text-center">
       <YogiFigure size={200} />

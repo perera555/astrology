@@ -97,6 +97,12 @@ export function progressions(input: BirthInput, years = 10, now = new Date()) {
   return { sunSign: Math.floor(sun / 30), moonSign: Math.floor(moon / 30), sunDeg: sun % 30, moonDeg: moon % 30, phase, changes, age };
 }
 
+/** Secondary-progressed longitude of a body for a given real date ("a day for a year"). */
+export function progressedLon(input: BirthInput, body: WBody, when: Date) {
+  const birth = localToUtc(input.date, input.time, input.timezone);
+  return tropical(body, new Date(birth.getTime() + ((when.getTime() - birth.getTime()) / (365.2425 * DAY)) * DAY));
+}
+
 // ---------- 4. Synastry & composite ----------
 const SYN_POINTS: (WBody | "Asc")[] = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Saturn", "Asc"];
 export interface SynAspect { a: WBody | "Asc"; b: WBody | "Asc"; type: AspectType; good: number; orb: number }

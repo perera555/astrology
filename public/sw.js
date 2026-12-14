@@ -1,5 +1,5 @@
 // Jyotisha service worker v2 — installable app that works fully offline after the first visit.
-const CACHE = "jyotisha-v32";
+const CACHE = "jyotisha-v33";
 const PAGES = [
   "/", "/horoscope", "/nadi", "/future", "/yogi", "/palm", "/face", "/tarot", "/western", "/american",
   "/eastern", "/pakistan", "/mayan", "/combined", "/nimiththa", "/karma", "/remedies", "/kerala", "/jaimini", "/tajika", "/kp", "/ziwei", "/tuvi", "/saju", "/japan", "/tibetan", "/astrocarto", "/lunarreturn", "/egyptian", "/babylonian", "/islamic", "/arabic", "/persian", "/sethkavi", "/evolutionary", "/uranian", "/renaissance", "/medieval", "/hellenistic", "/porutham", "/muhurtham", "/numerology", "/ptolemy", "/aura", "/updates", "/manifest.webmanifest", "/pwa-icon/192", "/pwa-icon/512",

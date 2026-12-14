@@ -15,6 +15,8 @@ import SinglishInput from "@/components/SinglishInput";
 import { localToUtc } from "@/lib/astro/engine";
 import { useEffect } from "react";
 import { trackEvent } from "@/lib/track";
+import { useMemo } from "react";
+import { nimittaDetail } from "@/lib/readings/nimitta";
 
 type Place = { place: string; lat: number; lon: number; timezone: string };
 
@@ -47,6 +49,8 @@ export default function NimittaClient() {
     const t = setInterval(setNow, 1000);
     return () => clearInterval(t);
   }, [live]);
+
+  const detail = useMemo(() => (r ? nimittaDetail(r) : null), [r]);
 
   function myLocation() {
     if (!navigator.geolocation) return setGeo(T("Location not available.", "ස්ථානය ලබා ගත නොහැක."));
@@ -164,6 +168,30 @@ export default function NimittaClient() {
               <p className="mt-3 text-sm">📅 <b>{T("Expected time", "අපේක්ෂිත කාලය")}:</b> <b className="font-display text-lg text-amber-200">{r.from.toLocaleDateString(si ? "si-LK" : "en-GB", { month: "long", year: "numeric" })} – {r.to.toLocaleDateString(si ? "si-LK" : "en-GB", { month: "long", year: "numeric" })}</b></p>
             )}
           </div>
+
+          {detail && (
+            <div className="space-y-4">
+              <p className="font-display text-2xl text-amber-100">📖 {T("Detailed explanation — factor by factor", "සවිස්තර විග්‍රහය — කරුණෙන් කරුණ")}</p>
+              {detail.sections.map((x, i) => (
+                <div key={i} className={`glass p-5 ${x.score > 0 ? "border-emerald-400/40" : x.score < 0 ? "border-rose-400/40" : ""}`}>
+                  <p className="font-display text-lg text-amber-100">{x.icon} {L(x.title)} <span className="ml-1 text-sm">{x.score > 0 ? "✅" : x.score < 0 ? "⚠️" : "➖"}</span></p>
+                  <div className="mt-2 space-y-2 text-sm leading-relaxed">{x.text.map((t, j) => <p key={j}>{L(t)}</p>)}</div>
+                </div>
+              ))}
+              <div className="glass p-5">
+                <p className="font-display text-lg text-amber-100">📅 {T("Month by month — the next 12 months", "මාසයෙන් මාසය — ඉදිරි මාස 12")}</p>
+                <p className="mt-1 text-xs text-muted">{T("From the real transits of the Sun, Jupiter, Saturn, Mars and the lord of the matter over the house of your question.", "ඔබේ ප්‍රශ්නයේ භාවයට රවි, ගුරු, සෙනසුරු, කුජ හා කාරණයේ අධිපතිගේ සැබෑ ගෝචර අනුව.")}</p>
+                <ul className="mt-3 space-y-2 text-sm">
+                  {detail.months.map((m, i) => (
+                    <li key={i} className={`rounded-xl border p-3 ${m.score > 0 ? "border-emerald-400/40 bg-emerald-400/5" : m.score < 0 ? "border-rose-400/40 bg-rose-400/5" : "border-white/10"}`}>
+                      <b className="text-amber-200">{m.score > 0 ? "✅" : m.score < 0 ? "⚠️" : "➖"} {L(m.when)}</b>{m.current && <span className="ml-2 rounded-full bg-amber-300/30 px-2 py-0.5 text-xs">{T("this month", "මෙම මාසය")}</span>}
+                      <span className="block text-muted">{L(m.text)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
 
           <div className="grid gap-6 md:grid-cols-[1fr_260px]">
             <ol className="space-y-3">
