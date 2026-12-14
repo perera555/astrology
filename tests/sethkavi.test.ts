@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { INVOKE, PURPOSES } from "@/lib/sethkavi/options";
-import { INVOCATION, PURPOSE_VERSES, composeSethKavi, maxVerses } from "@/lib/sethkavi/verses";
+import { INVOCATION, PURPOSE_VERSES, composeMulti, composeSethKavi, maxVerses, parseOwnVerses, readPrompt } from "@/lib/sethkavi/verses";
+import { NAKSHATRAS, SIGNS } from "@/lib/astro/constants";
+import { singlishToSinhala } from "@/lib/singlish";
 
 const seeded = (s: number) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 
@@ -41,5 +43,38 @@ describe("Seth Kavi (free verse bank)", () => {
   it("clamps the verse count", () => {
     expect(composeSethKavi({ name: "A", purpose: "wedding", invoke: "none", verses: 1 }).verses).toHaveLength(2);
     expect(composeSethKavi({ name: "A", purpose: "wedding", invoke: "none", verses: 50 }).verses).toHaveLength(5);
+  });
+});
+
+const stars = NAKSHATRAS.map((n) => n.sinhala), signs = SIGNS.map((s) => s.sinhala);
+
+describe("Seth Kavi manual prompt", () => {
+  it("reads purposes, gods, nekatha and lagna from Sinhala", () => {
+    const r = readPrompt("අම්මාගේ 70 උපන්දිනයට, පත්තිනි හා කතරගම දෙවියන්ට, රෙහෙණ නැකත, කටක ලග්නය", stars, signs);
+    expect(r.purposes).toEqual(expect.arrayContaining(["birthday", "elder"]));
+    expect(r.invokes).toEqual(["triple", "kataragama", "pattini"]);
+    expect(r.nekatha).toBe("රෙහෙණ");
+    expect(r.lagna).toBe("කටක");
+  });
+  it("reads Singlish-typed Sinhala and English", () => {
+    const r = readPrompt(singlishToSinhala("pattini deviyanta wibhagaya sandaha rohana nakathe"), stars, signs);
+    expect(r.invokes).toContain("pattini");
+    expect(r.purposes).toContain("exam");
+    expect(r.nekatha).toBe("රෙහෙණ");
+    const e = readPrompt("Seth kavi for my son going abroad, Kataragama god, he will study", stars, signs);
+    expect(e.purposes).toEqual(expect.arrayContaining(["journey", "exam"]));
+    expect(e.purposes).not.toContain("health"); // "will" must not match "ill"
+    expect(e.invokes).toContain("kataragama");
+  });
+  it("does not take ordinary words as a nekatha", () => {
+    expect(readPrompt("අද උපන්දිනයට සෙත් කවි", stars, signs).nekatha).toBe("");
+  });
+  it("adds the user's own verses unchanged", () => {
+    const own = parseOwnVerses("පේළිය එක\nපේළිය දෙක\nපේළිය තුන\nපේළිය හතර\n\nඅලුත් කවිය");
+    expect(own).toHaveLength(2);
+    const p = composeMulti({ name: "{x}", purposes: ["birthday", "journey"], invokes: ["triple"], own, verses: 8 }, seeded(5));
+    expect(p.verses.find((v) => v.id === "own0")!.lines).toEqual(own[0]);
+    expect(p.verses.map((v) => v.id)).toEqual(expect.arrayContaining(["own0", "own1"]));
+    expect(p.title).toContain("·");
   });
 });

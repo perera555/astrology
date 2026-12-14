@@ -118,37 +118,106 @@ const CLOSING: Stanza[] = [
 
 export interface SethInput { name: string; purpose: string; invoke: string; nekatha?: string; lagna?: string; verses: number }
 export interface SethPoem { title: string; verses: { id: string; lines: string[]; meaning: string }[]; max: number }
+/** General form: several purposes and invocations, plus the user's own stanzas (kept exactly as written). */
+export interface SethMulti { name: string; purposes: string[]; invokes: string[]; nekatha?: string; lagna?: string; own?: string[][]; verses: number }
 
-/** How many stanzas this combination can give at most. */
-export function maxVerses(i: Omit<SethInput, "verses" | "name">) {
-  const inv = i.invoke === "both" ? 2 : 1;
-  return inv + (i.nekatha || i.lagna ? 1 : 0) + (PURPOSE_VERSES[i.purpose]?.length ?? 0) + 1;
+const invStanzas = (k: string) => (k === "both" ? [INVOCATION.triple, INVOCATION.gods] : [INVOCATION[k] ?? INVOCATION.none]);
+const multi = (i: Omit<SethInput, "verses" | "name">): Omit<SethMulti, "verses" | "name"> => ({ purposes: [i.purpose], invokes: [i.invoke], nekatha: i.nekatha, lagna: i.lagna });
+
+export function maxMulti(i: Omit<SethMulti, "verses" | "name">) {
+  const inv = (i.invokes.length ? i.invokes : ["none"]).flatMap(invStanzas).length;
+  return inv + (i.nekatha || i.lagna ? 1 : 0) + i.purposes.reduce((a, k) => a + (PURPOSE_VERSES[k]?.length ?? 0), 0) + (i.own?.length ?? 0) + 1;
 }
+/** How many stanzas this combination can give at most. */
+export const maxVerses = (i: Omit<SethInput, "verses" | "name">) => maxMulti(multi(i));
 
-/** Compose a poem: invocation → (birth star) → purpose stanzas → closing. `avoid` = stanza ids of the last poem, so
- *  "compose again" picks different stanzas wherever an alternative exists. */
-export function composeSethKavi(i: SethInput, rand: () => number = Math.random, avoid: string[] = []): SethPoem {
-  const pick = (xs: Stanza[], n: number) => {
-    const fresh = xs.filter((x) => !avoid.includes(x.id)), used = xs.filter((x) => avoid.includes(x.id));
-    const shuffle = (a: Stanza[]) => a.map((x) => [rand(), x] as const).sort((p, q) => p[0] - q[0]).map(([, x]) => x);
-    return [...shuffle(fresh), ...shuffle(used)].slice(0, n);
-  };
-  const inv = i.invoke === "both" ? [...pick(INVOCATION.triple, 1), ...pick(INVOCATION.gods, 1)] : pick(INVOCATION[i.invoke] ?? INVOCATION.none, 1);
+/** Compose: invocation(s) → (birth star) → your own stanzas → purpose stanzas (taken in turn from each purpose) →
+ *  closing. `avoid` = stanza ids of the last poem, so "another combination" picks different ones where it can. */
+export function composeMulti(i: SethMulti, rand: () => number = Math.random, avoid: string[] = []): SethPoem {
+  const shuffle = (a: Stanza[]) => a.map((x) => [rand(), x] as const).sort((p, q) => p[0] - q[0]).map(([, x]) => x);
+  const order = (xs: Stanza[]) => [...shuffle(xs.filter((x) => !avoid.includes(x.id))), ...shuffle(xs.filter((x) => avoid.includes(x.id)))];
+  const invokes = i.invokes.length ? i.invokes : ["none"];
+  const inv = invokes.flatMap(invStanzas).map((xs) => order(xs)[0]);
   const star = i.nekatha && i.lagna ? STAR.both : i.nekatha ? STAR.nek : i.lagna ? STAR.lag : null;
-  const purpose = PURPOSE_VERSES[i.purpose] ?? [];
-  const max = maxVerses(i);
+  const own = (i.own ?? []).map((lines, k) => S(`own${k}`, lines as Stanza["lines"], "(your own verse)"));
+  const queues = i.purposes.map((k) => order(PURPOSE_VERSES[k] ?? []));
+  const purpose: Stanza[] = [];
+  for (let r = 0; queues.some((q) => q.length > r); r++) for (const q of queues) if (q[r]) purpose.push(q[r]);
+  const max = maxMulti(i);
   const n = Math.max(2, Math.min(i.verses, max));
-  const closing = pick(i.invoke === "none" ? CLOSING.filter((c) => c.id !== "clo2") : CLOSING, 1);
-  // Fill: invocation and closing always; then purpose stanzas; then the birth-star stanza if room is left.
-  const room = n - inv.length - 1;
-  const mid = star && room >= 1 ? [star, ...pick(purpose, room - 1)] : pick(purpose, Math.max(0, room));
-  const body = [...inv, ...mid, ...closing].slice(0, n);
+  const closing = order(invokes.every((k) => k === "none") ? CLOSING.filter((c) => c.id !== "clo2") : CLOSING)[0];
+  const room = Math.max(0, n - inv.length - 1);
+  const mid = [...(star ? [star] : []), ...own, ...purpose].slice(0, room);
+  const body = [...inv, ...mid, closing].slice(0, Math.max(n, inv.length + 1));
   const fill = (s: string) => s.replaceAll("{name}", i.name.trim()).replaceAll("{nekatha}", i.nekatha ?? "").replaceAll("{lagna}", i.lagna ?? "");
-  const p = PURPOSES[i.purpose];
-  const label = p ? (/\((.+)\)$/.exec(p)?.[1] ?? p) : "";
+  const labels = i.purposes.map((k) => PURPOSES[k]).filter(Boolean).map((p) => /\((.+)\)$/.exec(p)?.[1] ?? p);
   return {
-    title: label ? `${label} — සෙත් කවි` : "සෙත් කවි",
-    verses: body.map((s) => ({ id: s.id, lines: s.lines.map(fill), meaning: fill(s.en) })),
+    title: labels.length ? `${labels.join(" · ")} — සෙත් කවි` : "සෙත් කවි",
+    verses: body.map((s) => ({ id: s.id, lines: s.id.startsWith("own") ? s.lines : s.lines.map(fill), meaning: fill(s.en) })),
     max,
   };
+}
+
+export const composeSethKavi = (i: SethInput, rand: () => number = Math.random, avoid: string[] = []) => composeMulti({ ...multi(i), name: i.name, verses: i.verses }, rand, avoid);
+
+/** Words that point to each purpose / invocation in a free-text prompt (Sinhala, English and common Singlish). */
+const PURPOSE_WORDS: Record<string, string[]> = {
+  birth: ["බිළිඳ", "ළදරු", "කිරි කැටි", "අලුත උපන්", "අළුත උපන්", "newborn", "new born", "baby", "infant"],
+  birthday: ["උපන්දින", "උපන් දින", "උපන්දිනය", "birthday", "b'day", "upandina"],
+  wedding: ["විවාහ", "මංගල", "පෝරුව", "පොරුව", "wedding", "marriage", "married", "poruwa", "bride", "groom"],
+  health: ["සුවය පත", "සුවපත්", "ඉක්මන් සුව", "රෝග", "ලෙඩ", "අසනීප", "රෝහල", "සැත්කම", "health", "sick", "ill", "recover", "hospital", "surgery", "operation", "leda"],
+  exam: ["විභාග", "පාසල", "සරසවි", "විශ්වවිද්‍යාල", "අධ්‍යාපන", "ඉගෙන", "exam", "study", "studies", "school", "university", "campus", "a/l", "o/l", "scholarship", "wibhaga"],
+  house: ["නිවස", "නිවසට", "ගෙදර", "ගෙවදින", "house", "home", "housewarming", "gewadina"],
+  business: ["ව්‍යාපාර", "කඩය", "කඩේ", "වෙළඳ", "සාප්පු", "රැකියා", "business", "shop", "store", "company", "job", "work"],
+  journey: ["ගමන", "විදේශ", "පිටරට", "රට යන", "ගුවන්", "journey", "travel", "trip", "abroad", "foreign", "flight", "gamana"],
+  planets: ["අපල", "ග්‍රහ", "සෙනසුරු", "ශනි", "රාහු", "කේතු", "apala", "planet", "saturn", "sani", "senasuru"],
+  elder: ["අම්මා", "තාත්තා", "ආච්චි", "සීයා", "මව", "පියා", "දෙමාපිය", "දෙමව්පිය", "වැඩිහිටි", "mother", "father", "parent", "grandmother", "grandfather", "grandma", "grandpa", "amma", "thaththa", "achchi", "seeya", "elder"],
+};
+const INVOKE_WORDS: Record<string, string[]> = {
+  triple: ["තෙරුවන්", "තුනුරුවන්", "බුදු", "triple gem", "buddha", "theruwan"],
+  bodhi: ["බෝධි", "බෝ ගස", "බෝ හිමි", "මහා බෝ", "bodhi", "bo tree", "bodhi puja"],
+  kataragama: ["කතරගම", "කඳ කුමරු", "ස්කන්ද", "kataragama", "skanda", "murugan"],
+  vishnu: ["විෂ්ණු", "උපුල්වන්", "vishnu", "wishnu", "upulvan"],
+  pattini: ["පත්තිනි", "පත්තිණි", "කන්නගී", "pattini", "paththini"],
+  saman: ["සමන්", "සමනළ", "saman"],
+  natha: ["නාථ දෙවි", "natha"],
+  dadimunda: ["දැඩිමුණ්ඩ", "දේවතා බණ්ඩාර", "dadimunda", "devatha bandara"],
+  ganadevi: ["ගණ දෙවි", "ගණදෙවි", "ගණේශ", "ganesh", "gana deviyo", "ganadevi"],
+  navagraha: ["නවග්‍රහ", "නව ග්‍රහ", "navagraha"],
+  gods: ["සතර වරම්", "දෙවිවරු", "දෙවිවරුන්", "guardian gods", "all gods"],
+};
+
+// Loose Sinhala comparison, so Singlish-typed words still match (පට්ටිනි ≈ පත්තිනි, විශ්නු ≈ විෂ්ණු, උපඳින ≈ උපන්දින):
+// drop vowel signs, virama, ZWJ and anusvara; fold aspirate / retroflex / sibilant pairs; long vowels to short.
+const FOLD: Record<string, string> = { "ට": "ත", "ඨ": "ත", "ථ": "ත", "ඩ": "ද", "ඪ": "ද", "ධ": "ද", "ණ": "න", "ළ": "ල", "ෂ": "ස", "ශ": "ස", "ඛ": "ක", "ඝ": "ග", "ඡ": "ච", "ඣ": "ජ", "ඵ": "ප", "භ": "බ", "ඳ": "නද", "ඬ": "නද", "ඟ": "නග", "ඹ": "මබ", "ආ": "අ", "ඈ": "ඇ", "ඊ": "ඉ", "ඌ": "උ", "ඒ": "එ", "ඕ": "ඔ" };
+const skel = (s: string) => [...s.normalize("NFC").replace(/[\u0D82\u0D83\u0DCA\u0DCF-\u0DDF\u0DF2\u0DF3\u200C\u200D\s]/g, "")].map((c) => FOLD[c] ?? c).join("");
+
+/** Read a free-text prompt: which purposes, invocations, nekatha and lagna it mentions. */
+export function readPrompt(text: string, stars: string[], signs: string[]) {
+  const t = text.toLowerCase().normalize("NFC"), st = skel(t);
+  const has = (w: string) => {
+    const k = w.toLowerCase().normalize("NFC");
+    if (/^[a-z0-9'/ ]+$/.test(k)) return new RegExp(`(^|[^a-z])${k.replace(/[/]/g, "\\/")}([^a-z]|$)`).test(t);
+    return t.includes(k) || (skel(k).length >= 3 && st.includes(skel(k)));
+  };
+  const purposes = Object.keys(PURPOSE_WORDS).filter((k) => PURPOSE_WORDS[k].some(has));
+  let invokes = Object.keys(INVOKE_WORDS).filter((k) => INVOKE_WORDS[k].some(has));
+  if (invokes.includes("gods") && invokes.length > 1) invokes = invokes.filter((k) => k !== "gods");
+  if (invokes.length > 1 && !invokes.includes("triple")) invokes = ["triple", ...invokes];
+  return {
+    purposes: purposes.includes("birth") && purposes.includes("birthday") ? purposes.filter((k) => k !== "birth") : purposes,
+    invokes: invokes.slice(0, 4),
+    nekatha: stars.find((s) => s && st.includes(skel(s) + skel("නැකත"))) ?? "",
+    lagna: signs.find((s) => s && st.includes(skel(s) + skel("ලග්න"))) ?? "",
+  };
+}
+
+/** Split typed verses into four-line stanzas (blank line between stanzas; a stanza of more than four lines is split). */
+export function parseOwnVerses(text: string): string[][] {
+  const out: string[][] = [];
+  for (const block of text.split(/\n\s*\n/)) {
+    const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+    for (let k = 0; k < lines.length; k += 4) out.push(lines.slice(k, k + 4));
+  }
+  return out.slice(0, 8);
 }
