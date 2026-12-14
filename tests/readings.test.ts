@@ -33,6 +33,8 @@ import { egyptianChart } from "@/lib/egyptian/engine";
 import { egyptianReading } from "@/lib/readings/egyptian";
 import { lunarReturnChart } from "@/lib/lunarreturn/engine";
 import { lunarReturnReading } from "@/lib/readings/lunarreturn";
+import { astroCartoChart } from "@/lib/astrocarto/engine";
+import { astroCartoReading } from "@/lib/readings/astrocarto";
 
 const people: BirthInput[] = [
   { name: "A", gender: "male", date: "1990-06-15", time: "10:30", place: "Colombo", lat: 6.93, lon: 79.85, timezone: "Asia/Colombo" },
@@ -41,7 +43,7 @@ const people: BirthInput[] = [
 ];
 const NOW = 2026;
 
-function check(r: SystemReading, periodTiming = false) {
+function check(r: SystemReading, periodTiming: boolean | "none" = false) {
   expect(r.overview.length).toBeGreaterThan(0);
   expect(r.areas.length).toBeGreaterThanOrEqual(5);
   for (const a of r.areas) {
@@ -53,7 +55,9 @@ function check(r: SystemReading, periodTiming = false) {
       expect(si).not.toMatch(/undefined|NaN/);
     }
   }
-  if (periodTiming) {
+  if (periodTiming === "none") {
+    expect(r.timing.length).toBe(0);
+  } else if (periodTiming) {
     expect(r.timing.length).toBeGreaterThan(0);
     expect(r.timing.filter((t) => t.current).length).toBeLessThanOrEqual(1);
   } else {
@@ -83,6 +87,7 @@ describe("written readings", () => {
     it(`Babylonian ${p.name}`, () => check(babylonianReading(babylonianChart(p), NOW)));
     it(`Egyptian ${p.name}`, () => check(egyptianReading(egyptianChart(p), NOW)));
     it(`Lunar Return ${p.name}`, () => { const n = new Date(Date.UTC(NOW, 6, 1)); check(lunarReturnReading(lunarReturnChart(p, { place: p.place, lat: p.lat, lon: p.lon, timezone: p.timezone }, n), n), true); });
+    it(`Astrocartography ${p.name}`, () => check(astroCartoReading(astroCartoChart(p), { place: "Dubai", lat: 25.2, lon: 55.27 }), "none"));
     it(`Tibetan ${p.name}`, () => check(tibetanReading(tibetanChart(p.date, p.gender), NOW)));
   }
 });

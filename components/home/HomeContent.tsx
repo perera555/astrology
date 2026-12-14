@@ -344,6 +344,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "சந்திர மீள்வருகை — ஒவ்வொரு மாதமும் சந்திரன் பிறப்பு நிலைக்குத் திரும்பும் தருணம்: வரும் மாதம்.",
     ],
   },
+  {
+    href: "/astrocarto", icon: "🗺️", key: "nav.astrocarto", color: "from-emerald-600/30 to-sky-900/10",
+    text: [
+      "Astrocartography — your planet lines on the world map: the best cities for career, money, love, home and study, and where to be careful.",
+      "ඇස්ට්‍රෝකාටෝග්‍රැෆි — ලෝක සිතියමේ ඔබේ ග්‍රහ රේඛා: වෘත්තිය, මුදල්, ආදරය, නිවස හා අධ්‍යාපනය සඳහා හොඳම නගර හා ප්‍රවේශම් විය යුතු ස්ථාන.",
+      "ஜோதிட வரைபடம் — உலக வரைபடத்தில் உங்கள் கிரகக் கோடுகள்: சிறந்த நகரங்கள்.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [

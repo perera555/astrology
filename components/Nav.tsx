@@ -70,6 +70,7 @@ export const GROUPS: { key: DictKey; icon: string; links: NavLink[] }[] = [
   {
     key: "grp.tools", icon: "🧰", links: [
       { href: "/lunarreturn", key: "nav.lunarreturn", icon: "🌕" },
+      { href: "/astrocarto", key: "nav.astrocarto", icon: "🗺️" },
     ],
   },
   {
