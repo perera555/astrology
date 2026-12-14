@@ -264,6 +264,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "இடைக்கால பாரசீக-அரபு மற்றும் லத்தீன் ஜோதிடம் — அல்காபிடியஸ் பாவங்கள், கௌரவ மதிப்பெண்கள், அல்முடென், ஃபிர்தாரியா காலங்கள்.",
     ],
   },
+  {
+    href: "/renaissance", icon: "📜", key: "nav.renaissance", color: "from-rose-500/30 to-stone-900/10",
+    text: [
+      "Renaissance astrology of William Lilly and Morin — Regiomontanus houses, Lilly's fortitude scores, your temperament (four humours), primary directions and yearly solar revolutions.",
+      "විලියම් ලිලී සහ මොරින්ගේ පුනරුද ජ්‍යොතිෂය — රෙජියොමොන්ටානස් භාව, ලිලීගේ ශක්ති ලකුණු, ඔබේ ස්වභාවය (හියුමර්ස් හතර), ප්‍රාථමික දිශානති සහ වාර්ෂික සූර්ය ප්‍රත්‍යාවර්තන.",
+      "வில்லியம் லில்லி மற்றும் மோரின் ஜோதிடம் — ரெஜியோமொன்டானஸ் பாவங்கள், வலிமை மதிப்பெண்கள், மனோநிலை, முதன்மை திசைகள்.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [

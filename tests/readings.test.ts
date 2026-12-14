@@ -15,6 +15,8 @@ import { hellenisticChart } from "@/lib/hellenistic/engine";
 import { hellenisticReading } from "@/lib/readings/hellenistic";
 import { medievalChart } from "@/lib/medieval/engine";
 import { medievalReading } from "@/lib/readings/medieval";
+import { renaissanceChart } from "@/lib/renaissance/engine";
+import { renaissanceReading } from "@/lib/readings/renaissance";
 
 const people: BirthInput[] = [
   { name: "A", gender: "male", date: "1990-06-15", time: "10:30", place: "Colombo", lat: 6.93, lon: 79.85, timezone: "Asia/Colombo" },
@@ -56,6 +58,7 @@ describe("written readings", () => {
     it(`Jaimini ${p.name}`, () => check(jaiminiReading(computeChart(p), new Date(Date.UTC(NOW, 5, 1))), true));
     it(`Hellenistic ${p.name}`, () => check(hellenisticReading(hellenisticChart(p), NOW)));
     it(`Medieval ${p.name}`, () => check(medievalReading(medievalChart(p), NOW)));
+    it(`Renaissance ${p.name}`, () => check(renaissanceReading(renaissanceChart(p), NOW)));
     it(`Tibetan ${p.name}`, () => check(tibetanReading(tibetanChart(p.date, p.gender), NOW)));
   }
 });
