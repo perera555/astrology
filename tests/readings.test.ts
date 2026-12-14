@@ -37,6 +37,8 @@ import { astroCartoChart } from "@/lib/astrocarto/engine";
 import { astroCartoReading } from "@/lib/readings/astrocarto";
 import { kpChart } from "@/lib/kp/engine";
 import { kpReading } from "@/lib/readings/kp";
+import { varshaphal } from "@/lib/tajika/engine";
+import { tajikaReading } from "@/lib/readings/tajika";
 
 const people: BirthInput[] = [
   { name: "A", gender: "male", date: "1990-06-15", time: "10:30", place: "Colombo", lat: 6.93, lon: 79.85, timezone: "Asia/Colombo" },
@@ -91,6 +93,7 @@ describe("written readings", () => {
     it(`Lunar Return ${p.name}`, () => { const n = new Date(Date.UTC(NOW, 6, 1)); check(lunarReturnReading(lunarReturnChart(p, { place: p.place, lat: p.lat, lon: p.lon, timezone: p.timezone }, n), n), true); });
     it(`Astrocartography ${p.name}`, () => check(astroCartoReading(astroCartoChart(p), { place: "Dubai", lat: 25.2, lon: 55.27 }), "none"));
     it(`KP ${p.name}`, () => check(kpReading(kpChart(p), NOW)));
+    it(`Tajika ${p.name}`, () => { const n = computeChart(p); check(tajikaReading(n, varshaphal(n, NOW), NOW)); });
     it(`Tibetan ${p.name}`, () => check(tibetanReading(tibetanChart(p.date, p.gender), NOW)));
   }
 });

@@ -6,6 +6,8 @@ import { SriLankanChart, type ChartItem } from "@/components/Charts";
 import { PLANETS, PLANET_IDS, SIGNS } from "@/lib/astro/constants";
 import { computeChart, type BirthInput } from "@/lib/astro/engine";
 import { varshaphal } from "@/lib/tajika/engine";
+import SystemReading from "@/components/SystemReading";
+import { tajikaReading } from "@/lib/readings/tajika";
 import { useLang } from "@/lib/i18n";
 
 export default function TajikaClient() {
@@ -17,6 +19,8 @@ export default function TajikaClient() {
   const [year, setYear] = useState<number | null>(null);
   const natal = useMemo(() => (input ? computeChart(input) : null), [input]);
   const v = useMemo(() => (natal && year ? varshaphal(natal, year) : null), [natal, year]);
+  const thisYear = useMemo(() => (natal ? new Date().getFullYear() : null), [natal]);
+  const reading = useMemo(() => (natal && v && thisYear ? tajikaReading(natal, v, thisYear) : null), [natal, v, thisYear]);
   const tz = natal?.input.timezone;
   const fdt = (d: Date) => d.toLocaleString(si ? "si-LK" : "en-GB", { timeZone: tz, year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const fd = (d: Date) => d.toLocaleDateString(si ? "si-LK" : "en-GB", { timeZone: tz, year: "numeric", month: "short", day: "numeric" });
@@ -99,6 +103,7 @@ export default function TajikaClient() {
               ))}
             </div>
           </section>
+          {reading && <SystemReading r={reading} />}
           <p className="text-center text-xs text-muted">{T("Method: Tajika Neelakanthi. Sidereal (Lahiri) solar return at the birth place.", "ක්‍රමය: තාජික නීලකණ්ඨී. උපන් ස්ථානයේ සායන (ලාහිරි) සූර්ය ප්‍රත්‍යාගමනය.")}</p>
         </div>
       )}
