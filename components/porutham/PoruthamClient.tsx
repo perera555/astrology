@@ -6,6 +6,8 @@ import { NAKSHATRAS, SIGNS } from "@/lib/astro/constants";
 import { computeChart, type BirthInput } from "@/lib/astro/engine";
 import { porutham, type Verdict } from "@/lib/astro/porutham";
 import { useLang } from "@/lib/i18n";
+import SystemReading from "@/components/SystemReading";
+import { poruthamReading } from "@/lib/readings/porutham";
 
 const BADGE: Record<Verdict, string> = { good: "bg-emerald-400/20 text-emerald-200", medium: "bg-amber-300/20 text-amber-100", bad: "bg-rose-400/20 text-rose-200" };
 
@@ -20,6 +22,7 @@ export default function PoruthamClient() {
   const bc = useMemo(() => (bride ? computeChart(bride) : null), [bride]);
   const gc = useMemo(() => (groom ? computeChart(groom) : null), [groom]);
   const res = useMemo(() => (bc && gc ? porutham(bc, gc) : null), [bc, gc]);
+  const reading = useMemo(() => (bc && gc && res ? poruthamReading(bc, gc, res, new Date().getFullYear()) : null), [bc, gc, res]);
 
   const who = (c: NonNullable<typeof bc>, label: string) => (
     <div className="glass p-4 text-sm">
@@ -86,6 +89,8 @@ export default function PoruthamClient() {
           </div>
 
           <p className="text-xs text-muted">{T("Papasamyam here is a simple count (Sun, Mars, Saturn, Rahu in 1, 2, 4, 7, 8, 12 from Lagna, Moon and Venus). Traditional astrologers also weigh strengths — always confirm a marriage decision with an experienced astrologer.", "මෙහි පාපසාම්‍යය සරල ගණනකි (ලග්නය, චන්ද්‍ර, සිකුරු සිට 1, 2, 4, 7, 8, 12 හි රවි, කුජ, ශනි, රාහු). විවාහ තීරණයක් සැමවිටම පළපුරුදු ජ්‍යොතිෂවේදියෙකු සමඟ තහවුරු කරන්න.")}</p>
+
+          {reading && <SystemReading r={reading} />}
 
           <div className="no-print flex flex-wrap justify-center gap-2">
             <PdfButton targetId="porutham-report" filename={`${bc.input.name} ${gc.input.name} porutham`} />
