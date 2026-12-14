@@ -312,6 +312,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "அரபு ஜோதிடம் — அல்-பிரூனியின் புள்ளிகள், பெஹெனியன் நட்சத்திரங்கள்.",
     ],
   },
+  {
+    href: "/islamic", icon: "🌙", key: "nav.islamic", color: "from-emerald-500/30 to-teal-950/10",
+    text: [
+      "Islamic-era astrology — your Hijri birth date, the planetary day and hour of your birth, the Moon's lunar mansion (Picatrix) and yearly solar revolutions.",
+      "ඉස්ලාමීය යුගයේ ජ්‍යොතිෂය — ඔබේ හිජ්රි උපන් දිනය, උපතේ ග්‍රහ දිනය හා හෝරාව, සඳුගේ චන්ද්‍ර මන්දිරය (පිකාට්‍රික්ස්) සහ වාර්ෂික සූර්ය ප්‍රත්‍යාවර්තන.",
+      "இஸ்லாமிய கால ஜோதிடம் — ஹிஜ்ரி தேதி, கிரக ஹோரை, சந்திர மாளிகை.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [
