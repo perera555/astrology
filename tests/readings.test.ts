@@ -19,6 +19,8 @@ import { renaissanceChart } from "@/lib/renaissance/engine";
 import { renaissanceReading } from "@/lib/readings/renaissance";
 import { uranianChart } from "@/lib/uranian/engine";
 import { uranianReading } from "@/lib/readings/uranian";
+import { evolutionaryChart } from "@/lib/evolutionary/engine";
+import { evolutionaryReading } from "@/lib/readings/evolutionary";
 
 const people: BirthInput[] = [
   { name: "A", gender: "male", date: "1990-06-15", time: "10:30", place: "Colombo", lat: 6.93, lon: 79.85, timezone: "Asia/Colombo" },
@@ -62,6 +64,7 @@ describe("written readings", () => {
     it(`Medieval ${p.name}`, () => check(medievalReading(medievalChart(p), NOW)));
     it(`Renaissance ${p.name}`, () => check(renaissanceReading(renaissanceChart(p), NOW)));
     it(`Uranian ${p.name}`, () => check(uranianReading(uranianChart(p), NOW)));
+    it(`Evolutionary ${p.name}`, () => check(evolutionaryReading(evolutionaryChart(p), NOW)));
     it(`Tibetan ${p.name}`, () => check(tibetanReading(tibetanChart(p.date, p.gender), NOW)));
   }
 });

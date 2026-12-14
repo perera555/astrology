@@ -50,6 +50,7 @@ export const GROUPS: { key: DictKey; icon: string; links: NavLink[] }[] = [
       { href: "/medieval", key: "nav.medieval", icon: "🏰" },
       { href: "/renaissance", key: "nav.renaissance", icon: "📜" },
       { href: "/uranian", key: "nav.uranian", icon: "🎯" },
+      { href: "/evolutionary", key: "nav.evolutionary", icon: "🦋" },
     ],
   },
   {

@@ -280,6 +280,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "யுரேனியன் ஜோதிடம் — 90° டயல், நடுப்புள்ளிகள், கிரக படங்கள், சூரிய-வில் திசைகள்.",
     ],
   },
+  {
+    href: "/evolutionary", icon: "🦋", key: "nav.evolutionary", color: "from-emerald-500/30 to-slate-900/10",
+    text: [
+      "Evolutionary astrology (Jeffrey Wolf Green) — Pluto as the soul's desire, the Pluto Polarity Point, the lunar nodes and the transits that drive your growth.",
+      "පරිණාමීය ජ්‍යොතිෂය (ජෙෆ්රි වුල්ෆ් ග්‍රීන්) — ආත්මයේ ආශාව ලෙස ප්ලූටෝ, ප්‍රතිධ්‍රැව ලක්ෂ්‍යය, චන්ද්‍ර පාත සහ ඔබේ වර්ධනය මෙහෙයවන ගෝචර.",
+      "பரிணாம ஜோதிடம் — ஆன்மாவின் ஆசையாக புளூட்டோ, துருவ புள்ளி, சந்திர கணுக்கள்.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [
