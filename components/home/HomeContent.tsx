@@ -272,6 +272,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "வில்லியம் லில்லி மற்றும் மோரின் ஜோதிடம் — ரெஜியோமொன்டானஸ் பாவங்கள், வலிமை மதிப்பெண்கள், மனோநிலை, முதன்மை திசைகள்.",
     ],
   },
+  {
+    href: "/uranian", icon: "🎯", key: "nav.uranian", color: "from-sky-500/30 to-slate-900/10",
+    text: [
+      "Uranian astrology (Hamburg School) — the 90° dial, midpoints, planetary pictures, solar-arc directions and the eight Trans-Neptunian Points.",
+      "යුරේනියන් ජ්‍යොතිෂය (හැම්බර්ග් පාසල) — 90° ඩයලය, මධ්‍ය ලක්ෂ්‍ය, ග්‍රහ රූප, සූර්ය-චාප දිශානති සහ ට්‍රාන්ස්-නෙප්චූනියන් ලක්ෂ්‍ය අට.",
+      "யுரேனியன் ஜோதிடம் — 90° டயல், நடுப்புள்ளிகள், கிரக படங்கள், சூரிய-வில் திசைகள்.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [
