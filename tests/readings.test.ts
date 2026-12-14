@@ -27,6 +27,8 @@ import { arabicChart } from "@/lib/arabic/engine";
 import { arabicReading } from "@/lib/readings/arabic";
 import { islamicChart } from "@/lib/islamic/engine";
 import { islamicReading } from "@/lib/readings/islamic";
+import { babylonianChart } from "@/lib/babylonian/engine";
+import { babylonianReading } from "@/lib/readings/babylonian";
 
 const people: BirthInput[] = [
   { name: "A", gender: "male", date: "1990-06-15", time: "10:30", place: "Colombo", lat: 6.93, lon: 79.85, timezone: "Asia/Colombo" },
@@ -74,6 +76,7 @@ describe("written readings", () => {
     it(`Persian ${p.name}`, () => check(persianReading(persianChart(p), NOW)));
     it(`Arabic ${p.name}`, () => check(arabicReading(arabicChart(p), NOW)));
     it(`Islamic-era ${p.name}`, () => check(islamicReading(islamicChart(p), NOW)));
+    it(`Babylonian ${p.name}`, () => check(babylonianReading(babylonianChart(p), NOW)));
     it(`Tibetan ${p.name}`, () => check(tibetanReading(tibetanChart(p.date, p.gender), NOW)));
   }
 });

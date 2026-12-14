@@ -320,6 +320,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "இஸ்லாமிய கால ஜோதிடம் — ஹிஜ்ரி தேதி, கிரக ஹோரை, சந்திர மாளிகை.",
     ],
   },
+  {
+    href: "/babylonian", icon: "🏛️", key: "nav.babylonian", color: "from-amber-700/30 to-stone-950/10",
+    text: [
+      "Babylonian astrology — the world's oldest horoscopes: the sidereal zodiac with Akkadian names, the planets as stars of the gods (Marduk, Ištar, Nergal…), their visibility at your birth and eclipses.",
+      "බැබිලෝනියානු ජ්‍යොතිෂය — ලෝකයේ පැරණිතම කේන්දර: අක්කාඩියානු නම් සහිත නාක්ෂත්‍රික රාශි චක්‍රය, දෙවිවරුන්ගේ තාරකා ලෙස ග්‍රහයින් (මාර්ඩුක්, ඉෂ්තාර්, නර්ගල්…), උපතේ දෘශ්‍යතාව හා ග්‍රහණ.",
+      "பாபிலோனிய ஜோதிடம் — உலகின் பழமையான ஜாதகங்கள், அக்காடிய ராசிப் பெயர்கள், கிரகணங்கள்.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [
