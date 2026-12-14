@@ -91,7 +91,7 @@ export function computeWestern(input: BirthInput) {
     modalities[W_SIGNS[p.sign].modality] += w;
   });
   elements[W_SIGNS[ascSign].element] += 2;
-  return { utc, asc, ascSign, mc, points, aspects: aspects.sort((x, y) => x.orb - y.orb), elements, modalities };
+  return { utc, asc, ascSign, mc, ramcDeg: (ramc * 180) / Math.PI, epsDeg: (eps * 180) / Math.PI, points, aspects: aspects.sort((x, y) => x.orb - y.orb), elements, modalities };
 }
 
 export const SUN_TEXT = [

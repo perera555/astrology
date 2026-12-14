@@ -248,6 +248,22 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "திபெத்திய ஜோதிடம் — ஆண்டு விலங்கு, மூலகங்கள், மேவா, தடை ஆண்டுகள்.",
     ],
   },
+  {
+    href: "/hellenistic", icon: "🏺", key: "nav.hellenistic", color: "from-orange-500/30 to-stone-900/10",
+    text: [
+      "Hellenistic astrology (reconstructed) — sect, whole-sign houses, bounds, the seven Hermetic Lots, annual profections and Zodiacal Releasing peaks.",
+      "හෙලනිස්ටික් ජ්‍යොතිෂය (ප්‍රතිනිර්මාණය) — පක්ෂය, සම්පූර්ණ-රාශි භාව, සීමා, හර්මෙටික් ලක්ෂ්‍ය හත, වාර්ෂික ප්‍රොෆෙක්ෂන් සහ රාශි මුදාහැරීම.",
+      "ஹெலனிஸ்டிக் ஜோதிடம் — பிரிவு, முழு ராசி பாவங்கள், ஏழு ஹெர்மெடிக் புள்ளிகள், ஆண்டு ப்ரொஃபெக்ஷன்.",
+    ],
+  },
+  {
+    href: "/medieval", icon: "🏰", key: "nav.medieval", color: "from-yellow-700/30 to-stone-900/10",
+    text: [
+      "Medieval Perso-Arabic & Latin astrology — Alcabitius houses, essential and accidental dignity scores, the Almuten Figuris (ruler of your nativity) and the Persian Firdaria periods.",
+      "මධ්‍යකාලීන පර්සෝ-අරාබි සහ ලතින් ජ්‍යොතිෂය — අල්කබිටියස් භාව, ගෞරව ලකුණු, අල්මුටෙන් ෆිගුරිස් (උපතේ පාලකයා) සහ පර්සියානු ෆිර්දාරියා කාල.",
+      "இடைக்கால பாரசீக-அரபு மற்றும் லத்தீன் ஜோதிடம் — அல்காபிடியஸ் பாவங்கள், கௌரவ மதிப்பெண்கள், அல்முடென், ஃபிர்தாரியா காலங்கள்.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [
