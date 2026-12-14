@@ -42,6 +42,8 @@ import { tajikaReading } from "@/lib/readings/tajika";
 import { keralaReading } from "@/lib/readings/kerala";
 import { porutham } from "@/lib/astro/porutham";
 import { poruthamReading } from "@/lib/readings/porutham";
+import { computeWestern } from "@/lib/western/engine";
+import { westernReading } from "@/lib/readings/western";
 
 const people: BirthInput[] = [
   { name: "A", gender: "male", date: "1990-06-15", time: "10:30", place: "Colombo", lat: 6.93, lon: 79.85, timezone: "Asia/Colombo" },
@@ -99,6 +101,7 @@ describe("written readings", () => {
     it(`Tajika ${p.name}`, () => { const n = computeChart(p); check(tajikaReading(n, varshaphal(n, NOW), NOW)); });
     it(`Kerala ${p.name}`, () => check(keralaReading(computeChart(p), NOW)));
     it(`Porutham ${p.name}`, () => { const b = computeChart(p), g = computeChart(people[(people.indexOf(p) + 1) % people.length]); check(poruthamReading(b, g, porutham(b, g), NOW), true); });
+    it(`Western ${p.name}`, () => check(westernReading(computeWestern(p), Number(p.date.slice(0, 4)), NOW)));
     it(`Tibetan ${p.name}`, () => check(tibetanReading(tibetanChart(p.date, p.gender), NOW)));
   }
 });

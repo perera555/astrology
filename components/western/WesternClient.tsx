@@ -9,6 +9,8 @@ import type { PlanetId } from "@/lib/astro/constants";
 import { computeChart, formatDeg, type BirthInput } from "@/lib/astro/engine";
 import ForeignSettlement from "@/components/ForeignSettlement";
 import WesternYears from "./WesternYears";
+import SystemReading from "@/components/SystemReading";
+import { westernReading } from "@/lib/readings/western";
 import { ord } from "@/lib/astro/readings";
 import { useLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track";
@@ -79,6 +81,7 @@ export default function WesternClient() {
     setReady(true);
   }, []);
   const w = useMemo(() => (input ? computeWestern(input) : null), [input]);
+  const reading = useMemo(() => (w && input ? westernReading(w, Number(input.date.slice(0, 4)), new Date().getFullYear()) : null), [w, input]);
   const P = (id: WBody) => w!.points.find((p) => p.id === id)!;
 
   const karma = useMemo<KarmaPlanet[]>(() => {
@@ -179,6 +182,7 @@ export default function WesternClient() {
             </div>
           </section>
           <WesternYears input={input} si={si} />
+          {reading && <SystemReading r={reading} />}
           <Remedies planets={karma} intro="Hard aspects (squares and oppositions) show where karma creates tension in a Western chart. These traditional remedies and life changes help turn that tension into growth." />
         </div>
       )}
