@@ -1,10 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import BirthForm from "@/components/BirthForm";
 import PdfButton from "@/components/PdfButton";
 import { computeChart, type BirthInput, type Chart } from "@/lib/astro/engine";
 import { EVENTS, findMuhurtham, type MuhurthamDay, type MuhurthamEvent } from "@/lib/astro/muhurtham";
 import { useLang } from "@/lib/i18n";
+import SystemReading from "@/components/SystemReading";
+import { muhurthamReading } from "@/lib/readings/muhurtham";
 
 const WD: [string, string][] = [["Sun", "ඉරිදා"], ["Mon", "සඳුදා"], ["Tue", "අඟහරුවාදා"], ["Wed", "බදාදා"], ["Thu", "බ්‍රහස්පතින්දා"], ["Fri", "සිකුරාදා"], ["Sat", "සෙනසුරාදා"]];
 
@@ -28,6 +30,7 @@ export default function MuhurthamClient() {
   };
   const fmtTime = (d: Date) => d.toLocaleTimeString(si ? "si-LK" : "en-GB", { timeZone: chart?.input.timezone, hour: "2-digit", minute: "2-digit" });
   const good = rows?.filter((r) => r.ok) ?? [];
+  const reading = useMemo(() => (chart && rows ? muhurthamReading(chart, event, rows) : null), [chart, rows, event]);
   const list = showAll ? rows ?? [] : good;
 
   return (
@@ -85,6 +88,7 @@ export default function MuhurthamClient() {
               </ul>
             </div>
           ))}
+          {reading && <SystemReading r={reading} />}
           <p className="text-center text-xs text-muted">{T("These are good days by the panchanga. The exact muhurtham time (lagna) on the day must be fixed by an astrologer.", "මේවා පංචාංගය අනුව සුබ දින වේ. එදින නිශ්චිත මුහුර්ත වේලාව (ලග්නය) ජ්‍යොතිෂවේදියෙකු විසින් නියම කළ යුතුය.")}</p>
         </div>
       )}
