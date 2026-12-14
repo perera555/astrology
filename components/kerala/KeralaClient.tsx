@@ -11,6 +11,8 @@ import { computeChart, type BirthInput } from "@/lib/astro/engine";
 import { shadbala } from "@/lib/astro/shadbala";
 import { KERALA_PARIHARA } from "@/lib/astro/remediesKerala";
 import { useLang } from "@/lib/i18n";
+import SystemReading from "@/components/SystemReading";
+import { keralaReading } from "@/lib/readings/kerala";
 
 const NK_ML = ["അശ്വതി", "ഭരണി", "കാർത്തിക", "രോഹിണി", "മകയിരം", "തിരുവാതിര", "പുണർതം", "പൂയം", "ആയില്യം", "മകം", "പൂരം", "ഉത്രം", "അത്തം", "ചിത്തിര", "ചോതി", "വിശാഖം", "അനിഴം", "തൃക്കേട്ട", "മൂലം", "പൂരാടം", "ഉത്രാടം", "തിരുവോണം", "അവിട്ടം", "ചതയം", "പൂരുരുട്ടാതി", "ഉത്രട്ടാതി", "രേവതി"];
 
@@ -31,6 +33,7 @@ export default function KeralaClient() {
   const [input, setInput] = useState<BirthInput | null>(null);
   const chart = useMemo(() => (input ? computeChart(input) : null), [input]);
   const sb = useMemo(() => (chart ? shadbala(chart) : []), [chart]);
+  const reading = useMemo(() => (chart ? keralaReading(chart, new Date().getFullYear()) : null), [chart]);
   const info = useMemo(() => {
     if (!chart) return null;
     const now = new Date();
@@ -114,6 +117,8 @@ export default function KeralaClient() {
               </div>
             )}
           </section>
+
+          {reading && <SystemReading r={reading} />}
 
           <div className="no-print grid gap-3 sm:grid-cols-3">
             <Link href="/porutham" className="glass p-4 text-center hover:bg-white/10">💞 {T("Porutham", "පොරුත්තම්")}</Link>
