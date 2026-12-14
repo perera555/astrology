@@ -296,6 +296,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "சேத் கவி — பெயர், நட்சத்திரம், லக்னத்துடன் சிங்கள ஆசீர்வாத கவிதைகள்.",
     ],
   },
+  {
+    href: "/persian", icon: "🕌", key: "nav.persian", color: "from-sky-600/30 to-indigo-950/10",
+    text: [
+      "Persian astrology — your birth date in the Persian solar calendar with Zoroastrian guardian names, the great Jupiter–Saturn conjunction of your era and the yearly Nowruz chart.",
+      "පර්සියානු ජ්‍යොතිෂය — සොරොස්ට්‍රියානු ආරක්ෂක නම් සමඟ පර්සියානු දින දර්ශනයේ ඔබේ උපන් දිනය, ඔබේ යුගයේ ගුරු-සෙනසුරු මහා යුතිය සහ වාර්ෂික නව්රූස් කේන්දරය.",
+      "பாரசீக ஜோதிடம் — பாரசீக நாட்காட்டி, குரு-சனி பெரும் சேர்க்கை, நவ்ரூஸ் ஜாதகம்.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [
