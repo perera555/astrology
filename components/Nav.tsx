@@ -22,6 +22,7 @@ export const GROUPS: { key: DictKey; icon: string; links: NavLink[] }[] = [
       { href: "/aura", key: "nav.aura", icon: "🌈" },
       { href: "/palm", key: "nav.palm", icon: "✋" },
       { href: "/face", key: "nav.face", icon: "👤" },
+      { href: "/sethkavi", key: "nav.sethkavi", icon: "🪷" },
     ],
   },
   {

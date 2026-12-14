@@ -288,6 +288,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "பரிணாம ஜோதிடம் — ஆன்மாவின் ஆசையாக புளூட்டோ, துருவ புள்ளி, சந்திர கணுக்கள்.",
     ],
   },
+  {
+    href: "/sethkavi", icon: "🪷", key: "nav.sethkavi", color: "from-pink-500/30 to-amber-900/10",
+    text: [
+      "Seth Kavi — compose traditional Sinhala blessing verses for a newborn, birthday, wedding, recovery, exams, a new home or a journey, using the name, nekatha and lagna.",
+      "සෙත් කවි — නම, නැකත හා ලග්නය සමඟ උපන් දරුවෙකුට, උපන්දිනයකට, මංගල්‍යයකට, සුවය පතා, විභාගයට, නව නිවසකට හෝ ගමනකට සම්ප්‍රදායික සෙත් කවි රචනා කරන්න.",
+      "சேத் கவி — பெயர், நட்சத்திரம், லக்னத்துடன் சிங்கள ஆசீர்வாத கவிதைகள்.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [
