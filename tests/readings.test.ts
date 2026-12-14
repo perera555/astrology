@@ -31,6 +31,8 @@ import { babylonianChart } from "@/lib/babylonian/engine";
 import { babylonianReading } from "@/lib/readings/babylonian";
 import { egyptianChart } from "@/lib/egyptian/engine";
 import { egyptianReading } from "@/lib/readings/egyptian";
+import { lunarReturnChart } from "@/lib/lunarreturn/engine";
+import { lunarReturnReading } from "@/lib/readings/lunarreturn";
 
 const people: BirthInput[] = [
   { name: "A", gender: "male", date: "1990-06-15", time: "10:30", place: "Colombo", lat: 6.93, lon: 79.85, timezone: "Asia/Colombo" },
@@ -80,6 +82,7 @@ describe("written readings", () => {
     it(`Islamic-era ${p.name}`, () => check(islamicReading(islamicChart(p), NOW)));
     it(`Babylonian ${p.name}`, () => check(babylonianReading(babylonianChart(p), NOW)));
     it(`Egyptian ${p.name}`, () => check(egyptianReading(egyptianChart(p), NOW)));
+    it(`Lunar Return ${p.name}`, () => { const n = new Date(Date.UTC(NOW, 6, 1)); check(lunarReturnReading(lunarReturnChart(p, { place: p.place, lat: p.lat, lon: p.lon, timezone: p.timezone }, n), n), true); });
     it(`Tibetan ${p.name}`, () => check(tibetanReading(tibetanChart(p.date, p.gender), NOW)));
   }
 });

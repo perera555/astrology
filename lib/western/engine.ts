@@ -27,7 +27,7 @@ export const W_SIGNS = [
 const norm = (x: number) => ((x % 360) + 360) % 360;
 const rad = (d: number) => (d * Math.PI) / 180;
 
-function tropical(body: WBody, date: Date) {
+export function tropical(body: WBody, date: Date) {
   if (body === "Sun") return Astronomy.SunPosition(date).elon;
   if (body === "Moon") return Astronomy.EclipticGeoMoon(date).lon;
   return Astronomy.Ecliptic(Astronomy.GeoVector(Astronomy.Body[body], date, true)).elon;

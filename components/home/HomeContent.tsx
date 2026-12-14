@@ -336,6 +336,14 @@ const SECTIONS: { href: string; icon: string; key: DictKey; text: [string, strin
       "எகிப்திய தசாம்சங்கள் — 36 நட்சத்திரக் குழுக்கள், உதய 'ஹோரை நட்சத்திரம்'.",
     ],
   },
+  {
+    href: "/lunarreturn", icon: "🌕", key: "nav.lunarreturn", color: "from-sky-600/30 to-indigo-900/10",
+    text: [
+      "Lunar Return — the exact moment each month the Moon returns to its birth position: the month ahead, the next year of returns and the best months to begin things.",
+      "ලූනර් රිටර්න් — සෑම මාසයකම සඳු උපන් ස්ථානයට නැවත පැමිණෙන නිශ්චිත මොහොත: ඉදිරි මාසය, ඉදිරි වසරේ චක්‍ර හා දේවල් ආරම්භ කිරීමට හොඳම මාස.",
+      "சந்திர மீள்வருகை — ஒவ்வொரு மாதமும் சந்திரன் பிறப்பு நிலைக்குத் திரும்பும் தருணம்: வரும் மாதம்.",
+    ],
+  },
 ];
 
 const FEATURES: [string, [string, string, string], [string, string, string]][] = [
